@@ -1,0 +1,5 @@
+// Public names. The server makes them up, so there is no free text to moderate. Mixes longer than 16 characters are skipped.
+export const FIRST='Lazy Tiny Async Beta Cosmic Turbo Sleepy Polite Curious Zero Greedy Warm Cold Fuzzy Sparse Dense Nested Silent Verbose Cached Hidden Global Local Lucky Brave Quick Witty Sunny Pixel Hyper Quiet Stable Latent Binary Lossy Rapid Tidy Bold Mellow Static Atomic Remote Open Root'.split(' ');
+export const LAST='Token Prompt Tensor Kernel Cursor Gradient Vector Pipeline Daemon Shell Terminal Compiler Packet Socket Regex Lambda Pointer Buffer Commit Branch Merge Patch Cache Neuron Agent Context Decoder Encoder Sampler Weights Widget Parser Bracket Semicolon Cookie Robot Llama Otter Penguin Gopher Crab Python Sudo Bash Tab Loop Stack Queue Bit Byte'.split(' ');
+export const MAX=16;
+export function makeName(not='',rnd=Math.random){const pick=a=>a[Math.floor(rnd()*a.length)];for(let i=0;i<50;i++){const n=pick(FIRST)+' '+pick(LAST);if(n.length<=MAX&&n!==not)return n}return not==='Tiny Token'?'Lazy Token':'Tiny Token'}

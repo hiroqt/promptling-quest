@@ -1,0 +1,24 @@
+/* Online arena. The lobby panel covers the place where the opponent will stand; the search bar leaves the stage free. */
+.ar .aslot{position:absolute;inset:0;pointer-events:none}.ar .aslot>*{pointer-events:auto}
+.ar[data-st=search] .htop,.ar[data-st=room] .htop,.ar[data-st=found] .htop{display:none}
+.ar .ap{top:auto;max-height:62%;animation:arup .22s steps(5)}
+.ar .bscroll{flex:0 1 auto;gap:9px}.ar .bgo{gap:9px}
+.ar h3{font-size:22px}.ar p{font-size:16px;line-height:1.3}
+.asr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.aid{display:flex;align-items:center;justify-content:space-between;gap:10px}.aid .btn{flex:none;font-size:15px;padding:7px 11px 11px}.aid h3{overflow-wrap:anywhere}
+.ar .mstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0;overflow:visible}
+.ar .mcard{min-width:0;padding:3px 2px 5px;touch-action:manipulation}.ar .mcard small{white-space:nowrap;font-size:12px}.ar .mcard:disabled{opacity:.5;cursor:not-allowed}.ar .mcard:hover:not(:disabled):not(.on){background:#e3d9ff}.ar .mcard:focus-visible{outline:3px solid var(--violet);outline-offset:1px}
+.amsg{background:#fff3b8;border:3px solid var(--ink);padding:7px 10px}.amsg:empty{display:none}
+.aon{color:#5a35c8}
+.ajoin{display:grid;gap:5px;border-top:3px solid var(--lilac);padding-top:9px}.ajoin label{font-size:16px}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.arow input{font:400 24px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;border:3px solid var(--ink);background:#f1ecff;color:var(--ink);padding:6px 11px;min-height:46px;width:100%;-webkit-user-select:text;user-select:text}
+.arow input::placeholder{text-transform:none;letter-spacing:0;color:#6a5a94;font-size:19px}.arow input[aria-invalid=true]{border-color:#c4124a;background:#ffe0ea}
+.ahud{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(660px,calc(100% - 20px));display:flex;align-items:center;justify-content:space-between;gap:10px 16px;animation:arup .22s steps(5)}
+.ahud .atx{display:grid;gap:3px;flex:1 1 230px}.ahud .acts{justify-content:flex-end;flex-wrap:nowrap}.ahud .btn{white-space:nowrap;flex:none}.ahud p{text-wrap:balance}
+@media(max-width:820px) and (max-aspect-ratio:13/10){.ahud.late{flex-direction:column;align-items:stretch}.ahud.late .atx{flex:none;text-align:center}.ahud.late .acts .btn{flex:1 1 auto}}
+@media(min-width:821px){.ahud.late{width:min(820px,calc(100% - 20px))}}
+@keyframes arup{from{translate:0 40px;opacity:0}}
+@media(max-width:640px){.ahud{flex-direction:column;align-items:stretch}.ahud .atx{flex:none;text-align:center}.ahud .acts{flex-wrap:wrap}.ahud .acts .btn{flex:1 1 auto;padding-inline:8px}.ahud .acts .wide{flex-basis:100%}}
+/* beside the stage when the screen is wider than it is tall */
+@media(min-aspect-ratio:13/10){.ar .ap{left:auto;right:14px;bottom:18px;width:min(424px,47vw);max-height:calc(100% - 82px)}}
+@media(max-height:430px){.ar .ap{bottom:10px;max-height:calc(100% - 20px);gap:7px;padding:9px 11px 13px;z-index:4}.ar .bscroll{gap:6px}.ar .bgo{grid-template-columns:1fr 1fr}.ar .bgo .btn:only-child{grid-column:1/-1}.ar h3{font-size:19px}.ar p{font-size:15px;line-height:1.2}.ahud{bottom:8px;padding-block:7px 12px}}

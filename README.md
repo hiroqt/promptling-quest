@@ -25,6 +25,7 @@ Then go to <http://localhost:4173>.
 - **Day and night.** A full day lasts ten minutes. Lamps light up after dark, and some models only come out at night.
 - **Golden models.** About 1 wild model in 60 is golden. It has the same strength, with new colors and a star in your collection.
 - **Benchmark Tower**, an endless climb with no repairs between floors and a prize every fifth floor.
+- **Online Arena.** Battle a real person: find a match, or send a friend a room code. There are no bots. Every model fights at level 50 and your save is not touched.
 - **Data Center** for training stats and skills and upgrading a model's version.
 - **Breeding Center** where 2 to 4 models produce a new one that can be a tier stronger. The egg and the hatching scene change with the model inside.
 - **Store** for context, credits, 2x boosts and laptops. It only uses currency earned in the game.
@@ -45,9 +46,17 @@ On a phone, use the on-screen stick and the Act button.
 
 Progress is saved in the browser's local storage. To move a game to another device or keep a backup, open the laptop, go to Tips and choose **Copy save code**. **Load a code** is there too, and on the title screen.
 
+## Online battles
+
+The game itself is static files. Online battles also need a small server, which lives in `server/` and runs on [Convex](https://convex.dev). It pairs players, keeps the turn timer and works out every hit, so both screens always agree. Players are guests with a made-up name: no sign-up, no chat, no personal data.
+
+To try it on your computer, start the server as described in [server/README.md](server/README.md), then the game as above, and open it in two different browsers.
+
+To switch it on for a public copy, deploy the server and put its address in `js/net-config.js`. While that address is empty, the arena says online battles are off and everything else works as usual.
+
 ## Code
 
-Plain JavaScript, CSS and canvas, with no dependencies. The scripts share one global, `G`, and load in the order listed in `index.html`. Fonts come from Google Fonts. Art is drawn in code and sound is synthesised with Web Audio, so there are no image or audio files.
+Plain JavaScript, CSS and canvas. The one library is the Convex client in `js/vendor`, which only loads when a player opens the arena. The scripts share one global, `G`, and load in the order listed in `index.html`. Fonts come from Google Fonts. Art is drawn in code and sound is synthesised with Web Audio, so there are no image or audio files.
 
 | File | What it does |
 | --- | --- |
@@ -74,4 +83,7 @@ Plain JavaScript, CSS and canvas, with no dependencies. The scripts share one gl
 | `js/breed.js` | Breeding Center |
 | `js/hatch.js` | Eggs and hatching scenes |
 | `js/tower.js` | Benchmark Tower |
+| `js/net.js`, `js/net-config.js` | Connection to the online server |
+| `js/arena.js`, `css/arena.css` | Online arena: lobby, search, match found, friend rooms |
+| `server/` | Online server: matchmaking and battle rules |
 | `js/title.js` | Title screen |

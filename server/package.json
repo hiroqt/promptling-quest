@@ -1,0 +1,20 @@
+{
+  "name": "promptling-quest-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "balance": "node scripts/balance.mjs",
+    "dev": "CONVEX_AGENT_MODE=anonymous convex dev",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "convex": "~1.52.0"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
+    "convex-test": "^0.0.76",
+    "vitest": "^5.1.2"
+  }
+}
