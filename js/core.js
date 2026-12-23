@@ -13,7 +13,7 @@ G.tween=(dur,fn,ease=G.ease.out)=>new Promise(r=>{tw.push({t:0,dur,fn,ease,r});f
 G.wait=s=>G.tween(s,()=>{});
 G.clearTweens=()=>{tw=[]};
 // ---- input ----
-const keys={},hit={};const map={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',Enter:'a',' ':'a',e:'a',E:'a',Escape:'b',Shift:'run',m:'menu',M:'menu',h:'home',H:'home'};
+const keys={},hit={};const map={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',Enter:'a',' ':'a',e:'a',E:'a',Escape:'b',Shift:'run',m:'menu',M:'menu',h:'home',H:'home',p:'prof',P:'prof'};
 const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
 addEventListener('keydown',e=>{if(typing())return;const k=map[e.key];if(!k)return;if(k==='a'&&document.activeElement?.tagName==='BUTTON')return;if(!keys[k])hit[k]=1;keys[k]=1;if(/Arrow| /.test(e.key))e.preventDefault()});
 addEventListener('keyup',e=>{const k=map[e.key];if(k)keys[k]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
@@ -76,7 +76,7 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;try{step(dt);
 G.debugStep=(sec=1)=>{for(let i=0;i<sec*30;i++)step(1/30);render()}; // tests: advance time when the tab is hidden
 // ---- save ----
 const KEY='promptling-quest-1';
-G.fresh=()=>({v:1,started:false,lvl:1,xp:0,tokens:150,credits:30,party:[],mons:[],seen:{},caught:{},items:{ctxS:2,patch:2},boosts:{xp:0,tokens:0,catch:0,train:0},laptop:1,mission:0,prog:0,zone:'town',pos:null,racks:[null,null,null],side:{},sideDone:{},track:null,lair:{},egg:null,flags:{},stats:{battles:0,wins:0,catches:0},muted:false,gold:{},clock:0,tower:{best:0,run:null},uid:1});
+G.fresh=()=>({v:1,started:false,lvl:1,xp:0,tokens:150,credits:30,party:[],mons:[],seen:{},caught:{},items:{ctxS:2,patch:2},boosts:{xp:0,tokens:0,catch:0,train:0},laptop:1,mission:0,prog:0,zone:'town',pos:null,racks:[null,null,null],side:{},sideDone:{},track:null,lair:{},egg:null,flags:{},stats:{battles:0,wins:0,catches:0},muted:false,gold:{},wear:null,closet:{},clock:0,tower:{best:0,run:null},uid:1});
 G.save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G.S))}catch(e){}};
 G.load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return Object.assign(G.fresh(),s)}catch(e){}return null};
 G.wipe=()=>{try{localStorage.removeItem(KEY)}catch(e){}G.S=G.fresh()};
@@ -84,19 +84,20 @@ G.wipe=()=>{try{localStorage.removeItem(KEY)}catch(e){}G.S=G.fresh()};
 G.makeMon=(sp,lvl=5,ver=0)=>{const m={uid:0,sp,lvl,xp:0,ver,train:{hp:0,atk:0,def:0,spd:0,ctx:0},ranks:{},hp:0};m.hp=G.stats(m).hp;return m};
 G.sp=m=>G.SPECIES[m.sp||m];
 G.stats=m=>{const b=G.sp(m).base,v=G.VERS[m.ver].mul*(1+(m.gene||0)),L=m.lvl,o={};o.hp=Math.floor((b.hp*2*L/50+L+22)*v*(m.hpx||1)*(1+.06*m.train.hp));for(const k of['atk','def','spd'])o[k]=Math.floor((b[k]*1.3*L/50+8)*v*(1+.06*m.train[k]));o.ctx=Math.floor(b.ctx*(1+.1*m.train.ctx));return o};
-G.skillsOf=m=>{const s=G.sp(m).skills;return s.slice(0,m.ver>0?4:3).map(id=>({id,...G.SKILLS[id],rank:m.ranks[id]||1}))};
+G.skillsOf=m=>{const s=G.sp(m).skills;return s.slice(0,m.ver>0?4:3).map(id=>({id,...G.SKILLS[id],...(m.uid&&G.badge('reel')?{cost:Math.ceil(G.SKILLS[id].cost*.85)}:0),rank:m.ranks[id]||1}))};
 G.ultOf=m=>({id:'ult',...G.sp(m).ult,rank:m.ranks.ult||1});
 G.eff=(a,b)=>G.TYPES[a].beats===b?1.4:G.TYPES[b].beats===a?.72:1;
-G.calcDmg=(att,def,sk,o={})=>{const A=G.stats(att),D=G.stats(def),eff=G.eff(sk.type,G.sp(def).type),crit=Math.random()<(o.crit??.08)*(att.uid&&G.badge('void')?2:1),stab=sk.type===G.sp(att).type?1.2:1;const d=((att.lvl*.4+2)*sk.pow*(A.atk*(o.atkMul||1))/D.def/66+2.4)*eff*stab*(crit?1.5:1)*(1+.12*((sk.rank||1)-1))*G.rand(.9,1.05);return{dmg:Math.max(1,Math.round(d)),eff,crit}};
-G.xpNeed=l=>Math.floor(16+l*l*2.6);
-G.gainXP=(m,x)=>{let ups=0;m.xp+=Math.round(x);while(m.lvl<50&&m.xp>=G.xpNeed(m.lvl)){m.xp-=G.xpNeed(m.lvl);const a=G.stats(m).hp;m.lvl++;m.hp+=G.stats(m).hp-a;ups++}return ups};
+G.calcDmg=(att,def,sk,o={})=>{const A=G.stats(att),D=G.stats(def),eff=G.eff(sk.type,G.sp(def).type),crit=Math.random()<(o.crit??.08)*(att.uid&&G.badge('void')?2:1),stab=sk.type===G.sp(att).type?1.2:1;const d=((att.lvl*.4+2)*sk.pow*(A.atk*(o.atkMul||1))/D.def/66+2.4)*eff*stab*(crit?att.uid&&G.badge('studio')?1.8:1.5:1)*(att.uid&&G.badge('core')?1.1:1)*(1+.12*((sk.rank||1)-1))*G.rand(.9,1.05);return{dmg:Math.max(1,Math.round(d)),eff,crit}};
+G.CAP=100;G.TCAP=60; // top level for models and for the trainer
+G.xpNeed=l=>Math.floor(l<=50?16+l*l*2.6:6516*l/50);
+G.gainXP=(m,x)=>{let ups=0;m.xp+=Math.round(x);while(m.lvl<G.CAP&&m.xp>=G.xpNeed(m.lvl)){m.xp-=G.xpNeed(m.lvl);const a=G.stats(m).hp;m.lvl++;m.hp+=G.stats(m).hp-a;ups++}return ups};
 G.trainerNeed=l=>60+l*45;
-G.gainTrainerXP=x=>{const S=G.S;let ups=0;S.xp+=Math.round(x);while(S.xp>=G.trainerNeed(S.lvl)&&S.lvl<30){S.xp-=G.trainerNeed(S.lvl);S.lvl++;ups++}if(ups){G.sfx?.('level');const e=Object.values(G.EFFORT).find(e=>e.need<=S.lvl&&e.need>S.lvl-ups&&e.need>1);G.toast(`Trainer level ${S.lvl}`+(e?`. You can now catch ${e.name.toLowerCase()} models`:''),'good');S.party.forEach(u=>G.gainXP(G.mon(u),0))}return ups};
+G.gainTrainerXP=x=>{const S=G.S;let ups=0;S.xp+=Math.round(x);while(S.xp>=G.trainerNeed(S.lvl)&&S.lvl<G.TCAP){S.xp-=G.trainerNeed(S.lvl);S.lvl++;ups++}if(ups){G.sfx?.('level');const e=Object.values(G.EFFORT).find(e=>e.need<=S.lvl&&e.need>S.lvl-ups&&e.need>1);G.toast(`Trainer level ${S.lvl}`+(e?`. You can now catch ${e.name.toLowerCase()} models`:''),'good');S.party.forEach(u=>G.gainXP(G.mon(u),0))}return ups};
 G.mon=uid=>G.S.mons.find(m=>m.uid===uid);
 G.party=()=>G.S.party.map(G.mon).filter(Boolean);
 G.canCatch=sp=>G.S.lvl>=G.EFFORT[G.SPECIES[sp].effort].need;
 G.healAll=()=>G.S.mons.forEach(m=>m.hp=G.stats(m).hp);
-G.addMon=m=>{const S=G.S;m.uid=S.uid++;S.mons.push(m);if(S.party.length<4)S.party.push(m.uid);S.seen[m.sp]=1;S.caught[m.sp]=(S.caught[m.sp]||0)+1;if(m.gold)S.gold[m.sp]=(S.gold[m.sp]||0)+1;return m};
+G.addMon=m=>{const S=G.S;m.uid=S.uid++;if(G.badge('foundry')){m.gene=Math.min(.45,Math.round(((m.gene||0)+.06)*100)/100);m.hp=G.stats(m).hp}S.mons.push(m);if(S.party.length<4)S.party.push(m.uid);S.seen[m.sp]=1;S.caught[m.sp]=(S.caught[m.sp]||0)+1;if(m.gold)S.gold[m.sp]=(S.gold[m.sp]||0)+1;return m};
 G.GOLD=1/60; // chance that a wild model is golden
 G.nameOf=m=>(m.gold?'Golden ':'')+G.sp(m).name;
 G.LAPTOP=[0,1,1.25,1.6];
@@ -107,19 +108,21 @@ G.catchChance=({sp,hpFrac,perf,boost})=>G.clamp(G.EFFORT[G.SPECIES[sp].effort].b
 G.mission=()=>G.MISSIONS[G.S.mission];
 G.zoneOpen=z=>G.S.mission>=G.ZONES[z].need;
 G.event=(type,d={})=>{const S=G.S,m=G.mission();if(type==='boss')S.flags['beat_'+d.id]=1;G.sideEvent(type,d);if(!m){G.save();return}let ok=false;
- if(m.goal===type&&(!m.id||m.id===d.id)&&(!m.at||m.at===S.zone))ok=true;
+ if(m.goal===type&&(!m.id||m.id===d.id)&&(!m.at||m.at===S.zone)&&(!m.who||m.who===d.name)&&(m.goal!=='chest'||m.zone===d.zone)&&(!m.ok||m.ok(d)))ok=true;
+ if(type==='catch'&&m.goal==='catchCat'&&G.SPECIES[d.sp].cat===m.cat&&(!m.at||m.at===S.zone))ok=true;
  if(type==='catch'&&m.goal==='catchEffort'&&G.EFFORT[G.SPECIES[d.sp].effort].rank>=G.EFFORT[m.effort].rank)ok=true;
  if(type==='catch'&&m.goal==='catchSp'&&d.sp===m.sp)ok=true;
  if(ok){S.prog++;if(S.prog>=m.n)G.missionDone(m)}G.scene?.refresh?.();G.save()};
 G.missionDone=m=>{const S=G.S;S.mission++;S.prog=0;const r=m.r;S.tokens+=r.tokens||0;S.credits+=r.credits||0;for(const i in r.items||{})S.items[i]=(S.items[i]||0)+r.items[i];(G.pendingRewards??=[]).push(m);
  // goals already satisfied by earlier play complete at once
- const n=G.mission();if(n?.goal==='boss'&&S.flags['beat_'+n.id])G.missionDone(n);if(n?.goal==='catchSp'&&S.caught[n.sp])G.missionDone(n);if(n?.goal==='version'&&S.mons.some(x=>x.ver>0))G.missionDone(n)};
+ const n=G.mission();if(n?.goal==='boss'&&S.flags['beat_'+n.id])G.missionDone(n);if(n?.goal==='catchSp'&&S.caught[n.sp])G.missionDone(n);if(n?.goal==='version'&&S.mons.some(x=>x.ver>0))G.missionDone(n);
+ if(n?.goal==='chest'){S.prog=Object.keys(S.flags).filter(k=>k.startsWith('chest_'+n.zone)).length;if(S.prog>=n.n)G.missionDone(n)}};
 // the world scene calls this when it is safe to celebrate
 G.showRewards=async()=>{while(G.pendingRewards?.length){const m=G.pendingRewards.shift(),r=m.r;G.sfx?.('mission');G.fx.emit({x:G.W/2,y:G.H*.3,n:80,spd:420,life:1.6,size:7,shape:'square',grav:420,colors:['#ff4b7d','#ffd338','#1fb6dc','#4fd37f','#7a4dff']});
  const list=G.rewardList(r);
- const nx=G.mission();await G.modal(`<h2>Mission complete</h2><p style="font-weight:800;font-size:19px">${m.name}</p><div style="display:flex;flex-wrap:wrap;gap:8px">${list.map(x=>`<span class="chip" style="background:var(--sun)">${x}</span>`).join('')}</div>${nx?`<p><b>Next: ${nx.name}.</b> ${nx.text}</p>`:'<p>You finished the story. The world is still full of models.</p>'}`,[['Continue',1,'hot']]);G.gainTrainerXP(r.xp||0)}G.save()};
+ const nx=G.mission();await G.modal(`<h2>Mission complete</h2><p style="font-weight:800;font-size:19px">${m.name}</p><div style="display:flex;flex-wrap:wrap;gap:8px">${list.map(x=>`<span class="chip" style="background:var(--sun)">${x}</span>`).join('')}</div>${nx?`<p><b>Next: ${nx.name}.</b> ${nx.text}</p>`:'<p>You finished all five parts. The world is still full of models.</p>'}`,[['Continue',1,'hot']]);G.gainTrainerXP(r.xp||0);const i=G.MISSIONS.indexOf(m)+1;if(i%G.PART===0)await G.partCard(i/G.PART)}G.save()};
 // ---- dom helpers ----
-G.toast=(s,cls='')=>{const d=document.createElement('div');d.className='toast '+cls;d.textContent=s;$('#toasts').append(d);while($('#toasts').children.length>3)$('#toasts').firstChild.remove();setTimeout(()=>d.remove(),2600)};
+G.toast=(s,cls='')=>{if(G.held)return void G.held.push([s,cls]);const d=document.createElement('div');d.className='toast '+cls;d.textContent=s;$('#toasts').append(d);while($('#toasts').children.length>3)$('#toasts').firstChild.remove();setTimeout(()=>d.remove(),2600)};
 G.modal=(html,btns=[['OK',1,'hot']])=>new Promise(r=>{G.paused=true;const w=document.createElement('div');w.className='modalwrap';w.innerHTML=`<div class="panel modal" role="dialog" aria-modal="true">${html}<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">${btns.map((b,i)=>`<button class="btn ${b[2]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;over.append(w);w.querySelector('[data-i="0"]')?.focus();w.onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;G.sfx?.('click');w.remove();G.paused=false;G.input.clear();r(btns[b.dataset.i][1])}});
 // lines: [[speaker,text],...]; choices optional on last line
 G.talk=(lines,choices)=>new Promise(r=>{G.paused=true;let i=0,n=0,iv;const d=document.createElement('div');d.className='panel dlg';over.append(d);

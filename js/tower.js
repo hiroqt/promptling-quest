@@ -3,7 +3,7 @@
 const INK='#1f1147';
 const clampLv=v=>Math.min(50,Math.max(1,Math.round(v)));
 const POOL=[[6,[1]],[12,[1,2]],[20,[2]],[28,[2,3]],[38,[3,4]],[60,[3,4,5]],[1e9,[4,5,6]]];
-const byRank=r=>Object.keys(G.SPECIES).filter(s=>s!=='agi'&&r.includes(G.EFFORT[G.SPECIES[s].effort].rank));
+const byRank=r=>Object.keys(G.SPECIES).filter(s=>!G.RARE.includes(s)&&r.includes(G.EFFORT[G.SPECIES[s].effort].rank));
 // floor -> how hard it is. Level climbs to 50 on floor 40; after that every floor adds 4% to all stats, without end
 G.towerFloor=f=>{const boss=f%10===0,over=Math.max(0,f-40);return{boss,lvl:clampLv(3+f*1.18),n:boss?1:1+(f>=5)+(f>=22),ver:f>=36?3:f>=24?2:f>=12?1:0,gene:over*.04,hpx:boss?1.7:.72+Math.min(.28,f*.007),pool:boss?[Math.min(f>60?6:5,2+Math.ceil(f/20))]:POOL.find(q=>f<=q[0])[1]}};
 G.towerTeam=f=>{const d=G.towerFloor(f),bag=byRank(d.pool),team=[];while(team.length<d.n){const sp=G.pick(bag);if(bag.length>d.n&&team.some(m=>m.sp===sp))continue;const m=G.makeMon(sp,d.lvl,d.ver);m.hpx=d.hpx;if(d.gene)m.gene=d.gene;m.hp=G.stats(m).hp;team.push(m)}return team};

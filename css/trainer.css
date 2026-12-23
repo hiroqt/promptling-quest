@@ -1,0 +1,25 @@
+/* Threads, the wardrobe and the profile page */
+.threads .hpanel,.prof .hpanel{top:calc(40% + 4px);gap:8px}
+.ttabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ttabs::-webkit-scrollbar{display:none}.ttabs .btn{flex:1 0 auto;padding:6px 10px 10px;min-height:40px}
+.tposes{position:absolute;left:0;right:0;bottom:calc(60% + 2px);display:flex;justify-content:center;gap:5px;z-index:2;pointer-events:none!important}.tposes .btn{pointer-events:auto;padding:4px 9px 8px;min-height:36px;font-size:15px}
+.twear{flex:1;min-height:0;padding:2px 2px 6px}.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px}
+.tcard{font:inherit;color:inherit;background:#f1ecff;border:3px solid transparent;padding:4px 3px 6px;display:grid;justify-items:center;align-content:start;gap:2px;cursor:pointer;line-height:1.1;touch-action:manipulation}.tcard canvas{display:block}.tcard:hover{background:#e3d9ff}.tcard.on{background:var(--sun);border-color:var(--ink)}.tcard:focus-visible,.tsw:focus-visible,.pcol button:focus-visible,.pbad button:focus-visible{outline:3px solid var(--violet);outline-offset:1px}
+.tcard b{font-size:15px;line-height:1.05;max-width:100%;min-height:2.1em;display:grid;align-items:center;text-align:center;text-wrap:balance}.tcard small{font-size:14px;padding:1px 6px;white-space:nowrap;background:var(--lilac)}.tcard small.credits{background:#ffe58a}.tcard.on small{background:#fff}.tcard small.own{background:#bdf3d3}
+.tno{width:72px;height:72px;background:linear-gradient(45deg,transparent 46%,#b9a8f0 46% 54%,transparent 54%) center/40px 40px no-repeat,linear-gradient(-45deg,transparent 46%,#b9a8f0 46% 54%,transparent 54%) center/40px 40px no-repeat}
+.tdye{flex:none;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;border-top:3px solid var(--lilac);padding-top:8px}.tdye:empty{display:none}.tdye p{grid-column:1/-1}
+.tsw{height:28px;background:var(--c);border:2px solid var(--ink);padding:0;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(31,17,71,.18)}.tsw.on{outline:3px solid var(--ink);outline-offset:1px}
+.tfoot{flex:none;display:grid;gap:7px}.tfoot .hch{max-height:78px;overflow:auto}.tfoot .chip{min-height:30px}.tfoot u{color:#c4124a;text-decoration:none}.tfoot .acts .btn{flex:1 1 auto;padding:6px 9px 10px}.tfoot .tbuy{flex:1 0 100%!important}
+.plook{position:absolute;left:0;right:0;bottom:calc(60% + 2px);display:flex;justify-content:center;z-index:2;pointer-events:none!important}.plook .btn{pointer-events:auto}
+.pscroll{flex:1;min-height:0;display:grid;gap:11px;align-content:start;padding:0 5px 8px 0}
+.pid{display:flex;align-items:center;gap:12px}.pid .wlv{width:60px;height:60px;font-size:28px}.pid h2{font-size:clamp(26px,4vw,36px)}
+.pbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff3b8;border:3px solid var(--ink);padding:10px 12px}
+.pnum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pnum div{background:#f1ecff;padding:7px 9px;display:grid}.pnum b{font-size:26px;line-height:1}
+.ppar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ppar .mcard{min-width:0}
+.pcol{display:grid;gap:4px}.pcol button{font:inherit;color:inherit;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 54px;gap:9px;align-items:center;text-align:left;background:none;border:0;padding:5px 6px;cursor:pointer}.pcol button:hover{background:#f1ecff}.pcol b{text-align:right}
+.pbad{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:5px}.pbad button{background:#f1ecff;border:3px solid transparent;padding:5px 0;cursor:pointer;display:grid;justify-items:center}.pbad button.on{border-color:var(--ink);background:#fff3b8}.pbad i{width:34px;height:36px;background:var(--ink);display:grid;place-items:center;clip-path:polygon(50% 0,100% 28%,100% 72%,50% 100%,0 72%,0 28%)}.pbad i::after{content:'';width:26px;height:28px;background:var(--c);clip-path:inherit}.pbad .no i::after{background:#cfc7e6}
+.pperk{min-height:2.6em;font-size:16px;line-height:1.3}
+@media(min-width:820px){.threads .hpanel,.prof .hpanel{left:calc(44% + 14px);right:14px;top:74px;bottom:18px}.tposes{right:56%;bottom:22px}.plook{right:56%;bottom:24px}.threads .bub{display:block;left:20%;right:auto;width:22%;top:auto;bottom:76px;font-size:16px}.tgrid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}.tsw{height:30px}.tfoot .acts .btn{min-height:46px}}
+@media(max-width:819px){.threads .bub{display:none}}
+@media(min-width:1000px){.tdye{grid-template-columns:repeat(22,minmax(0,1fr))}}
+/* the level panel on the map opens the profile */
+button.wtr{font:inherit;color:inherit;text-align:left;cursor:pointer}button.wtr:hover{filter:brightness(1.05)}button.wtr:active{transform:translateY(3px)}button.wtr:focus-visible{outline:3px solid var(--sun);outline-offset:-6px}

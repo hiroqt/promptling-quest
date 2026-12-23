@@ -14,16 +14,19 @@ Then go to <http://localhost:4173>.
 
 ## What's in the game
 
-- **Seven maps**, from Bootstrap Town to The Latent Void and a boat ride to the Open Source Isles, each with its own wild models and hidden chests.
+- **Fifteen maps**, from Bootstrap Town through The Latent Void and the Open Source Isles to the Paperclip Core, each with its own wild models and hidden chests.
+- **A story in five parts**, 18 missions each. Every part after the first has two maps, two bosses and three new trainers. The last model of a late trainer goes into overdrive at half HP.
 - **Catching by typing.** Weaken a wild model, then type the prompt. Accuracy counts most, then speed. A model's rarity is its reasoning effort, so low effort models are the easiest to catch. There are six levels, from Low up to Max and Ultra code.
-- **28 models to collect**, each with its own skills, ultimate and way of moving around the map.
+- **176 models to collect**: chat, code, image, video, voice and music, vision and science. Each has its own skills, ultimate and way of moving around the map.
 - **A boss on every map.** Its level follows your team. Beat it and it joins you, with loot and a badge that gives a permanent perk.
-- **18 story missions and 24 side missions**, with different goals and rewards.
+- **90 story missions and 36 side missions**, with different goals and rewards. Models can reach level 100.
+- **Threads**, a clothing shop with 166 pieces and 22 colors. A three-way mirror shows the outfit before you buy it.
+- **Trainer profile** with your title, stats, party, collection and badges. Click your level at the top left to open it.
 - **Day and night.** A full day lasts ten minutes. Lamps light up after dark, and some models only come out at night.
 - **Golden models.** About 1 wild model in 60 is golden. It has the same strength, with new colors and a star in your collection.
 - **Benchmark Tower**, an endless climb with no repairs between floors and a prize every fifth floor.
 - **Data Center** for training stats and skills and upgrading a model's version.
-- **Breeding Center** where 2 to 4 models produce a new one that can be a tier stronger.
+- **Breeding Center** where 2 to 4 models produce a new one that can be a tier stronger. The egg and the hatching scene change with the model inside.
 - **Store** for context, credits, 2x boosts and laptops. It only uses currency earned in the game.
 
 ## Controls
@@ -34,6 +37,7 @@ Then go to <http://localhost:4173>.
 | Run | Hold Shift |
 | Talk, open doors | Enter, Space or E |
 | Open the laptop | M |
+| Open your profile | P, or click your level |
 | Go home to Bootstrap Town | H, or the Home button |
 | Go back | Escape |
 
@@ -48,18 +52,26 @@ Plain JavaScript, CSS and canvas, with no dependencies. The scripts share one gl
 | File | What it does |
 | --- | --- |
 | `js/boot.js`, `css/boot.css` | Startup screen; loads first and shows real progress |
-| `js/data.js` | Models, skills, items, maps and story missions |
+| `js/data.js` | The first 28 models, skills, items, the first maps and story part 1 |
+| `js/models.js` | The other 148 models and their skills |
 | `js/core.js` | Input, saving, stats, levels and shared UI |
 | `js/extra.js` | Bosses, badges, side missions and breeding rules |
+| `js/story.js` | Story parts 2 to 5: maps, trainers, bosses and missions |
 | `js/clock.js` | Day and night: the clock, night lists and lighting |
 | `js/save.js` | Save backup codes |
 | `js/audio.js` | Music and sound effects |
 | `js/pixel.js`, `js/sprites.js` | Pixel rendering and sprites |
-| `js/art-small.js`, `js/art-big.js` | Drawings of each model |
+| `js/art-small.js`, `js/art-big.js` | Drawings of the first models |
+| `js/art-kit.js` | Body parts that the other models are built from |
+| `js/wardrobe.js` | Clothes, colors and how they are drawn |
 | `js/travel.js` | Travel card shown between maps |
 | `js/world.js` | Maps, characters and exploring |
+| `js/maps.js` | Layouts, props and arenas of the eight newer maps |
 | `js/battle.js` | Battles, effects and catching |
+| `js/ults.js` | Ultimate scenes of the newer models |
 | `js/hub.js` | Data Center, store and laptop |
+| `js/trainer.js`, `css/trainer.css` | Threads shop, wardrobe and trainer profile |
 | `js/breed.js` | Breeding Center |
+| `js/hatch.js` | Eggs and hatching scenes |
 | `js/tower.js` | Benchmark Tower |
 | `js/title.js` | Title screen |
