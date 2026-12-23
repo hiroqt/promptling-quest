@@ -1,0 +1,6 @@
+/* Startup screen: the only stylesheet the browser has to wait for before it paints. */
+html,body{margin:0;height:100%;overflow:hidden;background:#1f1147}
+#boot{position:fixed;inset:0;z-index:100;background:#ffd338;overflow:hidden}
+#boot canvas{display:block;position:absolute;left:0;top:0;image-rendering:pixelated}
+.bfail{position:absolute;left:50%;bottom:max(16px,4vh);transform:translateX(-50%);width:min(420px,calc(100% - 32px));box-sizing:border-box;background:#fff;border:3px solid #1f1147;padding:14px;display:grid;gap:10px;color:#1f1147;font:18px/1.35 'Jersey 15','Courier New',monospace}
+.bfail p{margin:0}.bfail button{font:inherit;min-height:44px;background:#ff4b7d;color:#fff;border:3px solid #1f1147;cursor:pointer}.bfail button:focus-visible{outline:3px solid #7a4dff;outline-offset:2px}

@@ -42,12 +42,14 @@ Plain JavaScript, CSS and canvas, with no dependencies. The scripts share one gl
 
 | File | What it does |
 | --- | --- |
+| `js/boot.js`, `css/boot.css` | Startup screen; loads first and shows real progress |
 | `js/data.js` | Models, skills, items, maps and story missions |
 | `js/core.js` | Input, saving, stats, levels and shared UI |
 | `js/extra.js` | Bosses, badges, side missions and breeding rules |
 | `js/audio.js` | Music and sound effects |
 | `js/pixel.js`, `js/sprites.js` | Pixel rendering and sprites |
 | `js/art-small.js`, `js/art-big.js` | Drawings of each model |
+| `js/travel.js` | Travel card shown between maps |
 | `js/world.js` | Maps, characters and exploring |
 | `js/battle.js` | Battles, effects and catching |
 | `js/hub.js` | Data Center, store and laptop |

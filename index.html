@@ -3,13 +3,16 @@
 <title>Promptling Quest</title>
 <meta name="claude:search" content="A 2D mission-based monster-catching game in the browser where the creatures are AI models. Walk a bright pixel-art world, battle wild models, catch them by typing prompts on a laptop, train them in a data center, buy context, credits and 2x boosts in a store, fight a boss on every map that joins you when you win, breed models into stronger ones, and complete story and side missions. Similar to a creature-collecting RPG.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/boot.css">
+</head><body>
+<div id="boot" role="progressbar" aria-label="Loading Promptling Quest" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas></canvas></div>
+<script src="js/boot.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Jersey+15&family=Pixelify+Sans:wght@700&family=VT323&display=swap">
 <link rel="stylesheet" href="css/core.css">
 <link rel="stylesheet" href="css/world.css">
 <link rel="stylesheet" href="css/battle.css">
 <link rel="stylesheet" href="css/hub.css">
 <link rel="stylesheet" href="css/pixel.css">
-</head><body>
 <canvas id="cv" aria-label="Game view"></canvas>
 <div id="ui"></div>
 <div id="over"></div>
@@ -22,6 +25,7 @@
 <script src="js/sprites.js"></script>
 <script src="js/art-small.js"></script>
 <script src="js/art-big.js"></script>
+<script src="js/travel.js"></script>
 <script src="js/world.js"></script>
 <script src="js/battle.js"></script>
 <script src="js/hub.js"></script>

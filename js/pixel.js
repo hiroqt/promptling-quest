@@ -20,10 +20,11 @@ const snap=(c,m,dither=true,alpha=false)=>{const w=c.canvas.width,h=c.canvas.hei
 G.quant=(c,dither=false)=>snap(c,P,dither,true);
 G.pixFrame=c=>{if(map!==P&&performance.now()>swapEnd)map=P;snap(c,map)};
 // ---- sharp lettering above the pixel canvas ----
-const tx=document.createElement('canvas');tx.id='tx';tx.setAttribute('aria-hidden','true');G.cv.after(tx);const tc=tx.getContext('2d');let q=[],had=false;
+const tx=document.createElement('canvas');tx.id='tx';tx.setAttribute('aria-hidden','true');G.cv.after(tx);const tc=tx.getContext('2d');let q=[],had=false,mark=1e9; // text queued after pixMark() sits on the lid and is not cut off by it
+G.pixMark=()=>{mark=q.length};
 for(const k of['fillText','strokeText'])G.ctx[k]=function(s,x,y){if(G.loText)return CanvasRenderingContext2D.prototype[k].call(this,s,x,y);if(this.globalAlpha<.03)return;const m=this.getTransform();q.push([k==='fillText',s,x,y,m,this.font,k==='fillText'?this.fillStyle:this.strokeStyle,this.globalAlpha,this.textAlign,this.textBaseline,this.lineWidth])};
-G.pixText=(lid)=>{if(!q.length&&!had)return;tc.setTransform(1,0,0,1,0,0);tc.clearRect(0,0,tx.width,tx.height);had=q.length>0;if(!had)return;const z=tx.width/G.cv.width,H=tx.height,o=H/2*Math.min(1,lid);tc.save();if(lid>.001){tc.beginPath();tc.rect(0,o,tx.width,H-o*2);tc.clip()}tc.lineJoin='miter';tc.miterLimit=2;
- for(const[f,s,x,y,m,font,col,a,al,bl,lw]of q){tc.setTransform(m.a*z,m.b*z,m.c*z,m.d*z,m.e*z,m.f*z);tc.globalAlpha=a;tc.font=font;tc.textAlign=al;tc.textBaseline=bl;if(f){tc.fillStyle=col;tc.fillText(s,x,y)}else{tc.strokeStyle=col;tc.lineWidth=lw;tc.strokeText(s,x,y)}}tc.restore();q=[]};
+G.pixText=(lid)=>{if(!q.length&&!had){mark=1e9;return}tc.setTransform(1,0,0,1,0,0);tc.clearRect(0,0,tx.width,tx.height);had=q.length>0;if(!had)return;const z=tx.width/G.cv.width,H=tx.height,o=H/2*Math.min(1,lid);tc.save();if(lid>.001){tc.beginPath();tc.rect(0,o,tx.width,H-o*2);tc.clip()}tc.lineJoin='miter';tc.miterLimit=2;
+ q.forEach(([f,s,x,y,m,font,col,a,al,bl,lw],i)=>{if(i===mark){tc.restore();tc.save();tc.lineJoin='miter';tc.miterLimit=2}tc.setTransform(m.a*z,m.b*z,m.c*z,m.d*z,m.e*z,m.f*z);tc.globalAlpha=a;tc.font=font;tc.textAlign=al;tc.textBaseline=bl;if(f){tc.fillStyle=col;tc.fillText(s,x,y)}else{tc.strokeStyle=col;tc.lineWidth=lw;tc.strokeText(s,x,y)}});tc.restore();q=[];mark=1e9};
 G.pixDrop=()=>{q=[]};
 // art pixel size in CSS pixels, from the logical scale
 G.pixSize=()=>{const vw=innerWidth||960,vh=innerHeight||540;G.ps=Math.max(2,Math.round(G.scale*2.3));const w=Math.ceil(vw/G.ps),h=Math.ceil(vh/G.ps),d=Math.min(2,devicePixelRatio||1);G.cv.width=w;G.cv.height=h;tx.width=w*G.ps*d;tx.height=h*G.ps*d;for(const e of[G.cv,tx]){e.style.width=w*G.ps+'px';e.style.height=h*G.ps+'px'}G.ctx.imageSmoothingEnabled=false;G.px=G.scale/G.ps};

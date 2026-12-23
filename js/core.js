@@ -52,16 +52,18 @@ G.fx={
 // ---- scenes ----
 const ui=$('#ui'),over=$('#over');
 G.layer=html=>{ui.innerHTML='';const d=document.createElement('div');d.style.cssText='position:absolute;inset:0;pointer-events:none';d.innerHTML=html||'';ui.append(d);return d}; // children that need clicks: pointer-events:auto
-let lid=0,lidDir=0;G.busy=false;
-G.go=async(name,args={})=>{if(G.busy)return;G.busy=true;G.sfx?.('lid');await G.tween(G.reduced?.01:.32,k=>lid=k,G.ease.inout);G.scene?.exit?.();ui.innerHTML='';over.innerHTML='';G.fx.clear();G.input.clear();G.sceneName=name;G.scene=G.scenes[name];try{G.scene.enter?.(args)}catch(e){console.error('enter',name,e)}await G.wait(.12);G.busy=false;G.sfx?.('open');G.tween(G.reduced?.01:.38,k=>lid=1-k)};
-function drawLid(c){if(lid<=.001)return;const h=G.H/2*lid+2;c.fillStyle='#d9ccff';c.fillRect(0,0,G.W,h);c.fillStyle='#ff4b7d';c.fillRect(0,G.H-h,G.W,h);c.fillStyle=G.INK;c.fillRect(0,h-6,G.W,6);c.fillRect(0,G.H-h,G.W,6);
- for(let x=-20,i=0;x<G.W;x+=58,i++)for(let j=0;j<4;j++){c.fillStyle='#ff7fa3';c.fillRect(x+j*14,G.H-h+18+j*52,48,42)}
- c.save();c.translate(G.W/2,h-G.H/4);c.fillStyle='#fff';c.strokeStyle=G.INK;c.lineWidth=6;c.beginPath();for(let i=0;i<8;i++){const q=i%2?16:44;c.lineTo(Math.cos(i*.7854+G.t)*q,Math.sin(i*.7854+G.t)*q)}c.closePath();c.stroke();c.fill();c.restore()}
+let lid=0,trip=null,lastZone=null;G.busy=false;
+for(const ev of['pointerdown','keydown'])addEventListener(ev,e=>{if(trip?.done&&!e.repeat)trip.k=1}); // skip the travel card
+G.go=async(name,args={})=>{if(G.busy)return;G.busy=true;const z=name==='world'?args.zone||G.S.zone:null;trip=z&&lastZone&&z!==lastZone?G.tripFor(z):null;if(z)lastZone=z;G.sfx?.('lid');await G.tween(G.reduced?.01:.32,k=>lid=k,G.ease.inout);if(trip)await G.wait(.06);G.scene?.exit?.();ui.innerHTML='';over.innerHTML='';G.fx.clear();G.input.clear();G.sceneName=name;G.scene=G.scenes[name];if(trip){args.trip=true;ui.style.visibility=over.style.visibility='hidden'}try{G.scene.enter?.(args)}catch(e){console.error('enter',name,e)}if(trip)await new Promise(r=>trip.done=r);else await G.wait(.12);ui.style.visibility=over.style.visibility='';if(trip)trip.done=null;G.input.clear();G.busy=false;G.sfx?.('open');G.tween(G.reduced?.01:.38,k=>lid=1-k).then(()=>{if(!G.busy)trip=null})};
+function drawLid(c){if(lid<=.001)return;G.pixMark();const half=G.H/2,h=half*lid+2;
+ c.save();c.translate(0,h-half);if(trip)G.drawTripTop(c,trip,half);else{c.fillStyle='#d9ccff';c.fillRect(0,-30,G.W,half+30);c.fillStyle=G.INK;c.fillRect(13,13,G.W-26,half-33);c.fillStyle='#7a4dff';c.fillRect(18,18,G.W-36,half-43);c.translate(G.W/2,half*.48);c.fillStyle='#fff';c.beginPath();for(let i=0;i<8;i++){const q=i%2?16:44;c.lineTo(Math.cos(i*.7854+G.t)*q,Math.sin(i*.7854+G.t)*q)}c.closePath();c.fill()}c.restore();
+ c.save();c.translate(0,G.H-h);if(trip)G.drawTripBottom(c,trip,half);else G.drawKeys(c,half);c.restore();
+ c.fillStyle=G.INK;c.fillRect(0,h-6,G.W,6);c.fillRect(0,G.H-h,G.W,6)}
 let last=0;
 function step(dt){G.t+=dt;if(stop>0){stop-=dt;dt*=.05}
  for(const w of[...tw]){w.t+=dt;const k=Math.min(1,w.t/w.dur);w.fn(w.ease(k));if(k>=1){tw=tw.filter(x=>x!==w);w.r()}}
- if(G.scene&&!G.paused)G.scene.update?.(dt);G.fx.update(dt);for(const k in hit)delete hit[k]}
-function render(){ctx.setTransform(G.px,0,0,G.px,0,0);ctx.save();if(shake>.3){const u=1/G.px,q=v=>Math.round(v/u)*u;ctx.translate(q(G.rand(-shake,shake)),q(G.rand(-shake,shake)))}G.scene?.draw?.(ctx);if(!G.scene?.ownFx)G.fx.draw(ctx);ctx.restore();if(flash){ctx.globalAlpha=flash.a*(1-flash.l/flash.d);ctx.fillStyle=flash.c;ctx.fillRect(0,0,G.W,G.H);ctx.globalAlpha=1}drawLid(ctx);G.pixFrame(ctx);G.pixText(lid)}
+ if(trip?.done){const n=performance.now();trip.k+=Math.min(.3,(n-(trip.at||n))/1000)/1.7;trip.at=n;if(trip.k>=1)trip.done()}else if(G.scene&&!G.paused)G.scene.update?.(dt);G.fx.update(dt);for(const k in hit)delete hit[k]}
+function render(){ctx.setTransform(G.px,0,0,G.px,0,0);ctx.save();if(shake>.3){const u=1/G.px,q=v=>Math.round(v/u)*u;ctx.translate(q(G.rand(-shake,shake)),q(G.rand(-shake,shake)))}if(lid<1)G.scene?.draw?.(ctx);if(!G.scene?.ownFx)G.fx.draw(ctx);ctx.restore();if(flash){ctx.globalAlpha=flash.a*(1-flash.l/flash.d);ctx.fillStyle=flash.c;ctx.fillRect(0,0,G.W,G.H);ctx.globalAlpha=1}drawLid(ctx);G.pixFrame(ctx);G.pixText(lid)}
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;try{step(dt);render()}catch(e){if(G.lastErr!==e.message){G.lastErr=e.message;console.error(e)}}requestAnimationFrame(loop)}
 G.debugStep=(sec=1)=>{for(let i=0;i<sec*30;i++)step(1/30);render()}; // tests: advance time when the tab is hidden
 // ---- save ----
@@ -126,5 +128,10 @@ G.drawNPC=(c,kind,x,y,s,o={})=>G.drawHero(c,x,y,s,o);
 G.drawLaptop=(c,x,y,s,o={})=>{c.fillStyle='#d9ccff';c.strokeStyle=G.INK;c.lineWidth=3;c.beginPath();c.roundRect(x-s/2,y-s*.7,s,s*.7,6);c.fill();c.stroke()};
 G.monCanvas=(sp,size=96,o={})=>{const c=document.createElement('canvas'),n=Math.round(size/2);c.width=c.height=n;c.style.width=c.style.height=size+'px';const x=c.getContext('2d',{willReadFrequently:true});x.scale(n/size,n/size);G.drawMon(x,sp,size/2,size*.93,size*.8,{t:0,...o});return c};
 // ---- boot ----
-G.boot=()=>{size();G.S=G.load()||G.fresh();window.claude?.hot?.snapshot?.(()=>{G.save();return{}});requestAnimationFrame(loop);(document.fonts?.ready||Promise.resolve()).then(()=>{G.sceneName='title';G.scene=G.scenes.title;G.scene?.enter?.({})});setInterval(()=>{if(G.S.started)G.save()},8000)};
+// js/boot.js draws the startup screen; the steps here are the last third of its bar
+G.boot=async()=>{const B=window.Boot;try{size();G.S=G.load()||G.fresh();window.claude?.hot?.snapshot?.(()=>{G.save();return{}});
+ B.set(.68,'Fitting the fonts');await Promise.race([document.fonts?.ready,new Promise(r=>setTimeout(r,3000))]);
+ const own=G.S.started?G.party().map(m=>m.sp):[],ids=[...new Set([...own,...G.STARTERS,'fable','opus'])].slice(0,5);await B.cast(ids.map(i=>[i,G.SPECIES[i].name]));
+ B.set(.95,'Building the map');await B.frame();if(G.S.started)G.scenes.world.warm();
+ await B.finish(()=>{requestAnimationFrame(loop);G.sceneName='title';G.scene=G.scenes.title;G.scene.enter({})});setInterval(()=>{if(G.S.started)G.save()},8000)}catch(e){console.error(e);B.fail()}};
 }

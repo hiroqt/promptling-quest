@@ -302,11 +302,12 @@ function pointer(){const t=target(),a=L.querySelector('#warr'),l=L.querySelector
 // ---------- scene ----------
 G.scenes.world={
  debug:()=>({Z,hero,wilds}),
+ warm(){S=G.S;if(!G.ZONES[S.zone])S.zone='town';build(S.zone)},
  enter(a={}){S=G.S;if(!G.ZONES[S.zone])S.zone='town';const zid=a.zone||S.zone;if(a.from!=='battle')taken={};S.zone=zid;Z=build(zid);
   hero={x:0,y:0,vx:0,vy:0,dir:'down',walk:0,run:false};
   if(a.side==='west'){hero.x=175;hero.y=Z.exits.west;hero.dir='right'}else if(a.side==='east'){hero.x=Z.w-175;hero.y=Z.exits.east;hero.dir='left'}
   else if(S.pos&&!blocked(S.pos.x,S.pos.y)){hero.x=S.pos.x;hero.y=S.pos.y}else if(zid==='town'){hero.x=930;hero.y=890}else{hero.x=175;hero.y=Z.exits.west}
-  push(hero,14);pet={x:hero.x-40,y:hero.y+6,vx:0,vy:0,z:0,vz:0,flip:false};trail=[];cam={x:0,y:0};this.camTo(1);lock=false;kick=0;immune=a.from==='battle'?2.4:1.2;goal=null;near=null;banner=a.from==='battle'||a.from?0:2.6;hudT=mmT=0;
+  push(hero,14);pet={x:hero.x-40,y:hero.y+6,vx:0,vy:0,z:0,vz:0,flip:false};trail=[];cam={x:0,y:0};this.camTo(1);lock=false;kick=0;immune=a.from==='battle'?2.4:1.2;goal=null;near=null;banner=a.from||a.trip?0:2.6;hudT=mmT=0;
   populate();
   drops=[];const r=rng(Z.d.seed*7);for(let i=0,tr=0;i<(zid==='town'?6:12)&&tr<900;tr++){const x=120+r()*(Z.w-240),y=120+r()*(Z.h-240);if(!Z.free(x,y,26)||Z.solids.some(s=>s.r?hyp(s.x-x,s.y-y)<s.r+26:x>s.x-26&&x<s.x+s.w+26&&y>s.y-30&&y<s.y+s.h+26))continue;const id=i++;if(!taken[id])drops.push({id,x,y,item:id===1?G.pick(['ctxS','patch','ctxS']):null,n:Math.round((14+r()*16)*(1+ORDER.indexOf(zid)*.9))})}
   motes=Array.from({length:zid==='peaks'?70:34},()=>({x:G.rand(2000),y:G.rand(1400),s:G.rand(2,zid==='peaks'?5:4.5),v:G.rand(.5,1.3),p:G.rand(9),c:G.pick(Z.pal.mote)}));
