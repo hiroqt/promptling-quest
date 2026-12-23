@@ -204,6 +204,145 @@ agi(c,p){const g=p.k[1],t=p.t,s=p.stage,R=['#ff4b7d','#ffd338','#4fd37f','#1fb6d
  for(let i=0;i<5+s;i++){const a=-t*1.1+i*6.283/(5+s);A.form(c,poly(C(a)*56,S(a)*44-5,C(a)*56+4.5,S(a)*44,C(a)*56,S(a)*44+5,C(a)*56-4.5,S(a)*44),i%2?g:'#fff',{lw:3,shade:false})}}
 });
 
+// ---- max effort and ultra code ----
+Object.assign(G.ART,{
+// Codex: a mantis whose blades are curly brackets and whose chest is a terminal
+codex(c,p){const[m,l,d]=p.k,t=p.t,s=p.stage,act=p.pose==='attack'||p.pose==='cast',w=S(t*2.2),f=act?-.55:w*.06;
+ // abdomen plates
+ for(let i=4;i>=0;i--)A.form(c,el(20+i*7.5,-30+i*4+w*i*.4,15-i*1.6,12-i*1.5,.4),i%2?d:m,{lw:4});
+ // wing cases open with age
+ if(s>0)for(const i of s>1?[1,0]:[0])A.form(c,blob(8,-48,26,-62-i*13,52+i*3,-52-i*17,58,-38-i*13,34,-34-i*4,14,-36),i?l:'#8ff0ff',{lw:3.8,sa:.12});
+ for(const[x,k]of[[26,1],[12,1],[-6,-1]]){limb(c,4.5,d,x,-26,x+k*13,-22,x+k*9,-1)}
+ // thorax and terminal
+ A.form(c,blob(-16,-20,-19,-46,-10,-63,8,-62,18,-44,15,-20,0,-13),m);
+ A.form(c,rr(-15,-49,27,24,4),'#0d1230',{lw:3.6,shade:false});flat(c,rr(-11,-45,12,3,1),l);flat(c,rr(-11,-39,17,3,1),'#8ff0ff');flat(c,rr(-11,-33,7,3,1),l);if(t*2%1<.6)flat(c,rr(-2,-34,5,5,0),'#fff');
+ // bracket blades
+ const br=(x,y,q,r)=>{c.save();c.translate(x,y);c.rotate(r);c.scale(q,1);const g=c=>{c.moveTo(11,-23);c.quadraticCurveTo(0,-24,0,-12);c.quadraticCurveTo(0,-1,-9,0);c.quadraticCurveTo(0,1,0,12);c.quadraticCurveTo(0,24,11,23)};line(c,15,INK,g);line(c,7.5,l,g);line(c,2.2,'#fff',g);c.restore()};
+ limb(c,6,m,12,-52,28,-58,32,-46);br(37,-44,-1,-f*.8);
+ // head: a wide triangle
+ A.form(c,blob(-34,-82,-18,-90,8,-90,26,-83,14,-66,-4,-57,-20,-65),m);
+ for(const q of[-1,1]){const x=-4+q*13,X=x+q*15+w*2,Y=-112-s*2;line(c,7,INK,c=>{c.moveTo(x,-88);c.quadraticCurveTo(x+q*2,-104,X,Y)});line(c,2.6,l,c=>{c.moveTo(x,-88);c.quadraticCurveTo(x+q*2,-104,X,Y)});A.form(c,rr(X-4,Y-6,8,10,1),t*2%1<.6?l:'#fff',{lw:3.2,shade:false})}
+ A.eye(c,-19,-77,8,p);A.eye(c,8,-77,8,p);mouth(c,-6,-64,4,p);
+ limb(c,6,m,-12,-50,-30,-56,-34,-42);br(-40,-40,1,f);
+ if(s>2)for(let i=0;i<3;i++)spark(c,-14+i*10,-97-(i===1?5:0),6.5,i===1?'#ffd338':l)},
+
+// Grok Heavy: a raven the size of a silo, leaning on its fists, with rockets for shoulders
+heavy(c,p){const[m,r,d]=p.k,t=p.t,s=p.stage,act=p.pose==='attack'||p.pose==='cast',w=S(t*1.8),L='#f5f5ff';
+ const ring=(a,b)=>{line(c,10,INK,c=>c.ellipse(-8,-82,37,10,-.28,a,b));line(c,4.5,'#ffd338',c=>c.ellipse(-8,-82,37,10,-.28,a,b))};
+ // boosters
+ for(const x of s>1?[36,24,12]:s?[34,18]:[28]){const h=22+s*2,fl=(act?22:9)+S(t*18+x)*4;c.save();c.translate(x,-60);c.rotate(.3);A.form(c,poly(-6,14,6,14,3,16+fl*.6,0,18+fl,-3,16+fl*.6),'#ffb52b',{lw:3.4,shade:false});A.form(c,rr(-8,-h,16,h+14,5),L,{lw:4});A.form(c,poly(-8,-h+2,0,-h-14,8,-h+2),r,{lw:3.8});flat(c,rr(-8,2,16,4,0),r);c.restore()}
+ // legs, back arm
+ for(const x of[-2,28])A.form(c,blob(x-12,0,x-13,-20,x+10,-22,x+13,-3),d);
+ limb(c,17,d,26,-50,46,-38,40,-12);A.form(c,el(41,-9,12,10),m);
+ A.form(c,blob(-34,-40,-28,-68,-4,-78,24,-72,38,-50,30,-20,4,-10,-22,-18),m);
+ // chest plate and warning stripes
+ A.form(c,blob(-28,-42,-22,-56,2,-58,12,-42,4,-24,-16,-24),L,{lw:4});inside(c,blob(-28,-42,-22,-56,2,-58,12,-42,4,-24,-16,-24),c=>{for(let i=0;i<4;i++)line(c,4.5,i%2?INK:r,c=>{c.moveTo(-34+i*12,-22);c.lineTo(-18+i*12,-36)})});flat(c,star(-8,-47,8,t*.6),r);
+ ring(PI,PI*2);
+ // head and beak
+ A.form(c,blob(-34,-72,-30,-96,-8,-104,14,-98,18,-78,4,-64,-18,-63),m);
+ for(let i=0;i<3+s;i++)A.form(c,poly(-10+i*8,-98+i*2,1+i*10,-117-s*2+i*7,2+i*8,-92+i*3),i%2?r:d,{lw:3.6});
+ const o=act?6:0;if(o)A.form(c,poly(-28,-70,-48,-64,-24,-62),'#8e1440',{lw:3,shade:false});A.form(c,blob(-24,-80,-40,-80,-56,-70-o*.3,-42,-68,-24,-68),'#ffb700',{lw:4});flat(c,el(-38,-75,2,1.6),INK);
+ A.eye(c,-24,-85,7,p);A.eye(c,-2,-85,7.5,p);ring(0,PI);
+ // front fist, raised to strike
+ const fy=act?-44:-11+w;limb(c,18,m,-24,-54,-48,-46,-42,fy-2);A.form(c,el(-43,fy,14,12),m);for(let i=0;i<3;i++)line(c,3,INK,c=>{c.moveTo(-51+i*7,fy-6);c.lineTo(-51+i*7,fy+2)});A.form(c,rr(-55,fy-19,24,7,3),r,{lw:3.6})},
+
+// Veo: a chameleon director. Its tail is a film reel and its crest is a clapperboard
+veo(c,p){const[m,l,d]=p.k,t=p.t,s=p.stage,act=p.pose==='attack'||p.pose==='cast',w=S(t*2);
+ // reel tail
+ const X=40,Y=-34,R=20+s*1.5;A.form(c,tube(k=>[16+k*26,-26+S(k*3)*13],k=>19-k*6),m);A.form(c,el(X,Y,R,R),'#2b2140');line(c,3,l,el(X,Y,R-4,R-4));for(let i=0;i<5;i++){const a=t*(act?6:1.2)+i*1.257;flat(c,el(X+C(a)*R*.52,Y+S(a)*R*.52,R*.2,R*.2),l)}flat(c,el(X,Y,4,4),'#ff4b7d');
+ for(let i=0;i<=s;i++)A.form(c,rr(X+R-6+i*9,Y+R-11+S(t*3+i)*3,10,9,1),i%2?'#ff62b0':'#ffd338',{lw:3,shade:false});
+ for(const x of[22,-8]){limb(c,8,d,x,-20,x+7,-12,x+2,-4);A.form(c,blob(x-9,0,x-8,-7,x+6,-8,x+9,0),d,{lw:4})}
+ // body with ridge
+ for(let i=0;i<4;i++)A.form(c,poly(-10+i*10,-54+i*4,-2+i*10,-67-s+i*5,3+i*10,-50+i*5),i%2?'#ff62b0':'#ffd338',{lw:3.4});
+ const b=blob(-26,-26,-22,-50,0,-58,22,-46,28,-28,14,-14,-12,-12);A.form(c,b,m);inside(c,b,c=>{['#ff62b0','#ffd338','#8ff0ff'].forEach((q,i)=>line(c,5,q,c=>{const x=2+i*9;c.moveTo(x,-62);c.quadraticCurveTo(x-6+w*2,-38,x+3,-20)}));flat(c,blob(-30,-22,-10,-26,10,-20,10,-6,-28,-6),l)});line(c,A.lw,INK,b);
+ limb(c,7,m,-14,-26,-24,-18,-22,-5);A.form(c,blob(-32,0,-31,-7,-18,-8,-14,0),m,{lw:4});
+ // head
+ A.form(c,blob(-48,-60,-44,-76,-22,-88,4,-84,12,-66,0,-50,-24,-47,-42,-51),m);A.form(c,blob(-48,-58,-34,-60,-18,-54,-24,-47,-42,-50),l,{lw:3.4});
+ // clapperboard crest, snaps when it acts
+ c.save();c.translate(2,-86);c.rotate(.1);A.form(c,rr(-32,-15,40,15,2),'#2b2140',{lw:4});flat(c,rr(-27,-10,16,2.6,0),'#fff');flat(c,rr(-27,-5.5,24,2.6,0),'#8ff0ff');c.translate(8,-15);c.rotate(act?.06:.34+w*.05);A.form(c,rr(-41,-9,42,9,2),'#fff',{lw:4,shade:false});inside(c,rr(-41,-9,42,9,2),c=>{for(let i=0;i<4;i++)flat(c,poly(-40+i*12,0,-34+i*12,0,-28+i*12,-9,-34+i*12,-9),INK)});line(c,4,INK,rr(-41,-9,42,9,2));c.restore();
+ // lens eyes
+ for(const[x,r]of[[-36,10],[-9,13]]){A.form(c,el(x,-69,r,r),d,{lw:4});line(c,2,'#ffd338',el(x,-69,r-2.6,r-2.6));A.eye(c,x,-69,r*.6,p)}
+ if(act)line(c,6,'#ff4b7d',c=>{c.moveTo(-40,-53);c.quadraticCurveTo(-54,-46,-62,-56)});else line(c,3.4,INK,c=>{c.moveTo(-44,-54);c.quadraticCurveTo(-34,-48,-22,-53)})},
+
+// Behemoth: a mammoth so large that a small forest lives on it
+behemoth(c,p){const[m,l,d]=p.k,t=p.t,s=p.stage,act=p.pose==='attack'||p.pose==='cast',w=S(t*1.4),wool=(x,y,W,n,h,col)=>{for(let i=0;i<n;i++){const q=x+W*i/(n-1);A.form(c,c=>{c.moveTo(q-W/n*.8,y);c.quadraticCurveTo(q-3+w,y+h*.7,q+w*1.6,y+h+(i%2)*4);c.quadraticCurveTo(q+W/n*.5,y+h*.5,q+W/n*.8,y);c.closePath()},col,{lw:3.4})}};
+ for(const x of[48,14]){A.form(c,blob(x-12,0,x-13,-26,x+9,-28,x+11,-2),d);for(const i of[-7,0,6])flat(c,el(x+i,-3,3,2.4),l)}
+ // trees on its back
+ for(let i=0;i<=s;i++){const x=10+i*13,h=[13,20,16,11][i];line(c,7,INK,c=>{c.moveTo(x,-70);c.lineTo(x,-80-h)});A.form(c,poly(x-10,-76,x,-94-h,x+10,-76),i%2?'#2fce8f':'#4fd37f',{lw:3.8})}
+ A.form(c,blob(-30,-30,-24,-66,4,-80,40,-72,62,-48,56,-22,20,-14,-14,-16),m);wool(-14,-26,66,8,15,m);
+ // tail
+ limb(c,3,m,60,-48,68,-40,66,-28+w*2);
+ for(const x of[32,-6]){A.form(c,blob(x-13,0,x-13,-22,x+10,-24,x+12,-2),m);for(const i of[-7,0,6])flat(c,el(x+i,-3,3,2.4),l)}
+ // head with dome and fringe
+ A.form(c,blob(-54,-46,-52,-74,-34,-94,-12,-90,0,-68,-4,-40,-26,-30,-46,-32),m);
+ // ear
+ c.save();c.translate(-4,-66);c.rotate(.1+w*.07);A.form(c,blob(-6,-10,10,-14,20,2,12,22,-2,16),m);flat(c,blob(0,-4,9,-6,13,4,8,14,1,10),'#ff9bd6',.7);c.restore();
+ // crown tuft, eyes
+ for(let i=0;i<4;i++)A.form(c,blob(-34+i*8,-88,-31+i*9+w,-101-(i%2)*5,-23+i*8,-86),i%2?m:d,{lw:3.4});
+ A.eye(c,-46,-62,6.5,p);A.eye(c,-17,-62,7.5,p);blush(c,-8,-50,5);
+ // tusks grow, and earn gold bands
+ const g=s*4;for(const x of[-14,-45]){const f=k=>[x-k*k*(17+g)-k*4,-44+k*30-k*k*(12+g*1.3)];A.form(c,tube(f,k=>13-k*9.5,12),l,{lw:3.8});if(s>1)A.form(c,tube(k=>f(.3+k*.16),k=>11,3),'#ffb700',{lw:2.6,shade:false})}
+ // trunk
+ const T=act?k=>[-32-k*31,-54+k*38-k*k*30]:k=>[-32-S(k*2.2)*5-k*k*11+w*k,-58+k*52-k*k*8];A.form(c,tube(T,k=>19-k*8,18),m);for(let i=2;i<6;i++){const a=T(i*.15);line(c,2.4,d,c=>{c.moveTo(a[0]-5,a[1]);c.quadraticCurveTo(a[0],a[1]+2.5,a[0]+5,a[1])})}
+ // infinity mark
+ line(c,7.5,INK,c=>{c.ellipse(-37,-79,5.5,4.4,0,0,7);c.moveTo(-20.5,-79);c.ellipse(-26,-79,5.5,4.4,0,0,7)});line(c,3,'#8ff0ff',c=>{c.ellipse(-37,-79,5.5,4.4,0,0,7);c.moveTo(-20.5,-79);c.ellipse(-26,-79,5.5,4.4,0,0,7)})},
+
+// R1: a nautilus whose shell is one long chain of thought
+rone(c,p){const[m,l,d]=p.k,t=p.t,s=p.stage,act=p.pose==='attack'||p.pose==='cast',w=S(t*2);c.save();c.translate(0,-9+S(t*1.6)*3.5);
+ const X=18,Y=-55,R=33+s*1.5;
+ A.form(c,el(X,Y,R,R),m);inside(c,el(X,Y,R,R),c=>{for(let i=0;i<12;i++){const a=i*.5236+.2;c.save();c.translate(X,Y);c.rotate(a);flat(c,blob(R*.35,-3,R*.7,-7,R*1.1,-3,R*1.1,5,R*.7,3),i%2?l:'#ffffff',.55);c.restore()}});line(c,A.lw,INK,el(X,Y,R,R));
+ // the spiral, lit one thought at a time
+ const sp=k=>{const a=k*12.2+2.6,r=R*(1-k*.93);return[X+C(a)*r,Y+S(a)*r]},path=c=>{for(let i=0;i<=60;i++){const q=sp(.06+i/60*.94);i?c.lineTo(...q):c.moveTo(...q)}};line(c,7,INK,path);line(c,2.6,'#8ff0ff',path);
+ const N=6+s*2;for(let i=0;i<N;i++){const q=sp(.08+i/N*.8),on=(t*(act?9:3)|0)%N===i;A.form(c,el(q[0],q[1],on?5.4:3.8,on?5.4:3.8),on?'#ffd338':'#fff',{lw:2.8,shade:false})}
+ for(let i=0;i<s;i++)A.form(c,poly(X-6+i*17,Y-R+3+i*4,X+3+i*17,Y-R-13+i*3,X+9+i*15,Y-R+5+i*5),'#ffd338',{lw:3.6});
+ // tentacles
+ for(let i=5;i>=0;i--){const x=-34+i*8.5,f=k=>[x+S(t*2.4+i+k*3)*4*k-(act?k*22:k*3),-28+k*(23+(i%3)*5)*(act?.6:1)];A.form(c,tube(f,k=>9-k*5,10),i%2?d:m,{lw:3.6});const e=f(1);flat(c,el(e[0],e[1],2.6,2.6),l)}
+ // hood and face
+ A.form(c,blob(-50,-46,-46,-68,-24,-80,0,-70,8,-46,-4,-28,-28,-24,-46,-32),m);A.form(c,blob(-47,-62,-34,-80,-10,-82,8,-64,-10,-68,-30,-68),d,{lw:4});for(let i=0;i<3;i++)flat(c,el(-34+i*13,-74+Math.abs(i-1)*1.5,2.6,2),'#8ff0ff');
+ A.eye(c,-36,-50,8,p);A.eye(c,-12,-50,8.5,p);blush(c,-3,-39,4);mouth(c,-26,-37,4.5,p);
+ // the idea it is following
+ const bx=-47+w*3,by=-98;line(c,7,INK,c=>{c.moveTo(-26,-79);c.quadraticCurveTo(-32,-100,bx+7,by+2)});line(c,2.6,l,c=>{c.moveTo(-26,-79);c.quadraticCurveTo(-32,-100,bx+7,by+2)});G.glow(c,bx,by,26,'#ffe27a',1);A.form(c,star(bx,by,10+S(t*5),t*.5,5,.5),'#ffd338',{lw:3.5,shade:false});c.restore()},
+
+// Qwen Max: a guardian lion with a mane of cut crystal and an orb under one paw
+qmax(c,p){const[m,g,d]=p.k,t=p.t,s=p.stage,act=p.pose==='attack'||p.pose==='cast',w=S(t*1.8),hex=(x,y,r,a=0)=>star(x,y,r,a,3,1);
+ // cloud tail
+ for(const[x,y,r]of[[48,-46,10],[56,-60,9+s],[46,-70,8+s]])A.form(c,el(x+w*1.5,y,r,r),g,{lw:4});flat(c,el(50+w*1.5,-55,7,8),g);
+ A.form(c,blob(6,0,4,-24,20,-40,42,-34,48,-14,42,0),m);A.form(c,blob(14,0,15,-9,34,-10,38,0),m,{lw:4});for(let i=0;i<2;i++)line(c,2.8,INK,c=>{c.moveTo(22+i*7,-7);c.lineTo(22+i*7,-2)});
+ A.form(c,blob(-22,-10,-24,-46,-4,-58,22,-48,30,-22,12,-6),m);
+ // gold breastplate
+ A.form(c,blob(-24,-26,-22,-44,-6,-50,8,-42,6,-24,-8,-15),g,{lw:4});A.form(c,hex(-9,-33,8,t*.2),'#8ff0ff',{lw:3.4});
+ limb(c,12,m,6,-30,9,-16,6,-8);A.form(c,blob(-6,0,-5,-10,12,-11,16,0),m,{lw:4});
+ // crystal mane, more facets with age
+ const N=9+s*2;for(const[r,z]of[[37+s*2,12],[29+s,11]])for(let i=0;i<N;i++){const a=i*6.283/N+(r>32?0:.3)+w*.03,x=-14+C(a)*r,y=-72+S(a)*r*.86;c.save();c.translate(x,y);c.rotate(a+PI/2);A.form(c,poly(-7,5,-5,-8,0,-z-4,5,-8,7,5),(i+(r>32?1:0))%3?(i%2?'#b9a8f0':m):'#8ff0ff',{lw:3.4});c.restore()}
+ A.form(c,blob(-42,-66,-36,-88,-14,-95,8,-88,14,-68,2,-52,-16,-47,-34,-52),m);for(const q of[-1,1])A.form(c,blob(-14+q*20,-86,-14+q*31,-99,-14+q*28,-80),m,{lw:4});
+ // muzzle, brows, teeth
+ A.form(c,blob(-39,-58,-29,-67,-17,-67,-7,-58,-14,-50,-32,-50),g,{lw:3.6});A.form(c,blob(-29,-68,-23,-71,-17,-68,-23,-62),d,{lw:3,shade:false});mouth(c,-23,-56,6,p);
+ A.eye(c,-31,-74,6.5,p);A.eye(c,-9,-74,7,p);for(const[x,q]of[[-31,-1],[-9,1]])line(c,5,'#ffb700',c=>{c.moveTo(x-7*q,-84);c.quadraticCurveTo(x+q,-89,x+8*q,-85)});
+ A.form(c,hex(-19,-88,8+s*.7),'#8ff0ff',{lw:3.6});flat(c,el(-21,-91,2,2),'#fff');
+ // orb
+ const oy=act?-34:-11;limb(c,11,m,-16,-34,-31,-30,-33,oy-8);A.form(c,el(-37,oy,12,12),'#ffb700');line(c,2.6,'#fff3b8',c=>{c.ellipse(-37,oy,7,11,t,0,7)});A.form(c,blob(-46,oy-8,-42,oy-17,-28,oy-17,-24,oy-7),m,{lw:4})},
+
+// Mythos: a qilin of light. Branches for antlers, six wings, and a loop that never closes
+mythos(c,p){const[m,l,d]=p.k,t=p.t,s=p.stage,act=p.pose==='attack'||p.pose==='cast',w=S(t*2),K=['#8ff0ff','#b9a8f0','#ff9bd6','#ffd338'];
+ const loop=(a,b)=>{const q=t*(act?3:.8);for(let i=0;i<4;i++){const A0=a+(b-a)*i/4,A1=a+(b-a)*(i+1)/4;line(c,10,INK,c=>c.ellipse(4,-60,54,17,-.16,A0,A1));line(c,4.6,K[(i+(q|0))%4],c=>c.ellipse(4,-60,54,17,-.16,A0,A1))}};
+ loop(PI,PI*2);
+ // three pairs of wings
+ for(const[q,x]of[[-1,8],[1,16]])for(let j=0;j<3;j++){const L=(q>0?44:50)+j*4+s*3,a=(q>0?-.35:-.62)-j*.42+w*.07*(q>0?1:.6)+(act?-.22:0);c.save();c.translate(x,-50);c.rotate(a);for(let i=2;i>=0;i--)A.form(c,blob(4,-4+i*4,L*.5,-9+i*6,L-i*7,-3+i*7,L*.55,5+i*6,4,4+i*3),i===0&&q>0?'#fff':K[(j+i+(q>0?0:1))%3],{lw:3.4,sa:.12});c.restore()}
+ // tail of flame
+ for(let i=0;i<3;i++)A.form(c,tube(k=>[28+k*(26-i*4),-32-k*(8+i*13)+S(k*4+t*3+i)*5*k],k=>12*(1-k)+2,12),K[i],{lw:3.6});
+ for(const[x,k]of[[27,5],[-8,-6]]){limb(c,6,'#d9ccff',x,-24,x+k*.6,-14,x+k*.3,-6);A.form(c,poly(x-7,0,x-4,-8,x+6,-8,x+7,0),'#ffb700',{lw:3.6})}
+ A.form(c,blob(-22,-30,-16,-48,8,-50,30,-42,34,-24,16,-16,-12,-17),m);inside(c,blob(-22,-30,-16,-48,8,-50,30,-42,34,-24,16,-16,-12,-17),c=>{for(let i=0;i<7;i++)flat(c,star(-10+i*7,-26-(i%2)*8,5,0,3,1),K[i%4],.75)});
+ for(const[x,k]of[[17,4],[-17,-5]]){const lift=act&&x<0?-9:0;limb(c,6.5,m,x,-24,x+k,-14+lift*.5,x+k*.4,-6+lift);A.form(c,poly(x-8+k*.4,lift,x-5+k*.4,-8+lift,x+5+k*.4,-8+lift,x+7+k*.4,lift),'#ffb700',{lw:3.8})}
+ // neck, mane, head
+ A.form(c,tube(k=>[-10-k*9,-40-k*30],k=>21-k*4),m);for(let i=0;i<5;i++)A.form(c,blob(-6-i*1.5,-44-i*9,9+w*2,-52-i*10,14-i+w*3,-64-i*9,-2-i,-56-i*9),K[i%4],{lw:3.4});
+ A.form(c,blob(-46,-68,-40,-80,-24,-92,-4,-90,4,-76,-6,-62,-26,-58,-42,-60),m);A.form(c,blob(-47,-66,-40,-72,-30,-68,-31,-60,-42,-59),'#ffe3ec',{lw:3.4});
+ // branching antlers
+ for(const q of[-1,1]){const x=-17+q*8,h=20+s*4,n=1+(s>1),b=c=>{c.moveTo(x,-88);c.quadraticCurveTo(x+q*2,-100,x+q*11,-91-h);for(let i=0;i<n;i++){c.moveTo(x+q*(3+i*3),-98-i*10);c.lineTo(x+q*(15+i*2),-101-i*10)}};line(c,9,INK,b);line(c,3.8,'#ffd338',b);A.form(c,el(x+q*11,-91-h,4.5,4.5),K[q>0?0:2],{lw:3,shade:false});for(let i=0;i<n;i++)A.form(c,el(x+q*(16+i*2),-101-i*10,3.4,3.4),K[(i+1)%4],{lw:2.6,shade:false})}
+ A.eye(c,-32,-75,6.5,p);A.eye(c,-12,-76,7.5,p);blush(c,-5,-67,4,'#ff62b0');mouth(c,-37,-64,3.6,p);spark(c,-22,-88,8+S(t*4),'#8ff0ff',t*.4);
+ loop(0,PI);
+ for(let i=0;i<3+s;i++){const k=(t*.3+i*.29)%1;if(S(k*PI)<.55)continue;A.form(c,star(S(i*4.1)*52,-6-k*104,6*S(k*PI)),K[i%4],{lw:2.6,shade:false})}}
+});
+
 // ---- people: 100 units tall, feet at y=0 ----
 const eyes=(c,side,y,o={})=>{const b=(G.t*.31+(o.seed||0))%1<.03,m=o.mood,ir=o.iris||['#8fd8ff','#2a4fb0'];for(const x of side?[-11]:[-8.5,8.5]){const q=side?1:x<0?1:-1,rx=side?3.9:4.7,ry=m==='worried'?6.4:m==='fierce'?4.6:5.7;
   if(b)line(c,3,INK,c=>{c.moveTo(x-4,y);c.lineTo(x+4,y)});else{flat(c,el(x,y,rx,ry),'#fff');inside(c,el(x,y,rx,ry),c=>{flat(c,el(x-(side?1.2:.5),y+.6,rx*.72,ry*.8),ir[1]);flat(c,el(x-(side?1.2:.5),y+ry*.45,rx*.55,ry*.42),ir[0]);flat(c,el(x-(side?1.2:.5),y+.4,rx*.36,ry*.46),INK);flat(c,el(x-1.9,y-2,1.5,1.9),'#fff');flat(c,el(x+1.2,y+2.4,.7,.7),'#fff')});line(c,1.8,INK,el(x,y,rx,ry));line(c,3.2,INK,c=>c.ellipse(x,y,rx+.4,ry+.4,0,3.45,5.98))}

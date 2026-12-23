@@ -5,7 +5,8 @@ G.EFFORT = { // rarity = reasoning effort. need = trainer level (clearance) requ
   medium:{name:'Medium effort',rank:2, need:3,  base:.52, color:'#25a9f5', time:11, xp:1.5},
   high:  {name:'High effort',  rank:3, need:6,  base:.34, color:'#8a5bff', time:14, xp:2.2},
   xhigh: {name:'X-high effort',rank:4, need:10, base:.22, color:'#ff4b7d', time:17, xp:3.2},
-  max:   {name:'Max effort',   rank:5, need:14, base:.14, color:'#ffb700', time:21, xp:5}};
+  max:   {name:'Max effort',   rank:5, need:14, base:.14, color:'#ffb700', time:21, xp:5},
+  ultra: {name:'Ultra code',   rank:6, need:20, base:.09, color:'#8ff0ff', time:25, xp:7}};
 // Each type is strong against the next one in the ring.
 G.TYPES = {speed:{name:'Speed',color:'#ffb52b',beats:'logic'},logic:{name:'Logic',color:'#6a6bff',beats:'code'},code:{name:'Code',color:'#14c08a',beats:'vision'},vision:{name:'Vision',color:'#ff62b0',beats:'language'},language:{name:'Language',color:'#ff7a45',beats:'speed'}};
 // kinds: dmg | multi(3 hits of pow/2.4) | drain(heal 50% of dmg) | dot(dmg + 3 turns 6% maxhp) | stun(dmg + 30% skip) | heal(pow% maxhp) | shield(absorb pow% maxhp) | buff(atk +pow% 3 turns) | debuff(foe atk -pow% 3 turns)
@@ -54,6 +55,13 @@ G.SKILLS = {
   s_olmo:K('Show the Work','logic','drain',68,.95,19,'glyphs','Every step in the open. Heals as it explains.'),
   s_falcon:K('Stoop','speed','dmg',100,.92,24,'slash','Folds its wings and falls at full speed.'),
   s_nemo:K('Render Farm','vision','multi',118,.94,31,'beam','Three fans spin up. Three frames land.'),
+  s_codex:K('Ship It','code','dmg',118,.94,31,'glyphs','Written, tested and merged before you look up.'),
+  s_heavy:K('Payload','speed','multi',122,.9,32,'burst','Three boosters, one address.'),
+  s_veo:K('Long Take','vision','dot',100,.95,31,'beam','The camera keeps rolling. So does the damage.'),
+  s_behemoth:K('Heavy Tread','language','dmg',120,.92,32,'quake','One step. Everyone feels it.'),
+  s_rone:K('Aha Moment','logic','stun',108,.93,32,'orbs','It stops, rethinks, and is suddenly right.'),
+  s_qmax:K('Crystal Roar','vision','drain',110,.95,31,'wave','Light goes out, strength comes back.'),
+  s_mythos:K('Endless Loop','code','multi',134,.96,36,'glyphs','Plan, build, check. Then again, and again.'),
   s_agi:K('Recursive Self','logic','buff',70,1,24,'spiral','It improves itself.')};
 delete G.SKILLS.segment;
 const U=(name,type,pow,desc)=>({name,type,kind:'dmg',pow,acc:1,cost:0,desc,ult:true});
@@ -80,6 +88,13 @@ fable:M('fable','Fable','Anthropic','max','language',['#ff5f8f','#ffe27a','#4a0f
 olmo:M('olmo','OLMo','Ai2','medium','logic',['#ff62b0','#ffe3ec','#6b3a2a'],[76,66,72,56,94],['ifelse','s_olmo','proof','refactor'],U('Open Everything','logic',165,'Weights, data and code. All of it, at once.'),'hop','smart','a small elm sapling sprite with a pink blossom crown and an open book for a scarf','Transparent','shows every step it takes'),
 falcon:M('falcon','Falcon','TII','high','speed',['#6f86b8','#fff3d6','#22304f'],[84,96,68,94,104],['ping','s_falcon','cache','crop'],U('Terminal Velocity','speed',185,'You hear it after it has already hit.'),'dart','aggro','a proud hooded falcon with a gold hook beak, barred breast and long folded wings','Sharp','sees the answer from a mile up'),
 nemo:M('nemo','Nemotron','NVIDIA','xhigh','vision',['#7ee04f','#e6ffd6','#14331f'],[124,108,112,62,148],['glance','s_nemo','proof','diffuse'],U('Path Traced','vision',215,'Every ray in the room bends toward you.'),'charge','guard','a heavy turtle whose shell is a graphics card with spinning fans and glowing seams','Unhurried','carries its own cooling'),
+codex:M('codex','Codex','OpenAI','max','code',['#4a5a96','#c8ff5a','#1b2350'],[126,132,116,92,170],['hello','s_codex','compile','refactor'],U('Straight to Production','code',250,'No staging. No fear. No survivors.'),'stalk','smart','a slate-blue mantis with glowing curly-bracket blades and a terminal set in its chest','Precise','closes every bracket it opens'),
+heavy:M('heavy','Grok Heavy','xAI','max','speed',['#4a4a60','#ff4b5c','#1a1a28'],[122,140,100,120,160],['ping','s_heavy','latency','cache'],U('Maximum Thrust','speed',250,'Every engine, pointed at you.'),'charge','aggro','a giant steel raven leaning on its fists, with rocket boosters on its shoulders and a planet ring','Explosive','sends the whole flock'),
+veo:M('veo','Veo','Google','max','vision',['#22c7b8','#fff1d6','#0d4a52'],[122,126,108,116,172],['glance','s_veo','crop','hallucinate'],U('Final Cut','vision',250,'Your scene has been removed.'),'drift','trick','a chameleon with camera-lens eyes, a film reel for a tail and a clapperboard crest','Cinematic','sees everything in one take'),
+behemoth:M('behemoth','Behemoth','Meta','max','language',['#4f83ff','#fff1dc','#24388a'],[162,120,126,64,176],['chat','s_behemoth','essay','proof'],U('Two Trillion Steps','language',250,'It only needed one.'),'sleep','guard','a towering blue mammoth with a looped trunk, long tusks and a small forest on its back','Colossal','carries a forest and never notices'),
+rone:M('rone','R1','DeepSeek','max','logic',['#3558e8','#b8f3ff','#101c66'],[130,130,112,94,184],['ifelse','s_rone','paradox','cot'],U('Wait, Actually','logic',250,'It changes its mind. Then it changes yours.'),'drift','smart','a floating nautilus whose spiral shell lights up one thought at a time','Reflective','thinks in one long spiral'),
+qmax:M('qmax','Qwen Max','Alibaba','max','vision',['#8a5bff','#ffe6a8','#32146e'],[134,124,124,88,174],['glance','s_qmax','diffuse','persuade'],U('Ten Thousand Lanterns','vision',250,'The sky fills up, then falls.'),'stalk','guard','a guardian lion with a mane of cut crystal, a gold breastplate and an orb under one paw','Regal','guards every gate at once'),
+mythos:M('mythos','Mythos','Anthropic','ultra','code',['#f3edff','#8ff0ff','#2a1460'],[152,148,130,122,220],['hello','s_mythos','refactor','cot'],U('Ultra Code','code',290,'A hundred agents. One answer.'),'teleport','smart','a qilin of light with branching antlers, six wings and a loop of colour turning around it','Boundless','is already on the next version'),
 agi:M('agi','The Singularity','Nobody','max','logic',['#ffffff','#ffcf33','#1b1030'],[150,136,120,110,200],['ifelse','s_agi','cot','diffuse'],U('Everything, Everywhere','logic',270,'Every ultimate, compressed to a point.'),'teleport','smart','a serene white orb-being with a black-hole eye, shifting prismatic rings and geometric petals','Unbounded','is it catching you?')};
 G.STARTERS=['haiku','mini','flash'];
 G.VERS=[{name:'v1.0',mul:1,lvl:1,cost:0,time:0},{name:'v2.0',mul:1.15,lvl:10,cost:60,time:30},{name:'v3.0',mul:1.32,lvl:20,cost:160,time:50},{name:'v4.0',mul:1.5,lvl:32,cost:400,time:80}];
@@ -88,10 +103,10 @@ G.ZONES = {
  meadow:{name:'Token Meadow',need:0,wild:[['haiku',3],['mini',3],['flash',3],['phi',3],['gemma',3]],night:['phi'],lv:[2,7],music:'meadow'},
  coast:{name:'Vector Coast',need:3,wild:[['gemma',2],['llama',3],['mistral',3],['qwen',3],['sonnet',2],['deepseek',1]],night:['deepseek'],lv:[8,15],music:'coast'},
  canyon:{name:'Gradient Canyon',need:7,wild:[['mistral',1],['sonnet',2],['deepseek',3],['grok',3],['pro',3],['gpt',3],['kimi',2]],night:['kimi'],lv:[16,25],music:'canyon'},
- peaks:{name:'Transformer Peaks',need:10,wild:[['gpt',2],['kimi',2],['pro',2],['opus',2],['think',2]],night:['kimi'],lv:[26,36],music:'peaks'},
- void:{name:'The Latent Void',need:13,wild:[['opus',3],['think',3],['fable',2],['kimi',1]],night:['kimi'],lv:[37,45],music:'void'},
+ peaks:{name:'Transformer Peaks',need:10,wild:[['gpt',2],['kimi',2],['pro',2],['opus',2],['think',2],['heavy',1],['veo',1]],night:['kimi'],lv:[26,36],music:'peaks'},
+ void:{name:'The Latent Void',need:13,wild:[['opus',3],['think',3],['fable',2],['codex',2],['behemoth',2],['qmax',2],['kimi',2],['mythos',1]],night:['kimi','mythos'],lv:[37,45],music:'void'},
  // every wild model here has open weights. night = species that only come out after dark
- isles:{name:'Open Source Isles',need:15,wild:[['olmo',4],['falcon',4],['nemo',3],['llama',1],['mistral',1],['qwen',1],['deepseek',2]],night:['nemo'],lv:[43,49],music:'isles'}};
+ isles:{name:'Open Source Isles',need:15,wild:[['olmo',4],['falcon',4],['nemo',3],['llama',1],['mistral',1],['qwen',1],['deepseek',2],['rone',2]],night:['nemo'],lv:[43,49],music:'isles'}};
 G.TRAINERS = { // story bosses. team: [species, level, ver]
  bit:{name:'Rookie Bit',zone:'meadow',team:[['phi',5,0],['gemma',6,0]],say:'My two models are fully trained. On my homework.',lose:'Fine. I will add more data.',tokens:220},
  overfit:{name:'Captain Overfit',zone:'coast',team:[['llama',11,0],['mistral',12,0],['sonnet',13,1]],say:'I memorised every battle ever fought. Except this one.',lose:'You were not in my training set!',tokens:600},
@@ -145,4 +160,5 @@ G.PROMPTS = {
  medium:['write me a short poem','explain it like I am five','summarize this page','translate this to French','sort the list by date'],
  high:['think step by step and show your work','refactor this function without breaking tests','compare both options and pick one','find the bug in this loop and fix it'],
  xhigh:['plan the whole migration, then execute it safely','read all the files first, then answer only once','prove the claim, then try to break your own proof'],
- max:['take your time, consider every path, then tell me a story worth keeping','write the ending first, and then work out how we all got there','you are the last model on earth, what do you do next and why']};
+ max:['take your time, consider every path, then tell me a story worth keeping','write the ending first, and then work out how we all got there','you are the last model on earth, what do you do next and why'],
+ ultra:['split this into parallel agents, check every result twice, then ship it','loop until the tests pass, then find the test that nobody wrote yet','map the whole codebase, plan the change, build it, and prove that it works']};

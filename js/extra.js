@@ -52,7 +52,9 @@ G.SIDE=[
  {id:'climb',tag:'challenge',name:'Ten floors up',text:'Clear floor 10 of the Benchmark Tower in Bootstrap Town.',n:10,need:2,zone:'town',spot:[2370,532],count:S=>S.tower.best,r:{credits:200,items:{ctxM:2}}},
  {id:'bottle',tag:'deliver',name:'Message in a bottle',text:'Take Skipper Hash\'s bottle to Merge on the Open Source Isles.',on:'talk',ok:d=>d.name==='Merge',n:1,need:15,zone:'isles',who:'Merge',thanks:'A bottle from Hash! It says: please review. It always says that. Here, for the crossing.',r:{credits:350,items:{ctxM:3}}},
  {id:'forks',tag:'research',name:'Fork the trio',text:'Own OLMo, Falcon and Nemotron. Nemotron only comes out at night.',n:3,need:15,zone:'isles',count:S=>['olmo','falcon','nemo'].filter(i=>S.caught[i]).length,r:{credits:600,items:{seed:3}}},
- {id:'cove',tag:'explore',name:'Unlisted assets',text:'Open the 3 hidden chests on the Open Source Isles.',n:3,need:15,zone:'isles',only:'isles',count:S=>chests(S,'isles'),r:{tokens:6000,items:{x2xp:3}}}];
+ {id:'cove',tag:'explore',name:'Unlisted assets',text:'Open the 3 hidden chests on the Open Source Isles.',n:3,need:15,zone:'isles',only:'isles',count:S=>chests(S,'isles'),r:{tokens:6000,items:{x2xp:3}}},
+ {id:'maxed',tag:'research',name:'Maximum effort',text:'Own the 6 giants: Codex, Grok Heavy, Veo, Behemoth, R1 and Qwen Max.',n:6,need:13,zone:'void',count:S=>['codex','heavy','veo','behemoth','rone','qmax'].filter(i=>S.caught[i]).length,r:{credits:900,items:{seed:3,x2catch:3}}},
+ {id:'ultra',tag:'research',name:'Ultra code',text:'Own an ultra code model. Mythos walks the Latent Void at night, once The Singularity has fallen.',n:1,need:15,zone:'void',count:S=>S.caught.mythos?1:0,r:{tokens:15000,credits:1000}}];
 G.sideAt=m=>Math.min(m.n,m.count?m.count(G.S):G.S.side[m.id]||0);
 G.sideOpen=m=>G.S.mission>=m.need&&!G.S.sideDone[m.id];
 G.sideReady=m=>G.sideOpen(m)&&G.sideAt(m)>=m.n;
@@ -65,13 +67,13 @@ G.claimSide=async id=>{const S=G.S,m=G.SIDE.find(x=>x.id===id);if(!m||!G.sideRea
 // ================= breeding =================
 G.ITEMS.seed={name:'Golden seed',cat:'boost',cur:'credits',price:80,color:'#ffd338',desc:'Use at the Breeding Center: +35% chance of a stronger tier.'};
 const rankOf=s=>G.EFFORT[G.SPECIES[s].effort].rank;
-const COST=[0,40,80,170,320,500];
+const COST=[0,40,80,170,320,500,900];
 // Everything the center shows comes from here, so the odds on screen are the odds that are rolled.
 G.breedPlan=(uids,seed)=>{const P=uids.map(G.mon).filter(Boolean),n=P.length;if(n<2)return null;
  const rk=P.map(m=>rankOf(m.sp)),hi=Math.max(...rk),avg=rk.reduce((a,b)=>a+b)/n,by=new Set(P.map(m=>G.sp(m).by)),types=new Set(P.map(m=>G.sp(m).type)),why=[];
  let up=.3;const add=(v,t)=>{if(!v)return;up+=v;why.push([t,v])};
  add(.12*(n-2),`${n} parents`);if(by.size===1)add(.2,'Same maker');add(-.12*(hi-avg),'Mixed effort');add(.04*Math.max(...P.map(m=>m.ver)),'Upgraded parents');if(seed)add(.35,'Golden seed');
- up=hi>=5?0:G.clamp(up,.1,.95);
+ up=hi>=6?0:hi===5?G.clamp(up*.35,.04,.35):G.clamp(up,.1,.95); // ultra code is the top, and hard to reach
  const dist={},put=(rank,p)=>{if(p<=0)return;const c=Object.keys(G.SPECIES).filter(s=>rankOf(s)===rank&&(s!=='agi'||P.some(m=>m.sp==='agi'))),w=c.map(s=>{const q=G.SPECIES[s];return 1+(types.has(q.type)?5:0)+(by.has(q.by)?4:0)}),t=w.reduce((a,b)=>a+b,0);c.forEach((s,i)=>dist[s]=(dist[s]||0)+p*w[i]/t)};
  put(hi,1-up);put(hi+1,up);
  const lvl=Math.max(5,...P.map(m=>m.lvl)),maxV=Math.max(...P.map(m=>m.ver)),train={};for(const k of['hp','atk','def','spd','ctx'])train[k]=Math.floor(Math.max(...P.map(m=>m.train[k]))*.6);

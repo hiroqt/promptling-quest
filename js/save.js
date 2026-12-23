@@ -24,7 +24,7 @@ const clean=s=>{s=obj(s);if(s.v!==1||!s.started)return null;const f=G.fresh(),id
  const side=k=>G.SIDE.some(m=>m.id===k);f.side=tally(s.side,side,9999);f.sideDone=tally(s.sideDone,side,1);f.track=side(s.track)?s.track:null;f.lair=tally(s.lair,isZone,big);f.flags=tally(s.flags,k=>/^\w{1,40}$/.test(k),1);
  f.zone=isZone(s.zone)&&f.mission>=G.ZONES[s.zone].need?s.zone:'town';if(s.pos&&f.zone===s.zone)f.pos={x:num(s.pos.x,0,1e4),y:num(s.pos.y,0,1e4)};
  f.racks=[0,1,2].map(i=>{const r=obj(obj(s.racks)[i]);return ids.has(r.uid)&&has(G.JOBS,r.job)?{uid:r.uid,job:r.job,skill:isSkill(r.skill)?r.skill:null,start:num(r.start,0,1e14),end:num(r.end,0,1e14)}:null});
- const e=obj(s.egg);if(isSp(e.sp))f.egg={sp:e.sp,lvl:num(e.lvl,1,50),ver:num(e.ver,0,3),gene:gene(e.gene),train:train(e.train),ult:num(e.ult,1,5),hi:num(e.hi,1,5),par:(Array.isArray(e.par)?e.par:[]).filter(isSp).slice(0,4),start:num(e.start,0,1e14),end:num(e.end,0,1e14)};
+ const e=obj(s.egg);if(isSp(e.sp))f.egg={sp:e.sp,lvl:num(e.lvl,1,50),ver:num(e.ver,0,3),gene:gene(e.gene),train:train(e.train),ult:num(e.ult,1,5),hi:num(e.hi,1,6),par:(Array.isArray(e.par)?e.par:[]).filter(isSp).slice(0,4),start:num(e.start,0,1e14),end:num(e.end,0,1e14)};
  if(f.egg&&f.egg.par.length<2)f.egg.par=[f.egg.sp,f.egg.sp];f.tower.best=num(obj(s.tower).best,0,9999);return f};
 // ---- the two buttons ----
 G.copySave=async()=>{const code=await G.saveCode();let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){}
