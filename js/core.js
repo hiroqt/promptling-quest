@@ -24,14 +24,16 @@ addEventListener('pointerdown',e=>{if(e.pointerType==='touch')document.body.clas
 addEventListener('keydown',()=>G.audioUnlock?.(),true);
 G.touchPad=layer=>{layer.insertAdjacentHTML('beforeend','<div id="pad"><i></i></div><button id="abtn" class="btn hot">Act</button>');const p=layer.querySelector('#pad'),k=p.firstChild,mv=e=>{const r=p.getBoundingClientRect();let x=(e.clientX-r.left-64)/48,y=(e.clientY-r.top-64)/48;const l=Math.max(1,Math.hypot(x,y));G.input.stick={x:x/l,y:y/l};k.style.transform=`translate(${x/l*38}px,${y/l*38}px)`},up=()=>{G.input.stick={x:0,y:0};k.style.transform=''};p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);mv(e)};p.onpointermove=e=>{if(p.hasPointerCapture(e.pointerId))mv(e)};p.onpointerup=p.onpointercancel=up;layer.querySelector('#abtn').onpointerdown=()=>G.input.press('a')};
 // ---- particles / juice ----
-let ps=[],pop=[],rings=[],shake=0,flash=null,stop=0;
+let ps=[],pop=[],rings=[],waves=[],shake=0,flash=null,stop=0;
 G.fx={
  // {x,y,n,color|colors,spd,ang,spread,life,size,grav,drag,shape:'dot|star|square|spark|petal|glyph|ring',floor,spin,text}
  emit(o){const n=Math.min(o.n||8,G.reduced?6:90);for(let i=0;i<n&&ps.length<700;i++){const a=(o.ang??0)+(Math.random()-.5)*(o.spread??6.283),v=(o.spd??120)*(.35+Math.random()*.85);ps.push({x:o.x+G.rand(-1,1)*(o.jx||0),y:o.y+G.rand(-1,1)*(o.jy||0),vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:o.grav??260,dr:o.drag??1.2,l:0,L:(o.life??.7)*(.6+Math.random()*.7),s:(o.size??6)*(.5+Math.random()*.8),c:o.colors?G.pick(o.colors):o.color||'#fff',sh:o.shape||'dot',f:o.floor,r:Math.random()*6,w:G.rand(-8,8)*(o.spin??1),ad:o.add,tx:o.text?G.pick([].concat(o.text)):'01{}<>/*'[Math.random()*8|0]})}},
  text(x,y,s,color='#fff',size=26){pop.push({x,y,s,c:color,z:size,l:0})},
  ring(x,y,r,color='#fff',w=8,life=.45){rings.push({x,y,r,c:color,w,l:0,L:life})},
+ // a shockwave: bends the finished picture as it spreads. amp = push in logical px
+ wave(x,y,r,amp=14,life=.5){if(!G.reduced&&waves.length<4)waves.push({x,y,r,amp,l:0,L:life})},
  shake(n){if(!G.reduced)shake=Math.max(shake,n)},flash(color='#fff',a=.8,d=.25){flash={c:color,a:G.reduced?a*.3:a,d,l:0}},stop(s){stop=Math.max(stop,s)},
- clear(){ps=[];pop=[];rings=[];shake=0;flash=null},
+ clear(){ps=[];pop=[];rings=[];waves=[];shake=0;flash=null},
  draw(c){for(const p of ps){const k=1-p.l/p.L,s=p.s*(k<.4?k/.4:1);c.fillStyle=p.c;c.save();c.translate(p.x,p.y);
    if(p.ad)c.globalCompositeOperation='lighter';
    if(p.sh==='glow'){G.glow(c,0,0,s*3.2,p.c,Math.min(1,k*1.4))}
@@ -46,9 +48,15 @@ G.fx={
    else if(p.sh==='ring'){c.strokeStyle=p.c;c.lineWidth=s*.35;c.beginPath();c.arc(0,0,s,0,7);c.stroke()}
    else{c.rotate(p.r*.15);c.font=`700 ${s*3}px VT323,monospace`;c.textAlign='center';c.fillText(p.tx,0,s)}c.restore()}
   for(const r of rings){const k=G.ease.out(r.l/r.L);c.globalAlpha=1-r.l/r.L;c.strokeStyle=r.c;c.lineWidth=r.w*(1-k)+1;c.beginPath();c.arc(r.x,r.y,r.r*k,0,7);c.stroke();c.globalAlpha=1}
+  if(waves.length){const m=c.getTransform();for(const w of waves){w.px=m.a*w.x+m.e;w.py=m.d*w.y+m.f;w.z=m.a}}
   for(const p of pop){const k=p.l,s=k<.15?G.ease.back(k/.15):1;c.save();c.translate(p.x,p.y-G.ease.out(Math.min(1,k/.9))*46);c.scale(s,s);c.globalAlpha=k>.7?1-(k-.7)/.4:1;c.font=`400 ${(p.z)*1.25}px 'Jersey 10',sans-serif`;c.textAlign='center';c.lineWidth=9;c.strokeStyle=G.INK;c.strokeText(p.s,0,0);c.fillStyle=p.c;c.fillText(p.s,0,0);c.restore()}},
- update(dt){ps=ps.filter(p=>{p.l+=dt;p.vy+=p.g*dt;const d=Math.exp(-p.dr*dt);p.vx*=d;p.vy*=d;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.w*dt;if(p.f&&p.y>p.f&&p.vy>0){p.y=p.f;p.vy*=-.5;p.vx*=.7}return p.l<p.L});pop=pop.filter(p=>(p.l+=dt)<1.1);rings=rings.filter(r=>(r.l+=dt)<r.L);shake*=Math.exp(-7*dt);if(flash&&(flash.l+=dt)>flash.d)flash=null},
+ update(dt){ps=ps.filter(p=>{p.l+=dt;p.vy+=p.g*dt;const d=Math.exp(-p.dr*dt);p.vx*=d;p.vy*=d;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.w*dt;if(p.f&&p.y>p.f&&p.vy>0){p.y=p.f;p.vy*=-.5;p.vx*=.7}return p.l<p.L});pop=pop.filter(p=>(p.l+=dt)<1.1);rings=rings.filter(r=>(r.l+=dt)<r.L);waves=waves.filter(w=>(w.l+=dt)<w.L);shake*=Math.exp(-7*dt);if(flash&&(flash.l+=dt)>flash.d)flash=null},
  count:()=>ps.length};
+// Reads the canvas once and pushes pixels outward inside each wave's band, so sprites and scenery ripple on the pixel grid.
+function bend(c){const W=c.canvas.width,H=c.canvas.height;for(const w of waves){if(!w.z)continue;const k=G.ease.out(w.l/w.L),R=w.r*w.z*k,b=Math.max(4,w.r*w.z*.24*(1-k*.4)),A=w.amp*w.z*(1-w.l/w.L),o=R+b,x0=Math.max(0,Math.floor(w.px-o)),y0=Math.max(0,Math.floor(w.py-o)),x1=Math.min(W,Math.ceil(w.px+o)),y1=Math.min(H,Math.ceil(w.py+o)),bw=x1-x0,bh=y1-y0;if(bw<2||bh<2||A<.5)continue;
+ const im=c.getImageData(x0,y0,bw,bh),d=new Uint32Array(im.data.buffer),s=d.slice(),lo=Math.max(0,R-b)**2,hi=o*o;
+ for(let y=0,i=0;y<bh;y++)for(let x=0;x<bw;x++,i++){const dx=x+x0-w.px,dy=y+y0-w.py,q=dx*dx+dy*dy;if(q<lo||q>hi||q<1)continue;const r=Math.sqrt(q),e=1-Math.abs(r-R)/b,p=A*e*e*(3-2*e)/r,u=Math.round(x-dx*p),v=Math.round(y-dy*p);if(u>=0&&v>=0&&u<bw&&v<bh)d[i]=s[v*bw+u]}
+ c.putImageData(im,x0,y0)}}
 // ---- scenes ----
 const ui=$('#ui'),over=$('#over');
 G.layer=html=>{ui.innerHTML='';const d=document.createElement('div');d.style.cssText='position:absolute;inset:0;pointer-events:none';d.innerHTML=html||'';ui.append(d);return d}; // children that need clicks: pointer-events:auto
@@ -63,12 +71,12 @@ let last=0;
 function step(dt){G.t+=dt;if(stop>0){stop-=dt;dt*=.05}
  for(const w of[...tw]){w.t+=dt;const k=Math.min(1,w.t/w.dur);w.fn(w.ease(k));if(k>=1){tw=tw.filter(x=>x!==w);w.r()}}
  if(trip?.done){const n=performance.now();trip.k+=Math.min(.3,(n-(trip.at||n))/1000)/1.7;trip.at=n;if(trip.k>=1)trip.done()}else if(G.scene&&!G.paused)G.scene.update?.(dt);G.fx.update(dt);for(const k in hit)delete hit[k]}
-function render(){ctx.setTransform(G.px,0,0,G.px,0,0);ctx.save();if(shake>.3){const u=1/G.px,q=v=>Math.round(v/u)*u;ctx.translate(q(G.rand(-shake,shake)),q(G.rand(-shake,shake)))}if(lid<1)G.scene?.draw?.(ctx);if(!G.scene?.ownFx)G.fx.draw(ctx);ctx.restore();if(flash){ctx.globalAlpha=flash.a*(1-flash.l/flash.d);ctx.fillStyle=flash.c;ctx.fillRect(0,0,G.W,G.H);ctx.globalAlpha=1}drawLid(ctx);G.pixFrame(ctx);G.pixText(lid)}
+function render(){ctx.setTransform(G.px,0,0,G.px,0,0);ctx.save();if(shake>.3){const u=1/G.px,q=v=>Math.round(v/u)*u;ctx.translate(q(G.rand(-shake,shake)),q(G.rand(-shake,shake)))}if(lid<1)G.scene?.draw?.(ctx);if(!G.scene?.ownFx)G.fx.draw(ctx);ctx.restore();if(waves.length)bend(ctx);if(flash){ctx.globalAlpha=flash.a*(1-flash.l/flash.d);ctx.fillStyle=flash.c;ctx.fillRect(0,0,G.W,G.H);ctx.globalAlpha=1}drawLid(ctx);G.pixFrame(ctx);G.pixText(lid)}
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;try{step(dt);render()}catch(e){if(G.lastErr!==e.message){G.lastErr=e.message;console.error(e)}}requestAnimationFrame(loop)}
 G.debugStep=(sec=1)=>{for(let i=0;i<sec*30;i++)step(1/30);render()}; // tests: advance time when the tab is hidden
 // ---- save ----
 const KEY='promptling-quest-1';
-G.fresh=()=>({v:1,started:false,lvl:1,xp:0,tokens:150,credits:30,party:[],mons:[],seen:{},caught:{},items:{ctxS:2,patch:2},boosts:{xp:0,tokens:0,catch:0,train:0},laptop:1,mission:0,prog:0,zone:'town',pos:null,racks:[null,null,null],side:{},sideDone:{},track:null,lair:{},egg:null,flags:{},stats:{battles:0,wins:0,catches:0},muted:false,uid:1});
+G.fresh=()=>({v:1,started:false,lvl:1,xp:0,tokens:150,credits:30,party:[],mons:[],seen:{},caught:{},items:{ctxS:2,patch:2},boosts:{xp:0,tokens:0,catch:0,train:0},laptop:1,mission:0,prog:0,zone:'town',pos:null,racks:[null,null,null],side:{},sideDone:{},track:null,lair:{},egg:null,flags:{},stats:{battles:0,wins:0,catches:0},muted:false,gold:{},clock:0,tower:{best:0,run:null},uid:1});
 G.save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G.S))}catch(e){}};
 G.load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return Object.assign(G.fresh(),s)}catch(e){}return null};
 G.wipe=()=>{try{localStorage.removeItem(KEY)}catch(e){}G.S=G.fresh()};
@@ -88,7 +96,9 @@ G.mon=uid=>G.S.mons.find(m=>m.uid===uid);
 G.party=()=>G.S.party.map(G.mon).filter(Boolean);
 G.canCatch=sp=>G.S.lvl>=G.EFFORT[G.SPECIES[sp].effort].need;
 G.healAll=()=>G.S.mons.forEach(m=>m.hp=G.stats(m).hp);
-G.addMon=m=>{const S=G.S;m.uid=S.uid++;S.mons.push(m);if(S.party.length<4)S.party.push(m.uid);S.seen[m.sp]=1;S.caught[m.sp]=(S.caught[m.sp]||0)+1;return m};
+G.addMon=m=>{const S=G.S;m.uid=S.uid++;S.mons.push(m);if(S.party.length<4)S.party.push(m.uid);S.seen[m.sp]=1;S.caught[m.sp]=(S.caught[m.sp]||0)+1;if(m.gold)S.gold[m.sp]=(S.gold[m.sp]||0)+1;return m};
+G.GOLD=1/60; // chance that a wild model is golden
+G.nameOf=m=>(m.gold?'Golden ':'')+G.sp(m).name;
 G.LAPTOP=[0,1,1.25,1.6];
 // perf: 0..1 from typing (accuracy*.65 + speed*.35)
 G.catchChance=({sp,hpFrac,perf,boost})=>G.clamp(G.EFFORT[G.SPECIES[sp].effort].base*(1+(1-hpFrac)*.9)*(.35+.95*perf)*G.LAPTOP[G.S.laptop]*(boost?2:1)*(G.badge('peaks')?1.15:1),.02,.98);
@@ -97,7 +107,7 @@ G.catchChance=({sp,hpFrac,perf,boost})=>G.clamp(G.EFFORT[G.SPECIES[sp].effort].b
 G.mission=()=>G.MISSIONS[G.S.mission];
 G.zoneOpen=z=>G.S.mission>=G.ZONES[z].need;
 G.event=(type,d={})=>{const S=G.S,m=G.mission();if(type==='boss')S.flags['beat_'+d.id]=1;G.sideEvent(type,d);if(!m){G.save();return}let ok=false;
- if(m.goal===type&&(!m.id||m.id===d.id))ok=true;
+ if(m.goal===type&&(!m.id||m.id===d.id)&&(!m.at||m.at===S.zone))ok=true;
  if(type==='catch'&&m.goal==='catchEffort'&&G.EFFORT[G.SPECIES[d.sp].effort].rank>=G.EFFORT[m.effort].rank)ok=true;
  if(type==='catch'&&m.goal==='catchSp'&&d.sp===m.sp)ok=true;
  if(ok){S.prog++;if(S.prog>=m.n)G.missionDone(m)}G.scene?.refresh?.();G.save()};

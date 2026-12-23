@@ -45,12 +45,15 @@ const[off,oc]=mk(),[of2,o2]=mk(),cache=new Map();
 G.tick=t=>Math.floor(t*10+1e-6)/10;
 const tint=(ctx,src,W,H,col)=>{ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,W,H);ctx.drawImage(src,0,0,W,H,0,0,W,H);ctx.globalCompositeOperation='source-in';ctx.fillStyle=col;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'};
 const[t1,tc1]=mk();
-// key: everything that changes the picture. fn(ctx,artPixelsPer100Units) paints with feet at 0,0. o: rim,side,sticker,sil,white
-G.sprite=(c,key,x,y,s,fn,o={})=>{const m=c.getTransform(),z=Math.hypot(m.a,m.b),px=Math.max(7,Math.round(s*z)),f=px/s,W=Math.ceil(px*2.4)+4,ox=Math.round(px*1.2)+2,oy=Math.round(px*1.75)+2;key=`${key}|${px}|${o.rim||''}|${o.side||1}|${o.sticker?1:0}|${o.sil||''}|${o.white?1:0}`;let v=cache.get(key);
+// golden models: every pixel moves onto a dark-to-light gold ramp by its brightness
+const GOLD=[[38,31,17,71],[70,150,78,10],[105,224,138,0],[140,255,183,0],[185,255,211,56],[230,255,226,122],[256,255,255,255]].map(([m,r,g,b])=>[m,(255<<24|b<<16|g<<8|r)>>>0]);
+const gild=(c,W)=>{const im=c.getImageData(0,0,W,W),d=new Uint32Array(im.data.buffer);for(let i=0;i<d.length;i++){const p=d[i];if(p>>>24<128)continue;const l=(p&255)*.3+(p>>8&255)*.59+(p>>16&255)*.11;d[i]=GOLD.find(g=>l<g[0])[1]}c.putImageData(im,0,0)};
+// key: everything that changes the picture. fn(ctx,artPixelsPer100Units) paints with feet at 0,0. o: rim,side,sticker,sil,white,gold
+G.sprite=(c,key,x,y,s,fn,o={})=>{const m=c.getTransform(),z=Math.hypot(m.a,m.b),px=Math.max(7,Math.round(s*z)),f=px/s,W=Math.ceil(px*2.4)+4,ox=Math.round(px*1.2)+2,oy=Math.round(px*1.75)+2;key=`${key}|${px}|${o.rim||''}|${o.side||1}|${o.sticker?1:0}|${o.sil||''}|${o.white?1:0}|${o.gold?1:0}`;let v=cache.get(key);
  if(!v){if(cache.size>150){const k=cache.keys().next().value;v=cache.get(k);cache.delete(k)}else v=mk()[0];v.width=v.height=W;const n=px>240?1:px>64?2:3,D=W*n,vc=v.getContext('2d',{willReadFrequently:true});if(off.height<D||off.width<D){off.width=off.height=of2.width=of2.height=D}
   oc.setTransform(1,0,0,1,0,0);oc.globalCompositeOperation='source-over';oc.globalAlpha=1;oc.clearRect(0,0,D,D);oc.setTransform(f*n,0,0,f*n,ox*n,oy*n);G.noGlow=true;fn(oc,px*n/100);G.noGlow=false;oc.setTransform(1,0,0,1,0,0);oc.globalAlpha=1;
   if(px>40&&!o.sil){const g=o2.createRadialGradient(D*.33,D*.3,0,D*.45,D*.45,D*.52);g.addColorStop(0,'#fff6d8');g.addColorStop(.42,'#8f8a96');g.addColorStop(1,'#3a1a86');tint(o2,off,D,D,g);oc.globalCompositeOperation='overlay';oc.globalAlpha=.4;oc.drawImage(of2,0,0,D,D,0,0,D,D);oc.globalCompositeOperation='source-over';oc.globalAlpha=1}
-  reduce(oc,W,W,n,vc,px<60);
+  reduce(oc,W,W,n,vc,px<60);if(o.gold&&!o.sil)gild(vc,W);
   if(o.rim&&!o.sil&&!o.sticker){tint(o2,v,W,W,o.rim);o2.globalCompositeOperation='destination-out';const d=px>70?2:1;o2.drawImage(v,d*(o.side||1),d);vc.drawImage(of2,0,0,W,W,0,0,W,W)}
   if(o.sil||o.white){tint(o2,v,W,W,o.sil||'#ffffff');vc.clearRect(0,0,W,W);vc.drawImage(of2,0,0,W,W,0,0,W,W)}
   if(o.sticker){if(t1.height<W||t1.width<W)t1.width=t1.height=W;tc1.clearRect(0,0,t1.width,t1.width);const r=Math.max(1,Math.round(px*.03));tint(o2,v,W,W,'#1f1147');for(const[a,b]of[[0,r+1],[0,r+2]])for(let i=-r;i<=r;i++)tc1.drawImage(of2,0,0,W,W,a+i,b,W,W);tint(o2,v,W,W,'#ffffff');for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)if(Math.abs(i)+Math.abs(j)<=r*1.5)tc1.drawImage(of2,0,0,W,W,i,j,W,W);tc1.drawImage(v,0,0);vc.clearRect(0,0,W,W);vc.drawImage(t1,0,0,W,W,0,0,W,W)}

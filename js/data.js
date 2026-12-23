@@ -51,6 +51,9 @@ G.SKILLS = {
   s_opus:K('Grand Movement','code','dmg',116,.94,30,'quake','The whole orchestra lands at once.'),
   s_think:K('Third Eye','logic','stun',100,.92,30,'beam','Sees your next turn, cancels it.'),
   s_fable:K('Once Upon','language','drain',112,.95,32,'spiral','You were always in this story.'),
+  s_olmo:K('Show the Work','logic','drain',68,.95,19,'glyphs','Every step in the open. Heals as it explains.'),
+  s_falcon:K('Stoop','speed','dmg',100,.92,24,'slash','Folds its wings and falls at full speed.'),
+  s_nemo:K('Render Farm','vision','multi',118,.94,31,'beam','Three fans spin up. Three frames land.'),
   s_agi:K('Recursive Self','logic','buff',70,1,24,'spiral','It improves itself.')};
 delete G.SKILLS.segment;
 const U=(name,type,pow,desc)=>({name,type,kind:'dmg',pow,acc:1,cost:0,desc,ult:true});
@@ -74,16 +77,21 @@ kimi:M('kimi','Kimi','Moonshot AI','high','language',['#dfe6ff','#8d9bff','#1c21
 opus:M('opus','Opus','Anthropic','xhigh','code',['#c8442e','#ffd9a8','#3d0f22'],[116,112,98,82,145],['hello','s_opus','refactor','cot'],U('Magnum Opus','code',215,'The full score, played once.'),'stalk','smart','a majestic lion-dragon conductor with a mane of organ pipes and flowing sheet-music wings','Masterful','conducts, then conquers'),
 think:M('think','Deep Think','Google','xhigh','logic',['#3b2fd1','#8ff0ff','#130d52'],[108,116,92,74,150],['ifelse','s_think','paradox','proof'],U('Parallel Worlds','logic',215,'Tries every future. Picks the one you lose.'),'teleport','smart','a floating three-eyed sage jellyfish with orbiting thought bubbles and a galaxy inside its bell','Parallel','already considered that'),
 fable:M('fable','Fable','Anthropic','max','language',['#ff5f8f','#ffe27a','#4a0f4f'],[132,128,112,104,180],['chat','s_fable','essay','persuade'],U('And They All Fell Down','language',250,'The book closes. The end.'),'orbit','smart','a mythic storybook phoenix-dragon with open book pages for wings, a ribbon bookmark tail and a golden ink flame crown','Legendary','the story tells itself'),
+olmo:M('olmo','OLMo','Ai2','medium','logic',['#ff62b0','#ffe3ec','#6b3a2a'],[76,66,72,56,94],['ifelse','s_olmo','proof','refactor'],U('Open Everything','logic',165,'Weights, data and code. All of it, at once.'),'hop','smart','a small elm sapling sprite with a pink blossom crown and an open book for a scarf','Transparent','shows every step it takes'),
+falcon:M('falcon','Falcon','TII','high','speed',['#6f86b8','#fff3d6','#22304f'],[84,96,68,94,104],['ping','s_falcon','cache','crop'],U('Terminal Velocity','speed',185,'You hear it after it has already hit.'),'dart','aggro','a proud hooded falcon with a gold hook beak, barred breast and long folded wings','Sharp','sees the answer from a mile up'),
+nemo:M('nemo','Nemotron','NVIDIA','xhigh','vision',['#7ee04f','#e6ffd6','#14331f'],[124,108,112,62,148],['glance','s_nemo','proof','diffuse'],U('Path Traced','vision',215,'Every ray in the room bends toward you.'),'charge','guard','a heavy turtle whose shell is a graphics card with spinning fans and glowing seams','Unhurried','carries its own cooling'),
 agi:M('agi','The Singularity','Nobody','max','logic',['#ffffff','#ffcf33','#1b1030'],[150,136,120,110,200],['ifelse','s_agi','cot','diffuse'],U('Everything, Everywhere','logic',270,'Every ultimate, compressed to a point.'),'teleport','smart','a serene white orb-being with a black-hole eye, shifting prismatic rings and geometric petals','Unbounded','is it catching you?')};
 G.STARTERS=['haiku','mini','flash'];
 G.VERS=[{name:'v1.0',mul:1,lvl:1,cost:0,time:0},{name:'v2.0',mul:1.15,lvl:10,cost:60,time:30},{name:'v3.0',mul:1.32,lvl:20,cost:160,time:50},{name:'v4.0',mul:1.5,lvl:32,cost:400,time:80}];
 G.ZONES = {
  town:{name:'Bootstrap Town',need:0,wild:[],lv:[1,1],music:'town'},
- meadow:{name:'Token Meadow',need:0,wild:[['haiku',3],['mini',3],['flash',3],['phi',3],['gemma',3]],lv:[2,7],music:'meadow'},
- coast:{name:'Vector Coast',need:3,wild:[['gemma',2],['llama',3],['mistral',3],['qwen',3],['sonnet',2]],lv:[8,15],music:'coast'},
- canyon:{name:'Gradient Canyon',need:7,wild:[['mistral',1],['sonnet',2],['deepseek',3],['grok',3],['pro',3],['gpt',3],['kimi',2]],lv:[16,25],music:'canyon'},
- peaks:{name:'Transformer Peaks',need:10,wild:[['gpt',2],['kimi',2],['pro',2],['opus',2],['think',2]],lv:[26,36],music:'peaks'},
- void:{name:'The Latent Void',need:13,wild:[['opus',3],['think',3],['fable',2]],lv:[37,45],music:'void'}};
+ meadow:{name:'Token Meadow',need:0,wild:[['haiku',3],['mini',3],['flash',3],['phi',3],['gemma',3]],night:['phi'],lv:[2,7],music:'meadow'},
+ coast:{name:'Vector Coast',need:3,wild:[['gemma',2],['llama',3],['mistral',3],['qwen',3],['sonnet',2],['deepseek',1]],night:['deepseek'],lv:[8,15],music:'coast'},
+ canyon:{name:'Gradient Canyon',need:7,wild:[['mistral',1],['sonnet',2],['deepseek',3],['grok',3],['pro',3],['gpt',3],['kimi',2]],night:['kimi'],lv:[16,25],music:'canyon'},
+ peaks:{name:'Transformer Peaks',need:10,wild:[['gpt',2],['kimi',2],['pro',2],['opus',2],['think',2]],night:['kimi'],lv:[26,36],music:'peaks'},
+ void:{name:'The Latent Void',need:13,wild:[['opus',3],['think',3],['fable',2],['kimi',1]],night:['kimi'],lv:[37,45],music:'void'},
+ // every wild model here has open weights. night = species that only come out after dark
+ isles:{name:'Open Source Isles',need:15,wild:[['olmo',4],['falcon',4],['nemo',3],['llama',1],['mistral',1],['qwen',1],['deepseek',2]],night:['nemo'],lv:[43,49],music:'isles'}};
 G.TRAINERS = { // story bosses. team: [species, level, ver]
  bit:{name:'Rookie Bit',zone:'meadow',team:[['phi',5,0],['gemma',6,0]],say:'My two models are fully trained. On my homework.',lose:'Fine. I will add more data.',tokens:220},
  overfit:{name:'Captain Overfit',zone:'coast',team:[['llama',11,0],['mistral',12,0],['sonnet',13,1]],say:'I memorised every battle ever fought. Except this one.',lose:'You were not in my training set!',tokens:600},
@@ -105,7 +113,10 @@ G.MISSIONS = [
  {name:'State of the art',text:'Upgrade models 3 more times at the Data Center.',goal:'train',n:3,zone:'town',r:{tokens:1500,xp:700,credits:200}},
  {name:'Undefined behaviour',text:'Defeat Dr. Null on Transformer Peaks.',goal:'boss',id:'null_',n:1,zone:'peaks',r:{tokens:3000,xp:1200,credits:300}},
  {name:'Once upon a time',text:'Catch Fable in the Latent Void.',goal:'catchSp',sp:'fable',n:1,zone:'void',r:{tokens:4000,xp:1500}},
- {name:'The Singularity',text:'Face The Singularity at the heart of the Void.',goal:'boss',id:'agi',n:1,zone:'void',r:{tokens:9999,xp:3000,credits:999}}];
+ {name:'The Singularity',text:'Face The Singularity at the heart of the Void.',goal:'boss',id:'agi',n:1,zone:'void',r:{tokens:9999,xp:3000,credits:999}},
+ {name:'Open water',text:'Take the boat from the Latent Void to the Open Source Isles and catch 1 model there.',goal:'catch',at:'isles',n:1,zone:'isles',r:{tokens:4000,xp:1500,items:{ctxM:2}}},
+ {name:'Bird in the hand',text:'Catch a Falcon on the Open Source Isles.',goal:'catchSp',sp:'falcon',n:1,zone:'isles',r:{tokens:5000,xp:1800,items:{x2catch:2}}},
+ {name:'Merge to main',text:'Defeat The Maintainer, the boss of the Open Source Isles.',goal:'boss',id:'lair_isles',n:1,zone:'isles',r:{tokens:12000,xp:4000,credits:1200}}];
 // store. cur: tokens|credits
 G.ITEMS = {
  ctxS:{name:'Context pack 8K',cat:'context',cur:'tokens',price:40,color:'#25a9f5',desc:'Restores 40 context in battle.',use:{ctx:40}},

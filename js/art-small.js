@@ -223,4 +223,62 @@ G.ART.qwen=(c,p)=>{const[m,l,d]=p.k,s=p.stage;
  const up=hot(p)?-22:0;cloud(-32,-1+up+sw(p,3)*(up?3:0),1);cloud(6,-1+(p.pose==='cast'?-18:0),1);
  const cy=-91+sw(p,2)*2-(s>1?4:0);crystal(-11,cy,s>1?15:11,s>2?'#ffd338':'#8ff0ff');if(s>1){crystal(-29,cy+8,7.5);crystal(8,cy+8,7.5)}
  if(s>2){for(const x of[-34,-22,-10,2,14])form(c,el(x,-28+Math.abs(x+10)*-.12,4.6),x%4?'#ffd338':'#ff4b7d',{lw:3});orbit(c,p,6,66,15,-46,true,bub,1)}};
+
+// ---- the open source isles ----
+// OLMo: an elm sapling in blossom, reading its own source
+G.ART.olmo=(c,p)=>{const[m,l,d]=p.k,s=p.stage,w=sw(p,2.2),up=hot(p)?1:0,bark='#d99a5b';
+ const puff=(x,y,r,col=m)=>form(c,el(x,y,r,r*.92),col,{lw:4});
+ const bloom=(x,y,r)=>{for(let i=0;i<5;i++){const a=i*1.2566+.3;flat(c,el(x+cos(a)*r*.72,y+sin(a)*r*.72,r*.62),INK)}for(let i=0;i<5;i++){const a=i*1.2566+.3;flat(c,el(x+cos(a)*r*.72,y+sin(a)*r*.72,r*.46),l)}flat(c,el(x,y,r*.36),'#ffd338')};
+ if(s>2)orbit(c,p,5,66,15,-88,false,(x,y,a)=>at(c,x,y,a*2,()=>form(c,blob(-7,0,0,-6,8,0,0,5),l,{lw:3})),1.2);
+ // root feet
+ for(const x of[-15,13])form(c,blob(x-13,0,x-11,-13,x+3,-15,x+9,-4,x+8,0),d);
+ // twig arms, raised to cast
+ limb(c,[-22,-32,-34,-34-up*8,-40,-26-up*30],6,bark);limb(c,[22,-32,33,-36-up*6,38,-28-up*30],6,bark);
+ form(c,blob(-26,-6,-29,-40,-20,-56,18,-56,28,-40,25,-6,0,-1),bark);flat(c,blob(-19,-10,-20,-32,0,-36,14,-30,14,-10,-2,-6),'#ffe9c9');
+ // open book scarf
+ form(c,poly(-27,-20,-1,-13,25,-20,25,-6,-1,1,-27,-6),'#1fb6dc',{lw:3.6});form(c,poly(-22,-21,-1,-15,20,-21,20,-9,-1,-3,-22,-9),'#fff',{lw:3});line(c,[-1,-15,-1,-3],2.6);
+ A.eye(c,-15,-44,7.5,p);A.eye(c,8,-44,7.5,p);mouth(c,-4,-33,5,p);blush(c,-23,-36);blush(c,17,-36);
+ // crown: grows wider and higher with each version
+ const g=1+s*.07;c.save();c.translate(w*1.6,-58);c.rotate(w*.03);c.scale(g,g);puff(-27,-7,17);puff(28,-8,17);puff(-14,-24,20);puff(16,-25,20);puff(0,-10,19);flat(c,el(-17,-31,7,5,-.5),'#ffb3cb');flat(c,el(11,-34,6,4,-.4),'#ffb3cb');
+ bloom(-30,-10,7);bloom(20,-14,8);if(s)bloom(-6,-32,8);if(s>1){bloom(30,-24,7);bloom(-24,-28,7);puff(1,-42,12,'#ff9bd6')}c.restore();
+ if(s>2)orbit(c,p,5,66,15,-88,true,(x,y,a)=>at(c,x,y,a*2,()=>form(c,blob(-7,0,0,-6,8,0,0,5),l,{lw:3})),1.2)};
+// Falcon: hooded hunter. Wings stay folded until it acts
+G.ART.falcon=(c,p)=>{const[m,l,d]=p.k,s=p.stage,act=hot(p),f=sw(p,act?16:2.4),gold='#ffb700';
+ // tail
+ for(const[x,r]of[[0,.28],[5,.1],[10,-.08]])at(c,20+x*.4,-20,r,()=>form(c,poly(-6,0,7,0,14,30,4,34,-4,30),d,{lw:3.6}));
+ const wing=(q,back)=>{const n=s>1?5:4;if(act)at(c,q*14,-52,q*(-.35+f*.22),()=>{for(let i=n-1;i>=0;i--)at(c,q*(10+i*8),-2-i*2,q*(-.9+i*.34),()=>form(c,blob(-6,4,-5,-30-i*3,q*3,-42-i*3,7,-28-i*3,6,4),i%2?d:m,{lw:3.6}));form(c,blob(-9*q,8,-6*q,-12,14*q,-16,30*q,-6,16*q,9),m)});
+  else if(back)form(c,blob(12,-60,32,-50,36,-22,25,2,18,-8,13,-34),m);
+  else{form(c,blob(6,-60,27,-54,33,-26,22,6,11,-4,3,-32),m);for(let i=0;i<3;i++)line(c,[12+i*1.5,-36+i*13,20,-31+i*13,28-i*2,-36+i*13],3,d)}};
+ if(act)wing(-1);
+ for(const x of[-9,8]){line(c,[x,-12,x,-3],10);line(c,[x,-12,x,-3],4,gold);line(c,[x-8,0,x,-4,x+6,0],8);line(c,[x-8,0,x,-4,x+6,0],3.4,gold)}
+ form(c,blob(-24,-16,-27,-46,-16,-64,12,-66,24,-46,21,-16,2,-7,-14,-8),l);
+ for(let i=0;i<4;i++)for(let j=0;j<3-i%2;j++)flat(c,poly(-19+j*11+i%2*5,-42+i*8,-15+j*11+i%2*5,-37+i*8,-11+j*11+i%2*5,-42+i*8),d);
+ form(c,blob(-14,-12,-15,-22,-2,-20,4,-12,-4,-7),m,{lw:3.6});wing(1);
+ // hood, cheek and beak
+ form(c,blob(-30,-66,-27,-88,-8,-99,13,-93,21,-74,14,-59,-8,-55,-24,-58),l);
+ form(c,c=>{c.moveTo(-28,-78);c.quadraticCurveTo(-22,-99,-4,-100);c.quadraticCurveTo(22,-98,22,-70);c.quadraticCurveTo(18,-58,9,-58);c.quadraticCurveTo(12,-70,4,-76);c.lineTo(-2,-61);c.lineTo(-9,-76);c.quadraticCurveTo(-18,-82,-28,-78);c.closePath()},m,{lw:4});
+ A.eye(c,-15,-73,7,p);A.eye(c,2,-73,7.5,p);
+ const o=p.pose==='attack'?5:0;if(o)form(c,poly(-34,-62,-20,-60,-24,-54),'#8d1f45',{lw:3});form(c,blob(-24,-69,-36,-70,-43,-60,-40,-50,-35,-58,-23,-59),gold,{lw:4});flat(c,el(-31,-65,1.7),INK);
+ // crest feathers and jesses with age
+ for(let i=0;i<=s;i++)at(c,8+i*4,-94+i*3,.6+i*.22+f*.05,()=>form(c,blob(-4,3,-3,-14-s*2,1,-20-s*2,5,-12,4,3),i%2?gold:d,{lw:3.2}));
+ if(s>1){form(c,blob(-13,-56,10,-56,12,-50,-14,-50),'#ff4b7d',{lw:3});form(c,star(-3,-49,7,.45,0,4),gold,{lw:3})}
+ if(s>2)for(let i=0;i<3;i++){const k=(p.t*.8+i/3)%1;c.save();c.globalAlpha*=1-k;line(c,[34+k*30,-70+i*20,48+k*36,-72+i*20],4,'#fff');c.restore()}};
+// Nemotron: a turtle that grew a graphics card
+G.ART.nemo=(c,p)=>{const[m,l,d]=p.k,s=p.stage,act=hot(p),spin=p.pose==='faint'?0:p.t*(act?16:3.5),lit=act||(p.t*1.4%1)<.6;
+ for(const x of[34,-12])form(c,blob(x-13,0,x-14,-20,x+12,-22,x+15,-2),m);
+ form(c,blob(46,-20,60,-22,66,-12,50,-10),m,{lw:4});
+ // shell: slab, edge connector, fans
+ const h=s*3;form(c,poly(-34,-26,58,-26,54,-14,-28,-14),d);for(let i=0;i<8;i++)flat(c,c=>c.rect(-22+i*9,-20,5,6),'#ffd338');
+ form(c,c=>{c.moveTo(-38,-26);c.lineTo(-34,-58-h);c.lineTo(-20,-72-h);c.lineTo(42,-72-h);c.lineTo(58,-56-h);c.lineTo(60,-26);c.closePath()},'#2f5a3a');
+ form(c,c=>{c.moveTo(-28,-32);c.lineTo(-25,-55-h);c.lineTo(-16,-64-h);c.lineTo(38,-64-h);c.lineTo(49,-53-h);c.lineTo(50,-32);c.closePath()},d,{lw:3.6});
+ for(const x of[-6,30])at(c,x,-48-h*.5,0,()=>{form(c,el(0,0,16),'#0d2416',{lw:3.6,shade:false});c.rotate(spin*(x<0?1:-1));for(let i=0;i<8;i++){c.rotate(.7854);flat(c,blob(0,-1,5,-9,12,-10,8,-3,2,1),i%2?'#3d9952':m)}flat(c,el(0,0,4.5),INK);flat(c,el(0,0,3),lit?'#ffd338':'#fff')});
+ for(const[a,b]of[[-36,-34],[60,-34]])line(c,[a,b,a*.98,b-18-h],3.4,lit?m:'#3d9952');
+ for(let i=0;i<(s>1?3:s);i++){form(c,poly(-14+i*22,-72-h,-4+i*22,-72-h,-6+i*22,-88-h-(i===1?6:0),-12+i*22,-88-h-(i===1?6:0)),i===1?'#ffd338':m,{lw:3.6})}
+ // front leg and head on a short thick neck
+ form(c,blob(-34,0,-36,-20,-12,-22,-8,-2),m);form(c,blob(24,0,23,-14,46,-15,48,-1),m);for(const x of[-28,-20,30,38])flat(c,el(x,-3,2.6,2),l);
+ const hy=act?-6:sw(p,1.8)*1.5;c.save();c.translate(0,hy);form(c,blob(-30,-28,-38,-44,-28,-58,-14,-46,-16,-28),m,{lw:4});
+ form(c,blob(-66,-44,-66,-62,-52,-74,-32,-72,-22,-56,-28,-40,-46,-34,-60,-36),m);flat(c,blob(-61,-42,-58,-50,-44,-48,-34,-42,-46,-37),l);
+ A.eye(c,-53,-58,6.5,p);A.eye(c,-36,-58,7,p);mouth(c,-49,-44,6,p);
+ form(c,blob(-58,-68,-50,-79,-34,-78,-27,-66,-42,-71),d,{lw:3.6});if(lit)flat(c,el(-43,-74,3),'#ffd338');c.restore();
+ if(s>2)for(let i=0;i<3;i++){const k=(p.t*.7+i/3)%1;c.save();c.globalAlpha*=(1-k)*.8;flat(c,el(0+i*20,-84-h-k*24,5+k*7),'#e6ffd6');c.restore()}};
 }
