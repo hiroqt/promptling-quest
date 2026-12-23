@@ -3,7 +3,7 @@
 window.Boot=(()=>{
 const el=document.getElementById('boot'),cv=el.querySelector('canvas'),c=cv.getContext('2d'),INK='#1f1147',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // label and share of the bar for each script, in load order
-const STEPS={data:['Reading the models',4],core:['Starting the engine',4],extra:['Placing the bosses',3],audio:['Tuning the sound',6],pixel:['Mixing the colors',4],sprites:['Cutting the sprites',3],'art-small':['Drawing the models',6],'art-big':['Drawing the models',9],world:['Laying out the maps',12],battle:['Charging ultimates',13],hub:['Opening the store',7],breed:['Warming the eggs',4],title:['Plugging it all in',2]};
+const STEPS={data:['Reading the models',4],core:['Starting the engine',4],extra:['Placing the bosses',3],clock:['Winding the clock',1],save:['Checking the backups',2],audio:['Tuning the sound',6],pixel:['Mixing the colors',4],sprites:['Cutting the sprites',3],'art-small':['Drawing the models',6],'art-big':['Drawing the models',9],world:['Laying out the maps',12],battle:['Charging ultimates',13],hub:['Opening the store',7],breed:['Warming the eggs',4],tower:['Stacking the tower',2],title:['Plugging it all in',2]};
 const TOTAL=Object.values(STEPS).reduce((a,s)=>a+s[1],0),names=Object.keys(STEPS);
 let goal=.03,p=0,label=STEPS.data[0],typed=0,cast=[],phase='load',t0=0,fast=false,live=true,done=0,last=performance.now(),W=0,H=0,ps=3,ang=null,bg=null,bc,failed=false;
 // 5x7 pixel font, one byte per column

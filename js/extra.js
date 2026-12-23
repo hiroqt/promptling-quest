@@ -14,7 +14,9 @@ G.BOSSES={
  peaks:{sp:'opus',name:'Summit Maestro',lvl:38,ver:2,hpx:1.45,badge:'Attention badge',perk:'Catch chance is 15% higher.',color:'#c8442e',
   say:'The wind stops between two bars. A baton lifts.',win:'It bows to you, the only audience that made it this far.',loot:{tokens:4000,credits:380,xp:1300,items:{seed:2,ctxM:2}}},
  void:{sp:'fable',name:'Keeper of Endings',lvl:46,ver:3,hpx:1.25,badge:'Latent badge',perk:'Your models land critical hits twice as often.',color:'#ffb700',
-  say:'A book the size of an island opens to a page with your name on it.',win:'The last line now reads: and it went along with them.',loot:{tokens:8000,credits:700,xp:2600,items:{seed:3,ctxM:4}}}};
+  say:'A book the size of an island opens to a page with your name on it.',win:'The last line now reads: and it went along with them.',loot:{tokens:8000,credits:700,xp:2600,items:{seed:3,ctxM:4}}},
+ isles:{sp:'nemo',name:'The Maintainer',lvl:49,ver:3,hpx:1.35,badge:'Open badge',perk:'Golden models appear twice as often.',color:'#4fd37f',
+  say:'A green light blinks on a shell the size of a harbour. It has read every line you ever pushed.',win:'It approves the change, closes the review and walks home with you.',loot:{tokens:12000,credits:900,xp:3200,items:{seed:3,ctxM:4,x2catch:3}}}};
 G.badge=z=>!!G.S.flags['beat_lair_'+z];
 G.LAIR_REST=5; // battles until a beaten boss returns
 G.lairLevel=z=>Math.min(50,Math.max(G.BOSSES[z].lvl,...G.party().map(m=>m.lvl+1)));
@@ -44,7 +46,13 @@ G.SIDE=[
  {id:'line',tag:'breed',name:'Strong lineage',text:'Breed a high-effort model or better.',on:'breed',ok:d=>d.rank>=3,n:1,need:5,zone:'town',r:{credits:250,items:{x2train:2}}},
  {id:'letter',tag:'deliver',name:'Letter to the summit',text:'Bring Grad\'s letter to Layer Norm on Transformer Peaks.',on:'talk',ok:d=>d.name==='Layer Norm',n:1,need:10,zone:'peaks',who:'Layer Norm',thanks:'A letter from Grad? They still write by hand. Here, for the climb.',r:{credits:200,items:{seed:2}}},
  {id:'chestAll',tag:'explore',name:'Cartographer',text:'Open 15 hidden chests across all maps.',n:15,need:3,zone:'coast',count:S=>chests(S),r:{mon:['kimi',30,2],tokens:1500}},
- {id:'crowns',tag:'hunt',name:'Six badges',text:'Defeat the boss of every map.',n:6,need:7,zone:'void',count:S=>lairs(S),r:{laptop:3,credits:600,xp:2000}}];
+ {id:'crowns',tag:'hunt',name:'Six badges',text:'Defeat 6 different map bosses.',n:6,need:7,zone:'void',count:S=>lairs(S),r:{laptop:3,credits:600,xp:2000}},
+ {id:'night',tag:'research',name:'Night shift',text:'Catch 2 models after dark. Night comes every ten minutes.',on:'catch',ok:d=>d.night,n:2,need:1,zone:'meadow',r:{tokens:400,items:{x2catch:1}}},
+ {id:'shine',tag:'research',name:'Struck gold',text:'Catch a golden model. About 1 wild model in 60 is golden.',n:1,need:1,zone:'meadow',count:S=>Object.keys(S.gold).length,r:{credits:400,items:{seed:2}}},
+ {id:'climb',tag:'challenge',name:'Ten floors up',text:'Clear floor 10 of the Benchmark Tower in Bootstrap Town.',n:10,need:2,zone:'town',spot:[2370,532],count:S=>S.tower.best,r:{credits:200,items:{ctxM:2}}},
+ {id:'bottle',tag:'deliver',name:'Message in a bottle',text:'Take Skipper Hash\'s bottle to Merge on the Open Source Isles.',on:'talk',ok:d=>d.name==='Merge',n:1,need:15,zone:'isles',who:'Merge',thanks:'A bottle from Hash! It says: please review. It always says that. Here, for the crossing.',r:{credits:350,items:{ctxM:3}}},
+ {id:'forks',tag:'research',name:'Fork the trio',text:'Own OLMo, Falcon and Nemotron. Nemotron only comes out at night.',n:3,need:15,zone:'isles',count:S=>['olmo','falcon','nemo'].filter(i=>S.caught[i]).length,r:{credits:600,items:{seed:3}}},
+ {id:'cove',tag:'explore',name:'Unlisted assets',text:'Open the 3 hidden chests on the Open Source Isles.',n:3,need:15,zone:'isles',only:'isles',count:S=>chests(S,'isles'),r:{tokens:6000,items:{x2xp:3}}}];
 G.sideAt=m=>Math.min(m.n,m.count?m.count(G.S):G.S.side[m.id]||0);
 G.sideOpen=m=>G.S.mission>=m.need&&!G.S.sideDone[m.id];
 G.sideReady=m=>G.sideOpen(m)&&G.sideAt(m)>=m.n;

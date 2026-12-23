@@ -13,8 +13,8 @@ G.glow=(c,x,y,r,col,a=1)=>{if(r<=0||a<=0||G.noGlow)return;let s=gl[col];if(!s){c
 // ---- surface textures: one Path2D each, drawn faintly inside every large form ----
 const grid=(dx,dy,f)=>{const p=new Path2D();for(let j=0,y=-140;y<20;y+=dy,j++)for(let x=-90+(j%2)*dx/2;x<90;x+=dx)f(p,x+Math.sin(x*3.1+y)*1.6,y+Math.cos(y*2.3+x)*1.6);return p};
 const TEX={fur:grid(13,10,(p,x,y)=>{p.moveTo(x,y);p.quadraticCurveTo(x+1,y+4,x+4,y+6)}),feather:grid(12,9,(p,x,y)=>{p.moveTo(x-4,y);p.quadraticCurveTo(x,y+6,x+4,y)}),scale:grid(10,8,(p,x,y)=>{p.moveTo(x-5,y);p.quadraticCurveTo(x,y+7,x+5,y)}),speck:grid(12,11,(p,x,y)=>{p.moveTo(x+1.6,y);p.arc(x,y,1.6,0,TAU)}),plate:grid(26,22,(p,x,y)=>{p.moveTo(x-9,y);p.lineTo(x-4,y-5);p.lineTo(x+5,y-5);p.moveTo(x+9,y+3);p.lineTo(x+4,y+8)}),ring:grid(16,14,(p,x,y)=>{p.moveTo(x+4,y);p.arc(x,y,4,0,4.4)})};
-const MATS={haiku:'feather',mini:'speck',flash:'fur',phi:'feather',gemma:'speck',sonnet:'fur',llama:'fur',mistral:'fur',qwen:'fur',deepseek:'speck',grok:'feather',pro:'scale',gpt:'plate',kimi:'fur',opus:'fur',think:'ring',fable:'feather'};
-const IRIS={haiku:['#ffb35c','#8a2f10'],mini:['#4fe8c0','#0b5a50'],flash:['#ffe14a','#c76a00'],phi:['#ffc35c','#7a3c00'],gemma:['#7df0ff','#1666b8'],sonnet:['#ffd06b','#a13a12'],llama:['#7ab0ff','#1c3fae'],mistral:['#9df07a','#1f6b46'],qwen:['#c9b0ff','#4a22c4'],deepseek:['#8fe0ff','#1a2fc0'],grok:['#ff8aa8','#d0104a'],pro:['#ffe27a','#8a3fd0'],gpt:['#9dffd8','#0a6b50'],kimi:['#c0ccff','#3a3fae'],opus:['#ffd06b','#a81f1f'],think:['#aef6ff','#2a5fe0'],fable:['#ffe27a','#a0206f']};
+const MATS={haiku:'feather',mini:'speck',flash:'fur',phi:'feather',gemma:'speck',sonnet:'fur',llama:'fur',mistral:'fur',qwen:'fur',deepseek:'speck',grok:'feather',pro:'scale',gpt:'plate',kimi:'fur',opus:'fur',think:'ring',fable:'feather',olmo:'speck',falcon:'feather',nemo:'plate'};
+const IRIS={haiku:['#ffb35c','#8a2f10'],mini:['#4fe8c0','#0b5a50'],flash:['#ffe14a','#c76a00'],phi:['#ffc35c','#7a3c00'],gemma:['#7df0ff','#1666b8'],sonnet:['#ffd06b','#a13a12'],llama:['#7ab0ff','#1c3fae'],mistral:['#9df07a','#1f6b46'],qwen:['#c9b0ff','#4a22c4'],deepseek:['#8fe0ff','#1a2fc0'],grok:['#ff8aa8','#d0104a'],pro:['#ffe27a','#8a3fd0'],gpt:['#9dffd8','#0a6b50'],kimi:['#c0ccff','#3a3fae'],opus:['#ffd06b','#a81f1f'],think:['#aef6ff','#2a5fe0'],fable:['#ffe27a','#a0206f'],olmo:['#ffd06b','#8a4a1a'],falcon:['#ffd338','#a85a00'],nemo:['#d6ff7a','#2f8f3a']};
 const NOBROW={gpt:1,opus:1};
 const A=G.A={ink:INK,lw:4.5,path(c,fn){c.beginPath();fn(c)},
  // base fill, two-step cel shadow lower right, texture, lit edge upper left, ink contour
@@ -40,9 +40,11 @@ function paint(c,sp,s,o){const sc=G.SPECIES[sp],t=o.t??G.t,pose=o.pose||'idle',s
  const f=G.ART[sp],p={t,stage:st,pose,k:sc.colors,sp,B,blink:pose==='idle'&&(t*.37+sc.name.length*.13)%1<.035};
  if(f)f(c,p);else{A.form(c,c=>c.ellipse(0,-42,38,40,0,0,7),sc.colors[0]);A.eye(c,-14,-48,8,p);A.eye(c,8,-48,8,p)}
  c.restore();MAT=null;U=1}
-// o: {t,flip,pose,stage,sil:'#color',sticker:bool,alpha,squash,rot,white:0..1,rim:'#color'}
+// o: {t,flip,pose,stage,sil:'#color',sticker:bool,alpha,squash,rot,white:0..1,rim:'#color',gold:1}
 G.drawMon=(c,sp,x,y,s,o={})=>{s*=1+(o.stage||0)*.06;const t=G.tick(o.t??G.t),pose=o.pose||'idle';c.save();if(o.alpha!==undefined)c.globalAlpha*=o.alpha;if(o.rot){c.translate(x,y-s/2);c.rotate(o.rot);c.translate(-x,-y+s/2)}
- G.sprite(c,`${sp}|${t}|${pose}|${o.stage||0}|${o.flip?1:0}|${o.squash?o.squash.toFixed(1):0}`,x,y,s,(k,q)=>paint(k,sp,s,{...o,t,q:q*100/s}),{rim:o.rim,side:o.flip?-1:1,sticker:o.sticker,sil:o.sil,white:o.white>.3});c.restore()};
+ G.sprite(c,`${sp}|${t}|${pose}|${o.stage||0}|${o.flip?1:0}|${o.squash?o.squash.toFixed(1):0}`,x,y,s,(k,q)=>paint(k,sp,s,{...o,t,q:q*100/s}),{rim:o.rim,side:o.flip?-1:1,sticker:o.sticker,sil:o.sil,white:o.white>.3,gold:o.gold});if(o.gold&&!o.sil)twinkle(c,x,y,s,G.reduced?.6:t);c.restore()};
+// golden models carry their own sparkle: three pixel stars that take turns
+const twinkle=(c,x,y,s,t)=>{const u=Math.max(s*.03,1/(G.px||1));[[-.4,-.82],[.44,-.6],[-.34,-.16]].forEach(([a,b],i)=>{const q=(t*.9+i*.34)%1,l=q<.6?Math.sin(q/.6*3.1416)*3:0;if(l<.4)return;const X=x+a*s,Y=y+b*s,n=Math.round(l);for(const[k,col]of[[1,INK],[0,i%2?'#ffd338':'#ffffff']]){c.fillStyle=col;const e=k*u*.8;c.fillRect(X-u/2-e,Y-u*(n+.5)-e,u+e*2,u*(n*2+1)+e*2);c.fillRect(X-u*(n+.5)-e,Y-u/2-e,u*(n*2+1)+e*2,u+e*2)}})};
 // people share the same treatment: fn draws at the origin
 const rnd=a=>JSON.stringify(a,(k,v)=>typeof v==='number'?Math.round(v*8)/8:v);
 G.person=(name,fn)=>(c,x,y,s,a={})=>{const t=G.tick(a.t??G.t),b={...a,t};U=1;G.sprite(c,name+rnd(b),x,y,s,(k,q)=>{U=q;fn(k,s,b);U=1},{rim:a.rim,side:a.dir==='right'?-1:1})};
