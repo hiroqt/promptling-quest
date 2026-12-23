@@ -22,3 +22,16 @@
 /* beside the stage when the screen is wider than it is tall */
 @media(min-aspect-ratio:13/10){.ar .ap{left:auto;right:14px;bottom:18px;width:min(424px,47vw);max-height:calc(100% - 82px)}}
 @media(max-height:430px){.ar .ap{bottom:10px;max-height:calc(100% - 20px);gap:7px;padding:9px 11px 13px;z-index:4}.ar .bscroll{gap:6px}.ar .bgo{grid-template-columns:1fr 1fr}.ar .bgo .btn:only-child{grid-column:1/-1}.ar h3{font-size:19px}.ar p{font-size:15px;line-height:1.2}.ahud{bottom:8px;padding-block:7px 12px}}
+.ar:not([data-st=lobby]) .astand{display:none}
+/* Standings. The podium stands beside the list, or above it on a tall screen */
+.rk .bscroll:focus-visible{outline:3px solid var(--violet);outline-offset:2px}.rk .bgo{gap:9px}.rk .bgo[hidden]{display:none}.rk p{font-size:16px;line-height:1.3}.rk h3{font-size:22px}.rk .rule{color:#5a4a86}
+.rl{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.rl li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:9px;padding:5px 10px 6px 5px;background:#f1ecff;border:3px solid transparent}
+.rl li.me{background:#fff3b8;border-color:var(--ink)}
+.rp{display:grid;place-items:center;min-height:36px;font-size:20px;background:#fff}.rp.far{font-size:16px}.rl .p1 .rp{background:#ffd338}.rl .p2 .rp{background:#d3e2ff}.rl .p3 .rp{background:#ffb37a}
+.rn{display:grid;min-width:0}.rn b{font-size:18px;line-height:1.15;overflow-wrap:anywhere}.rn i{font-style:normal;font-size:14px;background:var(--ink);color:#fff;padding:0 6px}
+.rs{display:grid;justify-items:end;font-size:20px;line-height:1.05}
+@media(max-width:819px) and (min-aspect-ratio:13/10){.rk .hpanel{left:auto;right:10px;top:10px;bottom:10px;width:min(400px,52vw)}}
+@media(max-height:430px){.rk .bgo p{font-size:15px}.rl li{padding-block:2px 3px}.rp{min-height:30px}}
+@media(min-width:820px){.rk .hpanel{left:auto;right:14px;top:74px;bottom:18px;width:424px}}
+.rk .hpanel.short{top:auto}.rk .short .bscroll{flex:0 1 auto}

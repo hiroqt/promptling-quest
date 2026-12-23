@@ -25,7 +25,7 @@ Then go to <http://localhost:4173>.
 - **Day and night.** A full day lasts ten minutes. Lamps light up after dark, and some models only come out at night.
 - **Golden models.** About 1 wild model in 60 is golden. It has the same strength, with new colors and a star in your collection.
 - **Benchmark Tower**, an endless climb with no repairs between floors and a prize every fifth floor.
-- **Online Arena.** Battle a real person: find a match, or send a friend a room code. There are no bots. Every model fights at level 50 and your save is not touched.
+- **Online Arena.** Battle a real person: find a match, or send a friend a room code. There are no bots. Every model fights at level 50 and your save is not touched. The standings board next to the Arena shows who is leading.
 - **Data Center** for training stats and skills and upgrading a model's version.
 - **Breeding Center** where 2 to 4 models produce a new one that can be a tier stronger. The egg and the hatching scene change with the model inside.
 - **Store** for context, credits, 2x boosts and laptops. It only uses currency earned in the game.
@@ -85,5 +85,6 @@ Plain JavaScript, CSS and canvas. The one library is the Convex client in `js/ve
 | `js/tower.js` | Benchmark Tower |
 | `js/net.js`, `js/net-config.js` | Connection to the online server |
 | `js/arena.js`, `css/arena.css` | Online arena: lobby, search, match found, friend rooms |
-| `server/` | Online server: matchmaking and battle rules |
+| `js/standings.js` | Arena standings: podium and list |
+| `server/` | Online server: matchmaking, battle rules and standings |
 | `js/title.js` | Title screen |

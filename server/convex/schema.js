@@ -26,7 +26,10 @@ export default defineSchema({
   log:v.array(v.object({n:v.number(),ev:v.array(v.any())})),
   slow:v.array(v.number()), // timeouts in a row
   away:v.array(v.boolean()),
-  timer:jobId}),
+  timer:jobId,
+  ranked:v.optional(v.boolean())}), // from Find match, so it counts for the standings
+ // One row per trainer who finished a ranked battle. Apart from players, so starting a match does not wake the standings.
+ standings:defineTable({playerId:v.id('players'),name:v.string(),pts:v.number(),wins:v.number(),losses:v.number(),sp:v.string(),gold:v.boolean(),wear:v.any()}).index('by_player',['playerId']).index('by_pts',['pts']),
  lobby:defineTable({online:v.number(),searching:v.number()}),
  // bookkeeping of the background work. Apart from lobby, so it does not wake the lobby subscriptions.
  chores:defineTable({counted:v.number(),pending:v.number(),swept:v.number()})});

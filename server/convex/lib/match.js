@@ -2,14 +2,15 @@
 import {internal} from '../_generated/api.js';
 import {avgRank,create,playMs,resolve,stop,TEAM_MAX} from './rules.js';
 import {ALIVE,DROP,dropTicket,lastSeen,recount} from './common.js';
+import {rank} from './ranking.js';
 
 export const INTRO=12000,CHOOSE=20000,REPLACE=15000,GRACE=1000,AWAY=12000,LEFT=30000,KEEP=1800000;
 // a move that was sent in time may arrive a little late, so the server waits a moment longer than the clock shows
 const arm=(ctx,id,turn,deadline)=>ctx.scheduler.runAt(deadline+GRACE,internal.matches.timeUp,{matchId:id,turn});
 
-// a and b are {playerId, team, wear}
-export async function startMatch(ctx,a,b,now){const both=[a,b],pl=await Promise.all(both.map(t=>ctx.db.get(t.playerId))),state=create(a.team,b.team),deadline=now+INTRO+CHOOSE;
- const id=await ctx.db.insert('matches',{players:pl.map(p=>p._id),who:pl.map((p,s)=>({name:p.name,wear:both[s].wear,wins:p.wins,losses:p.losses})),state,pend:[null,null],turn:1,deadline,log:[],slow:[0,0],away:[false,false],timer:null});
+// a and b are {playerId, team, wear}. ranked = it counts for the standings
+export async function startMatch(ctx,a,b,now,ranked=false){const both=[a,b],pl=await Promise.all(both.map(t=>ctx.db.get(t.playerId))),state=create(a.team,b.team),deadline=now+INTRO+CHOOSE;
+ const id=await ctx.db.insert('matches',{players:pl.map(p=>p._id),who:pl.map((p,s)=>({name:p.name,wear:both[s].wear,wins:p.wins,losses:p.losses})),state,pend:[null,null],turn:1,deadline,log:[],slow:[0,0],away:[false,false],timer:null,ranked});
  await ctx.db.patch(id,{timer:await arm(ctx,id,1,deadline)});await ctx.scheduler.runAfter(AWAY,internal.matches.watch,{matchId:id});
  for(const p of pl){await dropTicket(ctx,p._id);await ctx.db.patch(p._id,{matchId:id})}
  await recount(ctx,now,true);return id}
@@ -20,6 +21,7 @@ async function commit(ctx,m,{state,ev},now,slow=m.slow){const over=state.phase==
  await ctx.db.patch(m._id,{state,pend:[null,null],turn:n+1,log:[...m.log,{n,ev}].slice(-4),slow,deadline,timer:over?null:await arm(ctx,m._id,n+1,deadline)});
  if(!over)return;
  for(const s of[0,1]){const p=await ctx.db.get(m.players[s]);if(p)await ctx.db.patch(p._id,{matchId:p.matchId===m._id?null:p.matchId,wins:p.wins+(state.winner===s?1:0),losses:p.losses+(state.winner===1-s?1:0)})}
+ if(m.ranked&&state.winner!==null)await rank(ctx,m,state.winner);
  await ctx.scheduler.runAfter(KEEP,internal.matches.remove,{matchId:m._id})}
 export const advance=(ctx,m,moves,now,slow)=>commit(ctx,m,resolve(m.state,moves),now,slow);
 export const finish=(ctx,m,w,why,now,slow)=>commit(ctx,m,stop(m.state,w,why),now,slow);
@@ -33,4 +35,4 @@ export async function tryMatch(ctx,mine,now){for(const t of await ctx.db.query('
   if(t.playerId===mine.playerId)continue;const quiet=now-await lastSeen(ctx,t.playerId);
   if(quiet>=DROP){await ctx.db.delete(t._id);continue}if(quiet>=ALIVE||!fits(mine,t,now))continue;
   const p=await ctx.db.get(t.playerId);if(!p||p.matchId){await ctx.db.delete(t._id);continue}
-  return mine.since<t.since?startMatch(ctx,mine,t,now):startMatch(ctx,t,mine,now)}return null}
+  return mine.since<t.since?startMatch(ctx,mine,t,now,true):startMatch(ctx,t,mine,now,true)}return null}

@@ -31,6 +31,12 @@ After changing models or skills in `js/data.js` or `js/models.js`, run `npm run 
 
 Offline, a model one effort rank higher nearly always wins. Online every species has a `gene`, a factor on HP, attack, defense and speed that holds rare models back and lifts common ones. `scripts/balance.mjs` finds the values by simulation and stores them in `scripts/genes.json`. Everybody also has less HP than offline (`HPX` in `convex/lib/rules.js`), so a 4v4 takes about 27 turns. The match view sends both numbers along, so the browser shows the same stats.
 
+## Standings
+
+Everyone starts with 1,000 points. The winner of a battle takes points from the loser: 16 between equals, more for beating somebody higher. Only battles from Find match count. Friend rooms and draws do not. The rules are in `convex/lib/ranking.js`.
+
+`npm run smoke` plays a Find match battle, so run it only against a local server. On the live one it would put two test trainers on the board.
+
 ## Put it online
 
 The server runs on the Convex project `promptling-quest`. Its public address is in `PROD` in `js/net-config.js`.
@@ -51,6 +57,7 @@ For a copy on your own account:
 | `convex/players.js` | Guests, public names, pings, the `me` subscription |
 | `convex/queue.js`, `convex/rooms.js` | Searching, and friend rooms with a code |
 | `convex/matches.js` | What a player sees, moves, forfeit, the turn clock, disconnects |
+| `convex/standings.js`, `convex/lib/ranking.js` | The standings, and how points are won |
 | `convex/lobby.js` | Player counts and cleaning up |
 | `convex/lib/match.js` | Pairing, starting and ending a match. All waiting times are at the top |
 | `convex/lib/rules.js` | The battle engine, without any database |
