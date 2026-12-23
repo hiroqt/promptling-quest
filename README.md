@@ -15,9 +15,10 @@ Then go to <http://localhost:4173>.
 ## What's in the game
 
 - **Seven maps**, from Bootstrap Town to The Latent Void and a boat ride to the Open Source Isles, each with its own wild models and hidden chests.
-- **Catching by typing.** Weaken a wild model, then type the prompt. Accuracy counts most, then speed. A model's rarity is its reasoning effort, so low effort models are the easiest to catch.
+- **Catching by typing.** Weaken a wild model, then type the prompt. Accuracy counts most, then speed. A model's rarity is its reasoning effort, so low effort models are the easiest to catch. There are six levels, from Low up to Max and Ultra code.
+- **28 models to collect**, each with its own skills, ultimate and way of moving around the map.
 - **A boss on every map.** Its level follows your team. Beat it and it joins you, with loot and a badge that gives a permanent perk.
-- **18 story missions and 22 side missions**, with different goals and rewards.
+- **18 story missions and 24 side missions**, with different goals and rewards.
 - **Day and night.** A full day lasts ten minutes. Lamps light up after dark, and some models only come out at night.
 - **Golden models.** About 1 wild model in 60 is golden. It has the same strength, with new colors and a star in your collection.
 - **Benchmark Tower**, an endless climb with no repairs between floors and a prize every fifth floor.
@@ -33,6 +34,7 @@ Then go to <http://localhost:4173>.
 | Run | Hold Shift |
 | Talk, open doors | Enter, Space or E |
 | Open the laptop | M |
+| Go home to Bootstrap Town | H, or the Home button |
 | Go back | Escape |
 
 On a phone, use the on-screen stick and the Act button.

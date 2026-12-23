@@ -8,8 +8,10 @@ G.isNight=()=>G.dark()>.5;
 G.dayPart=()=>SUN.find(s=>G.S.clock<s[0])?.[1]||'Day';
 G.tickClock=dt=>{G.S.clock=(G.S.clock+dt)%G.DAY};
 G.nightOnly=(z,sp)=>!!G.ZONES[z].night?.includes(sp);
+// Mythos stays hidden until The Singularity falls
+G.hidden=sp=>sp==='mythos'&&!G.S.flags.beat_agi;
 // species that can appear on a map right now
-G.wildNow=z=>G.ZONES[z].wild.filter(([sp])=>G.isNight()||!G.nightOnly(z,sp)).map(([sp,n])=>[sp,G.nightOnly(z,sp)?n*2:n]);
+G.wildNow=z=>G.ZONES[z].wild.filter(([sp])=>!G.hidden(sp)&&(G.isNight()||!G.nightOnly(z,sp))).map(([sp,n])=>[sp,G.nightOnly(z,sp)?n*2:n]);
 // ---- lighting: a dark sheet with light pools punched into it, multiplied over the finished map ----
 const lm=document.createElement('canvas'),x=lm.getContext('2d'),NIGHT=[70,74,190];
 const sheet=k=>`rgb(${NIGHT.map(v=>Math.round(255+(v-255)*k)).join()})`;

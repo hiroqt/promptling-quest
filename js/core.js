@@ -13,7 +13,7 @@ G.tween=(dur,fn,ease=G.ease.out)=>new Promise(r=>{tw.push({t:0,dur,fn,ease,r});f
 G.wait=s=>G.tween(s,()=>{});
 G.clearTweens=()=>{tw=[]};
 // ---- input ----
-const keys={},hit={};const map={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',Enter:'a',' ':'a',e:'a',E:'a',Escape:'b',Shift:'run',m:'menu',M:'menu'};
+const keys={},hit={};const map={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',Enter:'a',' ':'a',e:'a',E:'a',Escape:'b',Shift:'run',m:'menu',M:'menu',h:'home',H:'home'};
 const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
 addEventListener('keydown',e=>{if(typing())return;const k=map[e.key];if(!k)return;if(k==='a'&&document.activeElement?.tagName==='BUTTON')return;if(!keys[k])hit[k]=1;keys[k]=1;if(/Arrow| /.test(e.key))e.preventDefault()});
 addEventListener('keyup',e=>{const k=map[e.key];if(k)keys[k]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
