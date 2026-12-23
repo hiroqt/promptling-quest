@@ -6,6 +6,7 @@ import {SPECIES} from '../convex/lib/gamedata.js';
 import {FIRST,LAST,makeName,MAX} from '../convex/lib/names.js';
 import {HPX} from '../convex/lib/rules.js';
 import {gapFor} from '../convex/lib/match.js';
+import {gain} from '../convex/lib/ranking.js';
 
 const modules=import.meta.glob('../convex/**/*.*s'),K=n=>`key-${n}-`.padEnd(40,'x'),A=K('a'),B=K('b'),C=K('c');
 const T=(...sp)=>sp.map(s=>({sp:s,gold:false})),LOW=T('haiku'),HIGH=T('mythos'); // effort rank 1 and 6
@@ -82,6 +83,17 @@ describe('endings',()=>{const score=async()=>[await me(A),await me(B)].map(p=>[p
  test('replacement timeout: the first standing model comes in',async()=>{const id=await fight(T('haiku','mini','phi'),T('flash','gemma','haiku'));await t.run(async ctx=>{const m=await ctx.db.get(id);m.state.team[0][0].hp=1;m.state.team[0][1].hp=0;m.state.team[1][0].hp=9999;await ctx.db.patch(id,{state:m.state})});await move(A,id,1,S0);await move(B,id,1,S0);let v=await view(A,id);expect(v).toMatchObject({phase:'replace',need:true});expect(await view(B,id)).toMatchObject({phase:'replace',need:false,foeReady:false});expect(await code(move(A,id,2,{t:'swap',i:1}))).toBe('bad_move');await move(B,id,2,S0);await pass(26000,A,B);v=await view(A,id);expect(v.phase).toBe('choose');expect(v.sides[0].i).toBe(2);expect(v.log.at(-1).ev[0]).toMatchObject({t:'swap',s:0,i:2,forced:true})});
  test('no ping: away after 12 s, back with one ping, lost after 30 s',async()=>{const id=await fight();await pass(14000,A);expect((await view(A,id)).sides.map(s=>s.away)).toEqual([false,true]);await ping(B);expect((await view(A,id)).sides[1].away).toBe(false);await pass(28000,A);expect((await view(A,id)).phase).toBe('choose');await pass(5000,A);expect(await view(A,id)).toMatchObject({phase:'over',winner:0,why:'left'});expect(await score()).toEqual([[1,0,null],[0,1,null]])});
  test('both gone: a draw',async()=>{const id=await fight();await pass(33000);expect(await view(A,id)).toMatchObject({phase:'over',winner:null,why:'draw'})});
+});
+
+describe('standings',()=>{const board=k=>Q(api.standings.view,{key:k}),lose=async k=>M(api.matches.forfeit,{key:k,matchId:(await me(k)).matchId}),short=v=>v.top.map(r=>[r.place,r.pts,r.wins,r.losses]);
+ test('points: 16 between equals, more for an upset, never less than 1',()=>{expect([gain(1000,1000),gain(1000,1200),gain(1200,1000),gain(3000,0)]).toEqual([16,24,8,1])});
+ test('empty at first, and looking does not make a player',async()=>{expect(await board(A)).toEqual({top:[],you:null});expect(await table('players')).toHaveLength(0);expect(await code(board('short'))).toBe('bad_key')});
+ test('a found match counts once, for both',async()=>{await join(A,T('opus','haiku'),{skin:3});await join(B,T('opus','mini'));const id=(await me(A)).matchId;await lose(B);await M(api.matches.forfeit,{key:A,matchId:id});await pass(60000);
+  const v=await board(A);expect(short(v)).toEqual([[1,1016,1,0],[2,984,0,1]]);expect(v.top[0]).toMatchObject({name:(await me(A)).name,sp:'opus',gold:false,wear:{skin:3}});expect(v.you).toEqual({id:v.top[0].id,place:1,name:v.top[0].name,pts:1016,wins:1,losses:0});expect((await board(B)).you).toMatchObject({place:2,pts:984});expect((await board(C)).you).toBeNull()});
+ test('a friend room and a draw do not count',async()=>{const{code:c}=await M(api.rooms.create,{key:A,team:LOW,wear:null});await M(api.rooms.join,{key:B,code:c,team:LOW,wear:null});await lose(B);expect((await me(A)).wins).toBe(1);await fight(T('behemoth'),T('behemoth'));await pass(70000,A,B);expect((await me(A)).matchId).toBeNull();expect((await board(A)).top).toEqual([])});
+ test('a new name shows on the board, and no key or player id does',async()=>{await fight();await lose(B);const{name}=await M(api.players.rename,{key:A}),v=await board(A),all=JSON.stringify(v);expect(v.top[0].name).toBe(name);expect(v.you.name).toBe(name);for(const k of[A,B])expect(all).not.toContain(k);for(const p of await table('players'))expect(all).not.toContain(p._id)});
+ test('fifty rows, best first, equal points share a place, and your own place below them',async()=>{await fight();await lose(B);await t.run(async ctx=>{const{_id,_creationTime,...r}=(await ctx.db.query('standings').collect())[0];for(let i=0;i<60;i++)await ctx.db.insert('standings',{...r,name:'Row '+i,pts:2000-Math.floor(i/2)})});
+  const v=await board(B);expect(v.top).toHaveLength(50);expect(v.top.slice(0,5).map(r=>r.place)).toEqual([1,1,3,3,5]);expect(v.top.filter(r=>r.wear!==null).length).toBeLessThanOrEqual(3);expect(v.you.place).toBe(62)});
 });
 
 describe('lobby and cleaning up',()=>{

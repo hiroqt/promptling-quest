@@ -55,6 +55,9 @@ N.watch=id=>{if(id===seenId)return;seen?.();seen=null;seenId=id;put('match',null
 N.move=(turn,move)=>call('matches:move',{matchId:seenId,turn,move});
 N.forfeit=async()=>{const matchId=seenId||N.me?.matchId;if(matchId)await call('matches:forfeit',{matchId})};
 
+// ---- standings: one plain request, so looking neither loads the library nor counts as being in the arena ----
+N.standings=async()=>{const stop=new AbortController(),t=setTimeout(()=>stop.abort(),SLOW);try{const r=await fetch(G.NET_URL+'/api/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'standings:view',args:{key:secret()},format:'json'}),signal:stop.signal}),v=await r.json();if(v.status!=='success')throw Error(v.errorMessage);return v.value}catch(e){console.warn('net standings',e);throw Error(e.name==='AbortError'||e.name==='TypeError'?NONE:'The server had a problem. Try again in a moment.')}finally{clearTimeout(t)}};
+
 // ---- models fight online at one level, without training, so a long save is no head start ----
 N.team=()=>G.party().filter(m=>!G.RARE.includes(m.sp)).map(m=>({sp:m.sp,gold:!!m.gold}));
 // gene: the server's handicap, so a rare model has an edge online but not a sure win. hpx: less HP, for shorter matches

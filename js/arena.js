@@ -15,7 +15,7 @@ const A=G.scenes.arena={
  // ================= coming and going =================
  enter(a={}){this.run=(this.run||0)+1;this.op=0;this.q=Promise.resolve();this.busy=0;this.st='';this.f=null;this.lost=false;this.again=!!a.again;this.result=has(RES,a.result)?a.result:null;this.old=a.result||a.again?gone:null;this.left=false;this.v=null;this.wake=0;this.code='';this.typed='';this.late=LATE;this.fixed=0;this.title=document.title;
   G.music('center');G.musicMode(null);
-  L=G.layer('<div class="hub ar"><header class="htop"><button class="btn" data-a="back">Back</button><h2>Online arena</h2></header><div class="aslot"></div><p class="asr" aria-live="polite"></p></div>');
+  L=G.layer('<div class="hub ar"><header class="htop"><button class="btn" data-a="back">Back</button><h2>Online arena</h2><button class="btn sun astand" data-a="standings">Standings</button></header><div class="aslot"></div><p class="asr" aria-live="polite"></p></div>');
   L.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!G.busy)this.act(b.dataset.a,b)});
   // holding Enter must not press the button that takes this one's place
   L.addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.tagName==='BUTTON')e.preventDefault();if(e.target.id==='acode'){if(e.key==='Enter')this.join();if(e.key==='Escape')this.esc()}});
@@ -44,7 +44,7 @@ const A=G.scenes.arena={
  // ================= what the buttons do =================
  act(a,b){const t=sec();if(t-this.at<.35&&a!=='lead'&&a!=='rename'&&a!=='copy')return; // the second half of a double click
   if(a==='lead')return this.lead(+b.dataset.v);G.sfx('click');
-  if(a==='back')this.esc();else if(a==='retry')this.link();else if(a==='find')this.find();else if(a==='friend')this.st==='search'?this.stop('friend'):this.show('friend');else if(a==='lobby')this.show('lobby');else if(a==='cancel')this.stop('lobby');else if(a==='keep'){this.late=this.age()+LATE;this.draws();$('[data-a=cancel]')?.focus()}
+  if(a==='back')this.esc();else if(a==='standings')G.go('standings',{from:'arena'});else if(a==='retry')this.link();else if(a==='find')this.find();else if(a==='friend')this.st==='search'?this.stop('friend'):this.show('friend');else if(a==='lobby')this.show('lobby');else if(a==='cancel')this.stop('lobby');else if(a==='keep'){this.late=this.age()+LATE;this.draws();$('[data-a=cancel]')?.focus()}
   else if(a==='open')this.open();else if(a==='join')this.join();else if(a==='copy')this.copy();else if(a==='rename')this.rename(b);else if(a==='rejoin')this.fight(G.net.me?.matchId);else if(a==='forfeit')this.show('forfeit');else if(a==='stay')this.show('rejoin');else if(a==='give')this.give()},
  esc(){if(G.busy)return;const s=this.st;if(s==='found')return;if(HUD[s])return this.stop('lobby');if(s==='friend'){if(this.joining)this.stop('lobby');else this.show('lobby');return}if(s==='forfeit')return this.show('rejoin');G.go('world',{from:'arena'})},
  lead(u){const p=G.S.party,k=p.indexOf(u);if(k>0){p.splice(k,1);p.unshift(u);G.save();this.hop=sec();G.cry?.(G.mon(u).sp,'short',-.3)}G.sfx('click');this.strip();$(`[data-v="${u}"]`)?.focus()},
