@@ -46,3 +46,22 @@
 .btype.hurry{animation:hurry .45s infinite}@keyframes hurry{50%{box-shadow:0 5px 0 var(--ink),0 0 0 7px #ff2f5db0}}
 .bres .l,.bres .xs{display:grid;gap:11px;align-content:start}.bres{padding-bottom:0!important}.bres [data-go]{position:sticky;bottom:0;z-index:1;margin-bottom:0}
 @media(min-width:900px){.bres.loot{width:880px;grid-template-columns:1.25fr 1fr;gap:12px 24px}.bres.loot [data-go]{grid-column:1/-1}}
+
+/* online battles */
+.pvc{display:flex;align-items:center;gap:10px;min-height:24px;font:800 16px/1 var(--body)}.pvc.off>*{visibility:hidden}
+.pvc .bar{flex:1 1 40px;height:12px}.pvc .bar>i{background:var(--sea);transition:width .2s linear}.pvc b{flex:none;min-width:38px;text-align:right;white-space:nowrap}
+.pvc.calm .bar>i{background:#a99be0}.pvc.hot .bar>i{background:var(--hot)}.pvc.hot b{color:#c9003a;animation:pvtick 1s steps(1) infinite}@keyframes pvtick{50%{color:var(--ink)}}
+.pvc .chip{background:var(--low);flex:0 1 auto;gap:4px}.pvc .chip span,.pvp .bdots span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pvc .chip[hidden]{display:none}
+.pvn{background:var(--sun);border:2px solid var(--ink);padding:6px 10px;font:800 15px/1.2 var(--body)}.pvn.me{background:var(--hot);color:#fff}.pvn[hidden]{display:none}
+.pvp .bdots{align-items:center}.pvp .bdots i{flex:none}.pvp .bdots span{font:800 14px/1.1 var(--body);margin-right:4px}
+/* three pixels that light up in turn while we wait for the other player */
+.bsay.w8::before{content:'';display:inline-block;width:6px;height:6px;margin:0 28px 2px 2px;vertical-align:middle;animation:pvwait 1.2s steps(1) infinite}
+@keyframes pvwait{0%,100%{background:var(--hot);box-shadow:10px 0 #fff,20px 0 #fff}33%{background:#fff;box-shadow:10px 0 var(--hot),20px 0 #fff}66%{background:#fff;box-shadow:10px 0 #fff,20px 0 var(--hot)}}
+.pvp .btn.pick:disabled{opacity:1;box-shadow:inset 0 0 0 3px var(--sun),inset -3px -6px 0 rgba(31,17,71,.26)!important}.pvp .bsk .btn.pick{--paper:#fff3b8}.pvp .btn.sea.pick{background:var(--sun)}
+.pvp .rw{display:flex;gap:10px;flex-wrap:wrap}.pvp .rw .btn{flex:1 1 180px}.pva p{font-size:17px}
+.bres.pvo{padding-bottom:18px!important;width:min(480px,calc(100% - 24px))}.pvo p{font-size:18px}.pvo .rec{font-weight:800}
+.pvt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pvt>div{background:var(--lilac);border:2px solid var(--ink);padding:8px;text-align:center}.pvt b{display:block;overflow-wrap:anywhere}.pvt span{display:flex;flex-wrap:wrap;justify-content:center;min-height:52px}
+@media(max-width:700px){.pvp .bside .btn[data-a=swap],.pvp .bside .btn[data-a=forfeit]{grid-column:span 2}.pvp .bdots{gap:3px}.pvp .bdots i{width:11px;height:11px}}
+/* little height: the lists of tags give way before the two panels can touch */
+@media(max-height:620px){.pvp .bhud .cs:not(.sts),.pvp .bhud.m .bdots{display:none}}
+@media(prefers-reduced-motion:reduce){.bsay.w8::before,.pvc.hot b{animation:none!important}.bsay.w8::before{background:var(--hot);box-shadow:10px 0 #fff,20px 0 #fff}}

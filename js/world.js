@@ -54,6 +54,14 @@ const P={
   box(c,34,-106,68,108,[12,12,0,0],'#ff4b7d');box(c,44,-94,48,44,8,'#ffe3ec',3);ball(c,92,-36,4,4,'#ffd338',2);
   for(let i=0;i<8;i++){c.beginPath();c.moveTo(-124+i*31,-176);c.lineTo(-93+i*31,-176);const x0=-144+i*36,x1=x0+36;c.lineTo(x1,-124);c.arc((x0+x1)/2,-124,18,0,Math.PI);c.closePath();ink(c,i%2?'#fff':'#ff4b7d',3)}
   box(c,-78,-242,156,56,16,'#1fb6dc');word(c,'Store',0,-213,32,'#fff',INK,7)}),
+ // arena: two stands around a ring, one screen, two doors that face each other
+ arena:()=>spr('arena',350,290,175,276,c=>{
+  ball(c,0,-30,158,46,'#a894f0');
+  for(const s of[-1,1]){const col=s<0?'#1fb6dc':'#ff4b7d',lit=s<0?'#8ff0ff':'#ffc7d8';poly(c,[s*150,-4,s*150,-128,s*112,-158,s*52,-158,s*52,-4],col);for(let i=0;i<3;i++)poly(c,[s*146,-116+i*26,s*112,-146+i*26,s*62,-146+i*26,s*62,-134+i*26,s*108,-134+i*26,s*146,-104+i*26],lit,0);
+   box(c,s*104-24,-62,48,62,[24,24,0,0],'#24155c');box(c,s*104-15,-50,30,50,[15,15,0,0],lit,0);
+   box(c,s*150-5,-206,10,204,3,'#d9ccff');poly(c,[s*150,-204,s*150-s*46,-192,s*150,-176],col)}
+  box(c,-62,-196,124,196,12,'#f3efff');box(c,-34,-74,68,74,[34,34,0,0],'#7a4dff');box(c,-24,-62,48,62,[24,24,0,0],'#24155c',0);
+  box(c,-52,-150,104,62,8,INK);box(c,-86,-240,172,54,14,'#ffd338');word(c,'Arena',0,-212,31,INK,'#fff',0)}),
  bench:()=>spr('bench',170,186,85,148,c=>{ball(c,0,0,66,26,'#a9f0c8');ball(c,0,-3,48,17,'#fff',3);c.beginPath();c.moveTo(-60,0);c.lineTo(-60,-70);c.arc(0,-70,60,Math.PI,0);c.lineTo(60,0);c.strokeStyle=INK;c.lineWidth=20;c.stroke();c.strokeStyle='#2fce8f';c.lineWidth=13;c.stroke();ball(c,0,-128,0,0,'#fff',0)}),
  kiosk:()=>spr('kiosk',150,152,75,122,c=>{ball(c,0,0,58,22,'#7a4dff');ball(c,0,-4,44,15,'#d9ccff',3);box(c,46,-78,14,80,5,'#ff4b7d');box(c,-60,-78,14,80,5,'#ff4b7d');box(c,-68,-112,136,40,12,'#fff');word(c,'Teleport',0,-91,20,INK,'#fff',0)}),
  // red-topped antennas: a gate over the path, and a single mast
@@ -99,7 +107,7 @@ const PAL={town:{top:'#8be3a5',cliff:'#e0a15e',cliff2:'#b97642',road:'#ffeccb',e
 const DEF={
  town:{w:3000,h:1800,land:()=>[blob(960,650,810,490,3,.025,3.6),blob(2130,740,730,510,15,.03,3.2),blob(1080,1400,640,300,6,.04,3),rect(2760,650,260,100)],holes:()=>[blob(2420,1000,170,90,12,.07)],exits:{east:700},seed:5,lair:[1050,1450],chests:[[215,420],[2640,420],[1560,1500]],
   dirt:[[2050,690,190,96]],
-  roads:[[[930,740],[560,620],[560,440]],[[930,740],[1250,620],[1290,440]],[[930,740],[1300,730],[1760,760],[2050,690],[2500,720],[3000,700]],[[1240,960],[1200,1120],[1060,1300],[1050,1440]],[[2050,690],[2040,900],[2150,1080]],[[930,740],[620,900]],[[930,740],[960,980],[1240,960]],[[2350,705],[2370,540]]],
+  roads:[[[930,740],[560,620],[560,440]],[[930,740],[1250,620],[1290,440]],[[930,740],[1300,730],[1760,760],[2050,690],[2500,720],[3000,700]],[[1240,960],[1200,1120],[1060,1300],[1050,1440]],[[2050,690],[2030,890],[1920,970],[1925,1090],[2130,1125]],[[930,740],[620,900]],[[930,740],[960,980],[1240,960]],[[2350,705],[2370,540]]],
   build(z){z.b('center',560,440,215,150);z.b('store',1250,440,128,120);
    z.it(560,470,85,'Data Center',()=>G.go('center'));z.it(1318,470,70,'Store',()=>G.go('store'));
    z.deco('bench',600,920,0);z.it(600,920,75,'Repair models',()=>heal(600,920));z.sol(540,920,12);z.sol(660,920,12);
@@ -109,8 +117,9 @@ const DEF={
    for(const[x,y]of[[690,560],[1165,560],[740,860],[1120,860],[1480,640],[1480,780]])z.deco('lamp',x,y,8);
    z.b('lab',2050,600,190,140);z.it(2050,632,95,'Breeding Center',()=>G.go('breed'));
    z.b('tower',2370,500,96,80);z.it(2370,532,80,'Benchmark Tower',()=>G.go('tower'));
+   z.b('arena',2130,1050,150,60);z.it(2130,1080,90,'Online arena',()=>G.go('arena'));
    z.deco('board',1100,640,12);z.it(1100,655,66,'Mission board',()=>{savePos();G.go('lid',{tab:'missions'})});
-   z.b('house2',1900,1090,80,60);z.b('house1',2620,900,80,60);z.b('house0',1700,470,80,60);z.b('house2',2560,560,80,60);
+   z.b('house1',2620,900,80,60);z.b('house0',1700,470,80,60);z.b('house2',2560,560,80,60);
    for(const[x,y]of[[1840,640],[2260,640],[1900,840],[2190,840],[930,1330],[1180,1330]])z.deco('lamp',x,y,8);
    z.scatter(34,'round',18,90);z.scatter(24,'bush',18,60);z.scatter(8,'rock0',26,90);z.scatter(120,['flower0','flower1','flower2','flower3'],0,22);
    z.npc('nurse',500,900,'Patch',['Step into the green arch and press E. Everyone gets fixed, no charge.','A model at zero HP is not gone. It is just waiting for a repair.']);
@@ -120,6 +129,7 @@ const DEF={
    z.npc('nurse',2270,700,'Gene',['Bring me two to four models. The new one starts at the level of your strongest parent and carries their training.','Parents are never used up. Same maker, more parents and upgraded parents all raise the odds of a stronger tier.']);
    z.npc('tech',1290,1330,'Sudo',['The Old Mainframe sits down there, humming. Beat it and it will follow you out.','Every map has a boss now. Each one leaves a badge that helps you for good.']);
    z.npc('town1',2490,650,'Eval',['The Benchmark Tower starts easy and never ends. Nobody repairs you between floors, so bring patches.','Every fifth floor has a prize the first time you clear it. I hear floor 25 shines.']);
+   z.npc('town2',2005,1150,'Ping',['The Arena is where you meet other trainers. Real people, in real time.','Every model fights at level 50 in there, so nobody wins by grinding. Your own team comes home untouched.']);
    z.npc('shop',1090,470,'Penny',['Short on context? Packs refill it in battle. Boosts double your XP, tokens or catch chance.','A better laptop means more typing time. It pays for itself.'])}},
  meadow:{w:3040,h:1880,land:()=>[blob(960,640,820,480,11,.05,3),blob(2180,690,730,530,14,.05,3),blob(880,1430,650,320,9,.06,3),blob(2060,1480,560,290,18,.05,3),rect(1300,1390,380,130),rect(-20,590,260,100),rect(2800,450,260,100)],holes:()=>[blob(1190,900,190,105,4,.08),blob(2330,930,150,90,7,.08)],exits:{west:640,east:500},seed:21,lair:[2150,1500],chests:[[230,900],[2760,880],[420,1600]],lost:['phi',560,1520],
   planks:[[1350,1395,300,120,0]],boss:['bit',1500,430],
@@ -160,7 +170,7 @@ const DEF={
    z.scatter(22,'mast',18,150);z.scatter(30,'palm',14,120);z.scatter(26,'round',18,100);z.scatter(20,'bush',18,60);z.scatter(18,'crate',22,80);z.scatter(150,['flower1','flower3','flower2'],0,22);
    z.npc('town2',330,820,'Fork',['Every island here is a copy of the last one with one thing changed. That is the whole culture.','Falcon hunts by day. Nemotron only comes out at night, when the power is cheap.']);
    z.npc('tech',720,1370,'Merge',['Two branches went out and two came back. I resolve the conflicts. Mostly with biscuits.','The Maintainer sits at the far east, on main. It reviews everyone.'])}}};
-const SH={flower:0,boat:0,torii:0,tower:118,mesa:84,stack:106,rock:38,bush:38,center:220,store:134,lab:200,board:50,house:86,bench:0,kiosk:0,threads:138},TALL=new Set(['tree','round','palm','mesa','stack','pine','mono','torii','mast','tower']),SWAY=new Set(['tree','round','palm','pine']);
+const SH={flower:0,boat:0,torii:0,tower:118,arena:130,mesa:84,stack:106,rock:38,bush:38,center:220,store:134,lab:200,board:50,house:86,bench:0,kiosk:0,threads:138},TALL=new Set(['tree','round','palm','mesa','stack','pine','mono','torii','mast','tower']),SWAY=new Set(['tree','round','palm','pine']);
 const crew=d=>d.bosses||(d.boss?[d.boss]:[]); // story trainers standing on a map
 G.WORLD={ORDER,PAL,DEF,P,GLOW:{},SH,TALL,SWAY,rng,ink,box,ball,poly,lobes,word,spr,blob,rect,bridge};
 let zones={};
@@ -250,13 +260,15 @@ function live(c,p,t){if(p.k==='center'){for(const s of[-1,1]){for(let i=0;i<3;i+
    for(let i=0;i<4;i++){const k=(t*.35+i/4)%1;c.globalAlpha=(1-k)*.55;c.fillStyle='#fff';c.beginPath();c.arc(p.x+(i%2?140:-140)+sin(k*5+i)*9,p.y-268-k*62,7+k*13,0,TAU);c.fill()}c.globalAlpha=1}
  if(p.k==='lab'){const y=p.y-190;for(let i=0;i<7;i++){const a=t*2+i*.55;for(const s of[0,Math.PI]){const x=p.x+sin(a+s)*66,q=4+cos(a+s)*2;c.fillStyle=s?'#7a4dff':'#ff4b7d';c.beginPath();c.arc(x,y-78+i*24,q,0,TAU);c.fill()}}if(S.egg){const rdy=Date.now()>=S.egg.end;if(rdy)word(c,'!',p.x,p.y-352+sin(t*5)*6,40,'#ffd338',INK,9)}}
  if(p.k==='tower')for(let i=2;i<7;i++){const w=96-i*7,y=p.y-20-i*52;for(let j=0;j<4;j++){c.fillStyle=(i<=Math.ceil(Math.min(6,(S.tower.best||0)/5)))||sin(t*2.2+i*3+j*5)>.55?'#ffe88a':'#4b3aa8';c.fillRect(p.x-w+w*.16+j*w*.43+4,y-34,w*.3-8,16)}}
+ // the screen over the arena door: two sides walk up to each other and meet
+ if(p.k==='arena'){const k=(t*.55)%2,q=Math.min(1,k),y=p.y-119;for(const s of[-1,1]){c.fillStyle=s<0?'#8ff0ff':'#ff4b7d';for(let i=0;i<3;i++)c.fillRect(p.x+s*(42-q*28)-5+s*i*9*(1-q),y-8+i*2*(1-q),10,16)}if(k>1){c.fillStyle='#ffd338';const z=4+3*sin(k*16);c.fillRect(p.x-z/2,y-14,z,28)}}
  if(p.k==='mast'){c.fillStyle=(t*.8+p.ph)%1<.5?'#ff2f5d':'#ffe3a1';c.beginPath();c.arc(p.x,p.y-192,6,0,TAU);c.fill()}
  if(p.k==='bench'){const k=1+sin(t*3)*.08;c.save();c.translate(p.x,p.y-78+sin(t*2)*4);c.scale(k,k);c.beginPath();c.moveTo(-8,-24);c.lineTo(8,-24);c.lineTo(8,-8);c.lineTo(24,-8);c.lineTo(24,8);c.lineTo(8,8);c.lineTo(8,24);c.lineTo(-8,24);c.lineTo(-8,8);c.lineTo(-24,8);c.lineTo(-24,-8);c.lineTo(-8,-8);c.closePath();ink(c,'#ff4b7d');c.restore()}
  if(p.k==='kiosk')for(let i=0;i<3;i++){const k=(t*.6+i/3)%1;c.globalAlpha=1-k;c.strokeStyle=['#ff4b7d','#1fb6dc','#ffd338'][i];c.lineWidth=5;c.beginPath();c.ellipse(p.x,p.y-4-k*62,40*(1-k*.3),13*(1-k*.3),0,0,TAU);c.stroke();c.globalAlpha=1}}
 // ---------- state ----------
 let Z,S,L,hero,pet,cam,wilds=[],drops=[],motes=[],lock=false,immune=0,goal=null,goalIt=null,near=null,banner=0,stepT=0,hudT=0,mmT=0,taken={},stuck=0,kick=0,trail=[],night=false,gold=false,shiny=null;
 // what glows after dark: [dx,dy,radius,colour,strength]
-const GLOW={lamp:[[0,-80,190,'#ffd98a']],center:[[-132,-90,200,'#8ff0ff'],[132,-90,200,'#8ff0ff'],[0,-40,190,'#d9ccff']],store:[[-50,-60,190,'#bff0ff'],[60,-40,170,'#ff9bbb']],lab:[[0,-190,220,'#ffe88a'],[-120,-70,150,'#bff6e6'],[120,-70,150,'#bff6e6']],tower:[[0,-60,190,'#ffd98a'],[0,-210,200,'#d9ccff'],[0,-370,170,'#ffe88a']],house:[[-11,-92,120,'#8ff0ff'],[-10,-40,110,'#ffd98a']],kiosk:[[0,-30,150,'#d9ccff']],bench:[[0,-70,160,'#8affc0']],board:[[0,-60,90,'#fff3c4',.7]],mono:[[0,-70,110,'#d9ccff',.7]],head:[[0,-90,130,'#8ff0ff',.8]],boat:[[0,-40,120,'#ffd98a',.8]],mast:[[0,-190,80,'#ff8fa8']],torii:[[0,-130,130,'#ffb3cb',.8]],stack:[[0,-120,150,'#d9ccff',.45]]};
+const GLOW={lamp:[[0,-80,190,'#ffd98a']],center:[[-132,-90,200,'#8ff0ff'],[132,-90,200,'#8ff0ff'],[0,-40,190,'#d9ccff']],store:[[-50,-60,190,'#bff0ff'],[60,-40,170,'#ff9bbb']],lab:[[0,-190,220,'#ffe88a'],[-120,-70,150,'#bff6e6'],[120,-70,150,'#bff6e6']],tower:[[0,-60,190,'#ffd98a'],[0,-210,200,'#d9ccff'],[0,-370,170,'#ffe88a']],arena:[[0,-118,170,'#d9ccff'],[-104,-40,130,'#8ff0ff'],[104,-40,130,'#ffb3c8']],house:[[-11,-92,120,'#8ff0ff'],[-10,-40,110,'#ffd98a']],kiosk:[[0,-30,150,'#d9ccff']],bench:[[0,-70,160,'#8affc0']],board:[[0,-60,90,'#fff3c4',.7]],mono:[[0,-70,110,'#d9ccff',.7]],head:[[0,-90,130,'#8ff0ff',.8]],boat:[[0,-40,120,'#ffd98a',.8]],mast:[[0,-190,80,'#ff8fa8']],torii:[[0,-130,130,'#ffb3cb',.8]],stack:[[0,-120,150,'#d9ccff',.45]]};
 Object.assign(GLOW,G.WORLD.GLOW);G.WORLD.GLOW=GLOW;
 const blocked=(x,y)=>!Z.free(x,y,12);
 function push(o,q){for(const s of Z.solids){if(s.r){const dx=o.x-s.x,dy=o.y-s.y,d=hyp(dx,dy),m=s.r+q;if(d<m&&d>0){o.x=s.x+dx/d*m;o.y=s.y+dy/d*m}}else{const nx=G.clamp(o.x,s.x,s.x+s.w),ny=G.clamp(o.y,s.y,s.y+s.h),dx=o.x-nx,dy=o.y-ny,d=hyp(dx,dy);if(d===0){const a=o.x-s.x,b=s.x+s.w-o.x,e=o.y-s.y,f=s.y+s.h-o.y,m=Math.min(a,b,e,f);if(m===f)o.y=s.y+s.h+q;else if(m===e)o.y=s.y-q;else if(m===a)o.x=s.x-q;else o.x=s.x+s.w+q}else if(d<q){o.x=nx+dx/d*q;o.y=ny+dy/d*q}}}}
@@ -380,7 +392,8 @@ G.scenes.world={
   if(!S.flags.news3){S.flags.news3=1;if(!a.intro&&(S.mission>0||S.mons.length>1))await G.modal('<h2>The world grew</h2><p>Every map is larger, and each one has a boss. Beat it and it joins you, with a badge that helps for good.</p><p>The new Breeding Center is in the east of Bootstrap Town. Side missions are in your laptop.</p>',[['Let me see',1,'hot']])}if(L!==me)return;
   if(!S.flags.news4){S.flags.news4=1;if(!a.intro&&(S.mission>0||S.mons.length>1))await G.modal('<h2>New in this update</h2><p><b>Night falls now.</b> Some models only come out after dark.</p><p><b>Golden models.</b> About 1 wild model in 60 shines. Same strength, much better looking.</p><p><b>Benchmark Tower.</b> It stands in the east of Bootstrap Town. Climb as high as you can.</p><p><b>Open Source Isles.</b> A boat leaves from the Latent Void once you finish the story there.</p><p><b>Save backup.</b> Copy your game as a code from the Tips tab in your laptop.</p>',[['Let me see',1,'hot']])}if(L!==me)return;
   if(!S.flags.news5){S.flags.news5=1;if(!a.intro&&(S.mission>0||S.mons.length>1))await G.modal('<h2>Beyond max</h2><p><b>Ultra code</b> is a new effort level above Max. One model has it, and it walks the Latent Void at night once The Singularity has fallen.</p><p><b>Six new Max models</b> roam Transformer Peaks, the Latent Void and the Open Source Isles.</p><p><b>Home button.</b> Tap it, or press H, to go straight back to Bootstrap Town.</p>',[['Let me see',1,'hot']])}
-  if(!S.flags.news6){S.flags.news6=1;if(!a.intro&&(S.mission>0||S.mons.length>1)){await G.modal(`<h2>Four new story parts</h2><p>The story now has <b>${G.PARTS.length} parts</b> and eight new maps, each with a boss and its own trainers.</p><p><b>${Object.keys(G.SPECIES).length} models</b> to find: chat, code, image, video, voice and music.</p><p><b>Threads</b>, the clothing shop, is open in Bootstrap Town.</p><p>Models can now reach <b>level ${G.CAP}</b>. Tap your level at the top left to open your profile.</p>`,[['Let me see',1,'hot']]);if(S.mission>=G.PART&&S.mission%G.PART===0)await G.partCard(S.mission/G.PART)}}},
+  if(!S.flags.news6){S.flags.news6=1;if(!a.intro&&(S.mission>0||S.mons.length>1)){await G.modal(`<h2>Four new story parts</h2><p>The story now has <b>${G.PARTS.length} parts</b> and eight new maps, each with a boss and its own trainers.</p><p><b>${Object.keys(G.SPECIES).length} models</b> to find: chat, code, image, video, voice and music.</p><p><b>Threads</b>, the clothing shop, is open in Bootstrap Town.</p><p>Models can now reach <b>level ${G.CAP}</b>. Tap your level at the top left to open your profile.</p>`,[['Let me see',1,'hot']]);if(S.mission>=G.PART&&S.mission%G.PART===0)await G.partCard(S.mission/G.PART)}}if(L!==me)return;
+  if(!S.flags.news7&&G.net?.ready){S.flags.news7=1;if(!a.intro&&(S.mission>0||S.mons.length>1))await G.modal('<h2>The Arena is open</h2><p>Battle other trainers online. Real people, no bots.</p><p>Every model fights at level 50 and your save is not touched. Find a match, or send a friend a room code.</p><p>The Arena stands in the east of Bootstrap Town, south of the Breeding Center.</p>',[['Let me see',1,'hot']])}},
  exit(){if(Z&&hero&&S.zone===Z.id&&S.pos)savePos();G.save();L=null},
  refresh(){hud()},
  // straight back to Bootstrap Town from any map
