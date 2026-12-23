@@ -14,18 +14,18 @@ G.readCode=async code=>{const m=String(code).replace(/\s+/g,'').match(/^PQ([01])
 // ---- rebuild a save from untrusted data ----
 const num=(v,a,b,d=a)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,Math.round(v))):d},obj=o=>o&&typeof o==='object'?o:{},has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const tally=(o,ok,hi=1e6)=>{const r={};for(const k of Object.keys(obj(o)))if(ok(k)){const v=num(o[k],0,hi);if(v)r[k]=v}return r};
-const isSp=k=>has(G.SPECIES,k),isZone=k=>has(G.ZONES,k),isSkill=k=>k==='ult'||has(G.SKILLS,k),train=t=>{const r={};for(const k of['hp','atk','def','spd','ctx'])r[k]=num(obj(t)[k],0,10);return r},gene=g=>Math.min(.35,Math.max(0,Number(g)||0));
-const mon=o=>{if(!o||!isSp(o.sp))return null;const m=G.makeMon(o.sp,num(o.lvl,1,50),num(o.ver,0,3));m.uid=num(o.uid,1,1e9);m.xp=num(o.xp,0,G.xpNeed(m.lvl));m.train=train(o.train);m.ranks=tally(o.ranks,isSkill,5);if(o.gene)m.gene=gene(o.gene);if(o.tag==='boss'||o.tag==='bred')m.tag=o.tag;if(o.gold)m.gold=1;m.hp=num(o.hp,0,G.stats(m).hp);return m};
+const isSp=k=>has(G.SPECIES,k),isZone=k=>has(G.ZONES,k),isSkill=k=>k==='ult'||has(G.SKILLS,k),train=t=>{const r={};for(const k of['hp','atk','def','spd','ctx'])r[k]=num(obj(t)[k],0,10);return r},gene=g=>Math.min(.45,Math.max(0,Number(g)||0));
+const mon=o=>{if(!o||!isSp(o.sp))return null;const m=G.makeMon(o.sp,num(o.lvl,1,G.CAP),num(o.ver,0,3));m.uid=num(o.uid,1,1e9);m.xp=num(o.xp,0,G.xpNeed(m.lvl));m.train=train(o.train);m.ranks=tally(o.ranks,isSkill,5);if(o.gene)m.gene=gene(o.gene);if(o.tag==='boss'||o.tag==='bred')m.tag=o.tag;if(o.gold)m.gold=1;m.hp=num(o.hp,0,G.stats(m).hp);return m};
 const clean=s=>{s=obj(s);if(s.v!==1||!s.started)return null;const f=G.fresh(),ids=new Set,big=1e9;
  f.started=true;f.mons=(Array.isArray(s.mons)?s.mons:[]).slice(0,5000).map(mon).filter(m=>m&&!ids.has(m.uid)&&ids.add(m.uid));if(!f.mons.length)return null;
  f.party=[...new Set(Array.isArray(s.party)?s.party.map(Number):[])].filter(u=>ids.has(u)).slice(0,4);if(!f.party.length)f.party=[f.mons[0].uid];f.uid=Math.max(num(s.uid,1,big),...f.mons.map(m=>m.uid+1));
- f.lvl=num(s.lvl,1,30);f.xp=num(s.xp,0,G.trainerNeed(f.lvl));f.tokens=num(s.tokens,0,big);f.credits=num(s.credits,0,big);f.laptop=num(s.laptop,1,3);f.mission=num(s.mission,0,G.MISSIONS.length);f.prog=num(s.prog,0,99);f.clock=num(s.clock,0,G.DAY);
+ f.lvl=num(s.lvl,1,G.TCAP);f.xp=num(s.xp,0,G.trainerNeed(f.lvl));f.tokens=num(s.tokens,0,big);f.credits=num(s.credits,0,big);f.laptop=num(s.laptop,1,3);f.mission=num(s.mission,0,G.MISSIONS.length);f.prog=num(s.prog,0,99);f.clock=num(s.clock,0,G.DAY);
  for(const k of['seen','caught','gold'])f[k]=tally(s[k],isSp);f.items=tally(s.items,k=>has(G.ITEMS,k),9999);for(const k in f.boosts)f.boosts[k]=num(obj(s.boosts)[k],0,9999);for(const k in f.stats)f.stats[k]=num(obj(s.stats)[k],0,big);
  const side=k=>G.SIDE.some(m=>m.id===k);f.side=tally(s.side,side,9999);f.sideDone=tally(s.sideDone,side,1);f.track=side(s.track)?s.track:null;f.lair=tally(s.lair,isZone,big);f.flags=tally(s.flags,k=>/^\w{1,40}$/.test(k),1);
  f.zone=isZone(s.zone)&&f.mission>=G.ZONES[s.zone].need?s.zone:'town';if(s.pos&&f.zone===s.zone)f.pos={x:num(s.pos.x,0,1e4),y:num(s.pos.y,0,1e4)};
  f.racks=[0,1,2].map(i=>{const r=obj(obj(s.racks)[i]);return ids.has(r.uid)&&has(G.JOBS,r.job)?{uid:r.uid,job:r.job,skill:isSkill(r.skill)?r.skill:null,start:num(r.start,0,1e14),end:num(r.end,0,1e14)}:null});
- const e=obj(s.egg);if(isSp(e.sp))f.egg={sp:e.sp,lvl:num(e.lvl,1,50),ver:num(e.ver,0,3),gene:gene(e.gene),train:train(e.train),ult:num(e.ult,1,5),hi:num(e.hi,1,6),par:(Array.isArray(e.par)?e.par:[]).filter(isSp).slice(0,4),start:num(e.start,0,1e14),end:num(e.end,0,1e14)};
- if(f.egg&&f.egg.par.length<2)f.egg.par=[f.egg.sp,f.egg.sp];f.tower.best=num(obj(s.tower).best,0,9999);return f};
+ const e=obj(s.egg);if(isSp(e.sp))f.egg={sp:e.sp,lvl:num(e.lvl,1,G.CAP),ver:num(e.ver,0,3),gene:gene(e.gene),train:train(e.train),ult:num(e.ult,1,5),hi:num(e.hi,1,6),par:(Array.isArray(e.par)?e.par:[]).filter(isSp).slice(0,4),start:num(e.start,0,1e14),end:num(e.end,0,1e14)};
+ if(f.egg&&f.egg.par.length<2)f.egg.par=[f.egg.sp,f.egg.sp];f.tower.best=num(obj(s.tower).best,0,9999);f.closet=tally(s.closet,k=>has(G.WEAR,k),1);f.wear=s.wear?G.cleanWear(s.wear,id=>G.wearFree(id)||!!f.closet[id]):null;return f};
 // ---- the two buttons ----
 G.copySave=async()=>{const code=await G.saveCode();let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){}
  if(ok)return G.toast('Save code copied. Paste it somewhere safe','good');

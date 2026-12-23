@@ -19,7 +19,7 @@ G.BOSSES={
   say:'A green light blinks on a shell the size of a harbour. It has read every line you ever pushed.',win:'It approves the change, closes the review and walks home with you.',loot:{tokens:12000,credits:900,xp:3200,items:{seed:3,ctxM:4,x2catch:3}}}};
 G.badge=z=>!!G.S.flags['beat_lair_'+z];
 G.LAIR_REST=5; // battles until a beaten boss returns
-G.lairLevel=z=>Math.min(50,Math.max(G.BOSSES[z].lvl,...G.party().map(m=>m.lvl+1)));
+G.lairLevel=z=>Math.min(G.CAP,Math.max(G.BOSSES[z].lvl,...G.party().map(m=>m.lvl+1)));
 G.lairWait=z=>{const s=G.S,at=s.lair[z];return at===undefined?0:Math.max(0,at+G.LAIR_REST-s.stats.battles)};
 G.lairMon=z=>{const b=G.BOSSES[z],m=G.makeMon(b.sp,G.lairLevel(z),b.ver);while(m.ver<3&&m.lvl>=G.VERS[m.ver+1].lvl+6)m.ver++;m.hpx=b.hpx;m.hp=G.stats(m).hp;return m};
 G.cut=n=>Math.max(1,Math.round(n*(G.badge('town')?.85:1)));
@@ -74,12 +74,12 @@ G.breedPlan=(uids,seed)=>{const P=uids.map(G.mon).filter(Boolean),n=P.length;if(
  let up=.3;const add=(v,t)=>{if(!v)return;up+=v;why.push([t,v])};
  add(.12*(n-2),`${n} parents`);if(by.size===1)add(.2,'Same maker');add(-.12*(hi-avg),'Mixed effort');add(.04*Math.max(...P.map(m=>m.ver)),'Upgraded parents');if(seed)add(.35,'Golden seed');
  up=hi>=6?0:hi===5?G.clamp(up*.35,.04,.35):G.clamp(up,.1,.95); // ultra code is the top, and hard to reach
- const dist={},put=(rank,p)=>{if(p<=0)return;const c=Object.keys(G.SPECIES).filter(s=>rankOf(s)===rank&&(s!=='agi'||P.some(m=>m.sp==='agi'))),w=c.map(s=>{const q=G.SPECIES[s];return 1+(types.has(q.type)?5:0)+(by.has(q.by)?4:0)}),t=w.reduce((a,b)=>a+b,0);c.forEach((s,i)=>dist[s]=(dist[s]||0)+p*w[i]/t)};
+ const dist={},put=(rank,p)=>{if(p<=0)return;const c=Object.keys(G.SPECIES).filter(s=>rankOf(s)===rank&&(!G.RARE.includes(s)||P.some(m=>m.sp===s))),w=c.map(s=>{const q=G.SPECIES[s];return 1+(types.has(q.type)?5:0)+(by.has(q.by)?4:0)}),t=w.reduce((a,b)=>a+b,0);c.forEach((s,i)=>dist[s]=(dist[s]||0)+p*w[i]/t)};
  put(hi,1-up);put(hi+1,up);
  const lvl=Math.max(5,...P.map(m=>m.lvl)),maxV=Math.max(...P.map(m=>m.ver)),train={};for(const k of['hp','atk','def','spd','ctx'])train[k]=Math.floor(Math.max(...P.map(m=>m.train[k]))*.6);
  let ver=Math.max(0,maxV-1);while(ver&&lvl<G.VERS[ver].lvl)ver--;
  const gene=Math.min(.35,Math.round((.04+.04*n+Math.max(...P.map(m=>m.gene||0))*.5)*100)/100),k=Math.max(...P.flatMap(m=>[...G.sp(m).skills,'ult'].map(s=>m.ranks[s]||1)));
- return{P,n,hi,up,why,list:Object.entries(dist).map(([sp,p])=>({sp,p,rank:rankOf(sp)})).sort((a,b)=>b.p-a.p),lvl,ver,train,gene,ultRank:Math.max(1,k-1),cost:G.cut(COST[hi]*(1+.25*(n-2))),time:12+hi*6}};
+ return{P,n,hi,up,why,list:Object.entries(dist).map(([sp,p])=>({sp,p,rank:rankOf(sp)})).sort((a,b)=>b.p-a.p),lvl,ver,train,gene,ultRank:Math.max(1,k-1),cost:G.cut(COST[hi]*(1+.25*(n-2))),time:Math.round((12+hi*6)*(G.badge('dream')?.5:1))}};
 G.breedStart=(uids,seed)=>{const S=G.S,p=G.breedPlan(uids,seed&&S.items.seed>0);if(!p||S.egg||S.credits<p.cost)return null;S.credits-=p.cost;if(seed&&S.items.seed>0)S.items.seed--;let r=Math.random(),sp=p.list[0].sp;for(const o of p.list){if((r-=o.p)<=0){sp=o.sp;break}}
  S.egg={sp,lvl:p.lvl,ver:p.ver,gene:p.gene,train:p.train,ult:p.ultRank,hi:p.hi,par:p.P.map(m=>m.sp),start:Date.now(),end:Date.now()+p.time*1000};G.save();return S.egg};
 G.breedHatch=()=>{const S=G.S,e=S.egg;if(!e||Date.now()<e.end)return null;const m=G.makeMon(e.sp,e.lvl,e.ver);m.gene=e.gene;m.tag='bred';m.train=e.train;if(e.ult>1)m.ranks.ult=e.ult;m.hp=G.stats(m).hp;S.egg=null;G.addMon(m);G.event('breed',{sp:m.sp,rank:rankOf(m.sp)});G.save();return m};

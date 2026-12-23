@@ -8,8 +8,9 @@ G.isNight=()=>G.dark()>.5;
 G.dayPart=()=>SUN.find(s=>G.S.clock<s[0])?.[1]||'Day';
 G.tickClock=dt=>{G.S.clock=(G.S.clock+dt)%G.DAY};
 G.nightOnly=(z,sp)=>!!G.ZONES[z].night?.includes(sp);
-// Mythos stays hidden until The Singularity falls
-G.hidden=sp=>sp==='mythos'&&!G.S.flags.beat_agi;
+// ultra models walk the maps at night only after their boss has fallen
+const AFTER={mythos:'beat_agi',gptimg:'beat_lair_dream',suno:'beat_lair_stage',omni:'beat_lair_reel'};
+G.hidden=sp=>!!AFTER[sp]&&!G.S.flags[AFTER[sp]];
 // species that can appear on a map right now
 G.wildNow=z=>G.ZONES[z].wild.filter(([sp])=>!G.hidden(sp)&&(G.isNight()||!G.nightOnly(z,sp))).map(([sp,n])=>[sp,G.nightOnly(z,sp)?n*2:n]);
 // ---- lighting: a dark sheet with light pools punched into it, multiplied over the finished map ----

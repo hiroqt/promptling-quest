@@ -1,0 +1,74 @@
+// Hatching: the egg, the stage behind it, the cracks and the burst are all made from the model inside.
+// Type picks the shell pattern and the sounds, category picks the stage, effort picks the trim and the length, colours come from the model.
+{
+const INK='#1f1147',TAU=Math.PI*2,S=Math.sin,C=Math.cos,FR=x=>x-Math.floor(x),RB=['#ff4b7d','#ff8a1f','#ffd338','#4fd37f','#25a9f5','#7a4dff'];
+const mix=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+const path=(c,p)=>{c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1])},star=(c,x,y,r,k=.45,n=5,a=0)=>{c.beginPath();for(let i=0;i<n*2;i++){const q=i%2?r*k:r,t=a-Math.PI/2+i*Math.PI/n;c.lineTo(x+C(t)*q,y+S(t)*q)}c.closePath()};
+const text=(c,s,x,y,z,f,o)=>{c.font=`400 ${z*1.25}px 'Jersey 10',sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';if(o){c.strokeStyle=o;c.lineWidth=z*.24;c.strokeText(s,x,y)}c.fillStyle=f;c.fillText(s,x,y)};
+// ================= the egg: 92 wide, 100 tall, standing on y=0 =================
+const EGG=c=>{c.beginPath();c.moveTo(0,-100);c.bezierCurveTo(34,-100,46,-52,46,-34);c.bezierCurveTo(46,-10,26,0,0,0);c.bezierCurveTo(-26,0,-46,-10,-46,-34);c.bezierCurveTo(-46,-52,-34,-100,0,-100);c.closePath()};
+const ZIG=[-52,-46,-36,-58,-24,-42,-10,-60,2,-43,14,-59,26,-42,38,-57,52,-45]; // where the shell breaks in two
+const SKIN={
+ speed(c,a,b){for(const[x,y,s]of[[-24,-66,1],[14,-40,1.25],[-16,-20,.8],[30,-74,.8]]){c.save();c.translate(x,y);c.scale(s,s);path(c,[4,-22,-13,3,-2,3,-6,22,13,-5,2,-5,10,-22]);c.closePath();c.fillStyle=x<0?a:b;c.fill();c.restore()}},
+ logic(c,a,b){for(let j=0;j<6;j++)for(let i=-3;i<4;i++){const x=i*22+(j%2)*11,y=-8-j*18;c.beginPath();for(let k=0;k<6;k++)c.lineTo(x+C(k*TAU/6+.52)*10,y+S(k*TAU/6+.52)*10);c.closePath();c.fillStyle=(i+j*2+9)%3?a:b;c.fill()}},
+ code(c,a,b){for(let j=0;j<9;j++){let x=-44+(j*13%17);for(let i=0;i<4;i++){const w=10+(i*7+j*11)%20;c.fillStyle=(i+j)%3?a:b;c.fillRect(x,-94+j*11,w,6);x+=w+6}}},
+ vision(c,a,b){for(const[x,y,r]of[[-20,-62,17],[20,-38,20],[-24,-18,13],[22,-80,10]])for(let i=0;i<3;i++){c.beginPath();c.arc(x,y,r*(1-i*.33),0,TAU);c.fillStyle=[a,'#fff',b][i];c.fill()}},
+ language(c,a,b){for(let j=0;j<5;j++){c.strokeStyle=j%2?b:a;c.lineWidth=8;c.beginPath();for(let x=-50;x<=50;x+=5)c.lineTo(x,-12-j*20+S(x*.13+j)*5);c.stroke()}}};
+// effort trim: a band, studs, a gem, a gold cap, then every colour at once
+const trim=(c,r,e,t)=>{if(r>=2){c.fillStyle=e;c.fillRect(-50,-36,100,11);c.fillStyle=INK;c.fillRect(-50,-39,100,3);c.fillRect(-50,-25,100,3)}if(r>=3)for(let i=-2;i<3;i++){c.beginPath();c.arc(i*19,-30.5,4,0,TAU);c.fillStyle='#fff';c.fill()}
+ if(r===6)for(let i=0;i<6;i++){c.fillStyle=RB[(i+Math.floor(t*5))%6];c.fillRect(-50+i*17,-36,17,11)}
+ if(r>=5){c.fillStyle='#ffd338';path(c,[-50,-104,50,-104,50,-78,38,-70,26,-80,13,-68,0,-80,-13,-68,-26,-80,-38,-70,-50,-78]);c.closePath();c.fill();c.strokeStyle=INK;c.lineWidth=3;c.stroke()}
+ if(r>=4){c.save();c.translate(0,-30);path(c,[0,-15,12,-3,0,14,-12,-3]);c.closePath();c.fillStyle=r>4?'#ff4b7d':'#8ff0ff';c.fill();c.strokeStyle=INK;c.lineWidth=4;c.stroke();c.fillStyle='#fff';c.fillRect(-4,-7,4,4);c.restore()}};
+// six cracks that grow one after another
+const CR=[[-10,-58,-20,-66,-16,-76,-28,-86],[2,-43,8,-30,2,-20,10,-6],[14,-59,24,-68,20,-78,30,-84],[-24,-42,-30,-30,-24,-20,-34,-10],[26,-42,34,-32,28,-22,36,-14],[-36,-58,-44,-64,-40,-74]];
+// o: sp or cols+type+rank, r (tilt), crack 0..1, leak (light in the cracks), half 'top' or 'low', sil (what shows inside)
+G.drawEgg=(c,x,y,s,o={})=>{const sp=G.SPECIES[o.sp],col=o.cols||[sp.colors[0],sp.colors[1]||sp.colors[0],sp.colors[2]||sp.colors[0]],type=o.type||sp?.type||'vision',e=sp&&G.EFFORT[sp.effort],rk=o.rank??(e?.rank||1),t=o.t??G.t;c.save();c.translate(x,y);c.rotate(o.r||0);c.scale(s/100*(o.sx||1),s/100/(o.sx||1));c.lineJoin='round';
+ if(o.half){c.beginPath();if(o.half==='top'){c.moveTo(-70,-130);for(let i=0;i<ZIG.length;i+=2)c.lineTo(ZIG[i],ZIG[i+1]);c.lineTo(70,-130)}else{c.moveTo(-70,30);for(let i=0;i<ZIG.length;i+=2)c.lineTo(ZIG[i],ZIG[i+1]);c.lineTo(70,30)}c.closePath();c.clip()}
+ EGG(c);c.fillStyle=mix(col[0],'#fff6e2',.72);c.fill();c.save();EGG(c);c.clip();SKIN[type](c,col[0],mix(col[1],col[0],.15));trim(c,rk,e?.color||'#ff62b0',t);
+ if(o.sil>0){c.globalAlpha=o.sil;c.beginPath();c.arc(0,-46,40,0,TAU);c.fillStyle='#fffbe0';c.fill();G.drawMon(c,o.sp,0,-12,58,{t,sil:mix(col[0],INK,.55)});c.globalAlpha=1}
+ c.fillStyle='rgba(31,17,71,.17)';c.beginPath();c.ellipse(32,-22,28,62,.3,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.ellipse(-22,-68,6,16,.4,0,TAU);c.fill();c.restore();EGG(c);c.strokeStyle=INK;c.lineWidth=6;c.stroke();
+ const k=o.crack||0;if(k>0||o.half){c.save();EGG(c);c.clip();const L=[],n=ZIG.length/2,m=Math.max(2,Math.ceil(n*Math.min(1,k*1.15)));L.push(ZIG.slice(0,(o.half?n:m)*2));CR.forEach((q,i)=>{const z=Math.max(0,Math.min(1,k*7-1-i));if(z>0)L.push(q.slice(0,Math.max(4,Math.ceil(q.length/2*z)*2)))});for(const[w,f]of[[o.leak?13:0,o.leak],[o.leak?7:5,o.leak?'#fff':INK]]){if(!w)continue;c.strokeStyle=f;c.lineWidth=w;for(const q of L){path(c,q);c.stroke()}}if(o.leak){c.strokeStyle=INK;c.lineWidth=2;for(const q of L){path(c,q);c.stroke()}}c.restore()}
+ c.restore()};
+// ================= the stage, one per category. k = excitement 0..1, n = cracks so far, N = cracks in all =================
+const SET={
+ chat(c,q){const{W,H,t,k,sp}=q,w=['hi','...','why?','ok!','so,','hm','yes','tell me'];for(let i=0;i<14;i++){const f=FR(t*(.1+k*.12)+i*.618),x=W*FR(i*.7549),y=H*(1.12-f*1.3),z=Math.min(W,H)*(.045+.02*(i%3));c.fillStyle=INK;c.fillRect(x-z*1.5-4,y-z-4,z*3+8,z*1.7+8);c.fillStyle=i%2?'#fff':sp.colors[i%3]||'#fff';c.fillRect(x-z*1.5,y-z,z*3,z*1.7);path(c,[x-z*.7,y+z*.65,x-z*.9,y+z*1.4,x,y+z*.65]);c.closePath();c.fill();text(c,w[i%8],x,y-z*.12,z*.9,INK)}},
+ code(c,q){const{W,H,t,k,n,sp}=q,cs=['#7ee04f','#8ff0ff','#ffd338','#ff62b0'];for(let j=0;j<Math.ceil(H/22)+1;j++){const y=H-((j*22+t*(40+k*160))%(H+44))+22,id=Math.floor((j*22+t*0)/22);for(const s of[0,1]){let x=(s?W*.7:W*.03)+(id*7%4)*16;for(let i=0;i<3;i++){const w=W*(.03+.05*FR(id*.618+i*.37+s*.5));c.fillStyle=cs[(id+i+s)%4];c.fillRect(x,y,w,9);x+=w+10}}}for(const s of[-1,1]){const z=Math.min(W,H)*(.46+k*.08);text(c,s<0?'{':'}',W/2+s*(Math.min(W*.4,H*.46)+S(t*5)*5),H*.46,z,sp.colors[0],INK)}text(c,`build ${Math.round(n/q.N*100)}%`,W/2,H*.9,Math.min(36,W*.07),'#7ee04f',INK)},
+ image(c,q){const{W,H,n,sp,t}=q,h=Math.min(H*.86,W*1.05),w=h*.94,x=W/2-w/2,y=H*.47-h/2;c.save();c.translate(W/2,H*.47);c.rotate(S(t*1.3)*.015);c.translate(-W/2,-H*.47);for(const[m,f]of[[24,INK],[19,'#ffb52b'],[5,INK],[1,'#fff']]){c.fillStyle=f;c.fillRect(x-m,y-m,w+m*2,h+m*2)}c.beginPath();c.rect(x,y,w,h);c.clip();
+   // the picture starts as noise and gets a wash of the model's colours with every crack
+   for(let i=0;i<n*3;i++){c.fillStyle=mix(sp.colors[i%sp.colors.length],'#ffffff',.25+.1*(i%3));c.beginPath();const X=x+w*FR(i*.618+.2),Y=y+h*FR(i*.7549+.1),R=w*(.16+.05*(i%4));for(let j=0;j<14;j++){const a=j*TAU/14,r=R*(1+.24*S(j*2.4+i));c.lineTo(X+C(a)*r,Y+S(a)*r*.8)}c.fill()}const left=1-n/q.N,z=w/22;for(let i=0;i<22;i++)for(let j=0;j<24;j++)if(FR((i*37+j*91+Math.floor(t*8)*13)*.618)<left*.6){c.fillStyle=['#fff',INK,...sp.colors][(i*5+j*3)%(2+sp.colors.length)];c.fillRect(x+i*z,y+j*z,z+.5,z+.5)}c.restore()},
+ video(c,q){const{W,H,t,k,n,N}=q,F=Math.min(W,H),z=F*.17,v=t*(60+k*260);
+   // film leader: the countdown ends when the shell does
+   c.save();c.translate(W/2,H*.47);c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(0,0,F*.43,0,TAU);c.fill();c.fillStyle=mix(q.sp.colors[0],'#ffffff',.45);c.beginPath();c.moveTo(0,0);c.arc(0,0,F*.43,-Math.PI/2,-Math.PI/2+FR(t*.9)*TAU);c.fill();c.strokeStyle=INK;c.lineWidth=5;for(const r of[.43,.37]){c.beginPath();c.arc(0,0,F*r,0,TAU);c.stroke()}for(const a of[0,1]){c.beginPath();c.moveTo(a?0:-F*.5,a?-F*.5:0);c.lineTo(a?0:F*.5,a?F*.5:0);c.stroke()}c.restore();
+   for(const[y,d]of[[0,1],[H-z,-1]]){c.fillStyle='#2b2140';c.fillRect(0,y,W,z);for(let i=-1;i<W/z+2;i++){const X=((i*z*1.1+v*d)%(W+z*3)+W+z*3)%(W+z*3)-z*1.5;c.fillStyle=RB[(i+6)%6];c.fillRect(X,y+z*.22,z,z*.56);c.fillStyle='#fff';for(let j=0;j<3;j++)for(const Y of[.06,.84])c.fillRect(X+j*z*.36,y+z*Y,z*.18,z*.1)}}const m=Math.max(1,N-n);for(const s of[-1,1])text(c,String(m),W/2+s*Math.min(W*.4,F*.62),H*.47,F*.2,'#fff',INK)},
+ audio(c,q){const{W,H,t,k,sp}=q,n=Math.floor(W/30);for(let i=0;i<4;i++){const f=FR(t*(.5+k)+i/4),r=Math.min(W,H)*(.22+f*.6);c.strokeStyle=sp.colors[i%sp.colors.length];c.lineWidth=14*(1-f);c.beginPath();c.arc(W/2,H*.47,r,0,TAU);c.stroke()}for(let i=0;i<n;i++){const u=Math.abs(i-n/2)/n*2,h=H*(.05+(.1+k*.22)*(.35+.65*u)*(.5+.5*S(t*(7+k*6)+i*1.7))*(1+S(i*.9+t*3)*.4)),x=i*W/n,b=Math.ceil(h/14);for(let j=0;j<b;j++){c.fillStyle=j>9?'#ff4b7d':j>5?'#ffd338':'#4fd37f';c.fillRect(x+3,H-(j+1)*14,W/n-6,10);c.fillRect(x+3,j*14*.6,W/n-6,6)}}},
+ science(c,q){const{W,H,t,k,sp}=q,R=Math.min(W*.46,H*.44);c.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<40;i++)c.fillRect(W*FR(i*.618),H*FR(i*.7549),3+i%3,3+i%3);for(let i=0;i<4;i++){const a=i*Math.PI/4+t*.15;c.save();c.translate(W/2,H*.47);c.rotate(a);c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.ellipse(0,0,R,R*.34,0,0,TAU);c.stroke();const b=t*(1.6+k*4)+i*1.7,x=C(b)*R,y=S(b)*R*.34;c.beginPath();c.arc(x,y,12,0,TAU);c.fillStyle=INK;c.fill();c.beginPath();c.arc(x,y,8,0,TAU);c.fillStyle=sp.colors[i%sp.colors.length];c.fill();c.restore()}}};
+// what flies off the shell with each crack, per category
+const BITS={chat:{shape:'square',text:null},code:{shape:'glyph',text:['{','}','<','>','/',';','()']},image:{shape:'dot'},video:{shape:'square'},audio:{shape:'glyph',text:['\u266a','\u266b']},science:{shape:'spark'}},SAY={chat:'Chat model',code:'Code model',image:'Image model',video:'Video model',audio:'Voice and music model',science:'Vision and science model'};
+// ================= the show =================
+G.hatchShow=(m,on=()=>true)=>{const sp=G.sp(m),e=G.EFFORT[sp.effort],N=e.rank+1,k=[...sp.colors],bg={chat:'#7a2f6f',code:'#24155c',image:'#574aa8',video:'#1b0f45',audio:'#33256e',science:'#2f3f9c'}[sp.cat],st={n:0,p:0,sh:0,dy:1,sil:0,gl:0,sx:1,ph:0,up:0,fly:0,name:0,dim:0,t0:G.t},E=Object.assign(st,{fast:false});
+ const pos=()=>{const s=Math.min(G.W*.52,G.H*.46);return{x:G.W/2,y:G.H*.47+s*.5,s}},T=(d,f,z)=>G.tween(G.reduced?Math.min(d,.05):E.fast?d*.3:d,f,z),W=d=>T(d,()=>{}),bits=(n,o={})=>{const q=pos(),b=BITS[sp.cat];G.fx.emit({x:q.x,y:q.y-q.s*.5,n,spd:380,grav:560,life:1.1,size:9,colors:[...k,'#fff'],...b,...o})};
+ return{state:E,tap(){E.fast=true},
+ async run(){G.music('title');G.sfx('whoosh');await T(.55,v=>E.dy=1-v,G.ease.bounce);if(!on())return;G.fx.shake(6);G.sfx('bump');await W(.25);
+  // every step of effort adds one more crack, and each one hits a little harder
+  for(let i=0;i<N;i++){const f=(i+1)/N;G.sfx('wobble',{n:i%3});if(sp.cat==='audio')G.sfx('beat');await T(Math.max(.2,.44-i*.03),v=>{E.sh=S(v*TAU*(1.5+i*.35))*(1-v)*(.08+f*.13);E.sx=1+S(v*Math.PI)*.05*f},x=>x);if(!on())return;E.n=i+1;T(.14,v=>E.p=(i+v)/N);G.sfx('cast',{type:sp.type});G.sfx('hit',{type:sp.type,big:.6+f*.5});G.fx.shake(4+f*12);const q=pos();G.fx.ring(q.x,q.y-q.s*.5,q.s*(.6+f*.7),k[i%k.length],8+f*10);bits(8+Math.round(f*16));if(i>=1)T(.5,v=>E.sil=S(v*Math.PI)*(.45+f*.5),x=>x);if(i===N-2)G.cry?.(m.sp,'short');await W(Math.max(.14,.4-i*.045))}
+  if(!on())return;
+  // max and ultra code eggs float up first
+  if(e.rank>=5){G.sfx('ultcharge');G.music('final');await T(1.5,v=>{E.up=v;E.dim=v;E.sil=.35+.35*S(v*22);E.sh=S(v*60)*.03*v},x=>x)}else G.sfx('charge');
+  if(!on())return;await T(e.rank>=5?.5:.6,v=>{E.gl=v;E.sh=S(v*70)*.05},x=>x);if(!on())return;
+  const q=pos(),y=q.y-q.s*(.5+E.up*.14);E.ph=1;E.sil=0;G.sfx('ult',{type:sp.type});G.sfx('reveal');G.fx.flash('#fff',1,.55);G.fx.shake(12+e.rank*3);G.fx.wave(q.x,y,G.W*.7,30+e.rank*5,.9);for(let i=0;i<2+e.rank;i++)G.fx.ring(q.x,y,q.s*(.8+i*.45),i%2?'#fff':k[(i>>1)%k.length],22,.55+i*.13);bits(60);for(const s of['shard','star'])G.fx.emit({x:q.x,y,n:20+e.rank*8,spd:620,life:1.5,size:s==='star'?9:12,grav:640,shape:s,colors:[mix(k[0],'#fff6e2',.72),...k,e.color]});
+  T(.95,v=>E.fly=v,G.ease.out);await T(.55,v=>E.pop=v,G.ease.back);G.cry?.(m.sp,'happy');G.sfx('caught');await T(.35,v=>E.name=v,G.ease.back);if(e.rank>=5)for(let i=0;i<3;i++){G.fx.emit({x:G.W*G.rand(.15,.85),y:G.H*G.rand(.12,.4),n:34,shape:'star',spd:300,grav:240,life:1.2,colors:i%2?RB:[...k,'#ffd338']});G.sfx('pop',{type:sp.type,n:i*2});await W(.24)}await W(.9)},
+ draw(c){const W=G.W,H=G.H,t=G.reduced?0:G.t,q=pos(),s=q.s,f=N?E.n/N:0,o={W,H,t:t-st.t0,k:f,n:E.n,N,sp};
+  c.fillStyle=E.ph?e.color:bg;c.fillRect(0,0,W,H);
+  if(!E.ph){SET[sp.cat](c,o);if(E.dim){c.globalAlpha=E.dim*.75;c.fillStyle=INK;c.fillRect(0,0,W,H);c.globalAlpha=1;for(let i=0;i<24;i++){const a=i*TAU/24+t*1.4,r=s*(1.5-FR(t*.9+i*.618))*1.1;c.fillStyle=e.rank===6?RB[i%6]:i%2?'#ffd338':k[0];c.fillRect(q.x+C(a)*r-5,q.y-s*.6+S(a)*r-5,10,10)}}}
+  else{c.save();c.translate(q.x,q.y-s*.45);c.rotate(t*.3);const n=e.rank===6?12:14;for(let i=0;i<n;i++){c.fillStyle=e.rank===6?RB[i%6]:'rgba(255,255,255,.3)';if(e.rank===6)c.globalAlpha=.75;c.beginPath();c.moveTo(0,0);c.arc(0,0,W+H,i*TAU/n,(i+(e.rank===6?1:.5))*TAU/n);c.fill()}c.restore();c.globalAlpha=1;c.fillStyle=k[0];c.beginPath();c.arc(q.x,q.y-s*.45,s*.78*Math.min(1,E.pop||0),0,TAU);c.fill();c.lineWidth=6;c.strokeStyle='#fff';c.stroke()}
+  const lift=E.dy*H*.9+E.up*s*.14;c.fillStyle='rgba(31,17,71,.35)';c.beginPath();c.ellipse(q.x,q.y+4,s*.44*(1-E.up*.3),s*.07,0,0,TAU);c.fill();
+  if(!E.ph){// light through the cracks
+   if(f>.3){c.save();c.translate(q.x,q.y-s*.5-lift);c.rotate(t*.5);c.fillStyle=e.color;c.globalAlpha=(f-.3)*.7;for(let i=0;i<9;i++){c.beginPath();c.moveTo(0,0);c.arc(0,0,s*(.7+f*.5),i*TAU/9,i*TAU/9+.16+f*.16);c.fill()}c.restore();c.globalAlpha=1}
+   G.drawEgg(c,q.x,q.y-lift,s,{sp:m.sp,r:E.sh,crack:E.p,leak:E.n>1?e.color:null,sil:E.sil,sx:E.sx,t});
+   if(E.gl){c.fillStyle='#fff';c.beginPath();c.arc(q.x,q.y-s*.5-lift,s*E.gl*1.2,0,TAU);c.fill()}}
+  else{const z=E.pop||0,j=S(Math.min(1,z)*Math.PI)*s*.2,big=s*(.4+.62*z);G.drawMon(c,m.sp,q.x,q.y-j,big,{t,stage:m.ver,gold:m.gold,sticker:true,pose:z>.9&&E.name<1?'cast':'idle'});
+   // the two halves of its own shell
+   if(E.fly<1){const v=E.fly;G.drawEgg(c,q.x-v*s*.9,q.y-s*.1-S(v*2.6)*s*.9+v*v*s*.9,s,{sp:m.sp,half:'top',r:-v*4,crack:1,t});G.drawEgg(c,q.x+v*s*.85,q.y+v*v*s*1.2,s,{sp:m.sp,half:'low',r:v*2.2,crack:1,t})}
+   if(E.name){const z=Math.min(72,W*.14)*E.name,Y=Math.min(H*.88,q.y+s*.34);if(z>4){text(c,sp.name,q.x,Y,z*Math.min(1,W*.9/(sp.name.length*z*.52)),'#fff',INK);text(c,`${SAY[sp.cat]}, ${e.name.toLowerCase()}`,q.x,Y+z*.86,z*.36,INK,'#fff')}}}
+ }}};
+}
