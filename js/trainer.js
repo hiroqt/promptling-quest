@@ -73,7 +73,6 @@ const T=G.scenes.threads={
  // the shop floor: two rails of clothes in this month's colours
  rails(c,W,H,fl,n,t){const y=n?H*.24:H*.17,k=n?.62:1;c.fillStyle=INK;c.fillRect(0,y-4,W,9);c.fillStyle='#ffd338';c.fillRect(0,y-1.5,W,4);const N=Math.floor(W/(46*k));for(let i=0;i<=N;i++){const x=(i+.5)*46*k,s=sin(t*1.2+i)*.03,col=G.DYE[(i*7+3)%20][1];c.save();c.translate(x,y);c.rotate(s);c.scale(k,k);c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(0,9);c.lineTo(-15,20);c.moveTo(0,9);c.lineTo(15,20);c.stroke();if(i%3===2)poly(c,[[-8,18],[8,18],[19,78],[-19,78]]);else poly(c,[[-17,18],[-6,16],[0,22],[6,16],[17,18],[26,40],[17,44],[16,66],[-16,66],[-17,44],[-26,40]]);paint(c,col,4);c.fillStyle='#ffffff66';c.fillRect(-10,28,5,30);c.restore()}},
  closet(c,W,fl,n){const y=fl*.3;rr(c,W*.08,y,W*.84,fl-y,8);paint(c,'#c98348',5);rr(c,W*.12,y+12,W*.76,fl-y-12,4);paint(c,'#5a2f2a',4)}};
-G.CAST.stitch={fit:{skin:5,hair:['bun',16],hat:null,face:['round',4],top:['vest',13],legs:['cargo',21],shoes:['loafer',17],back:null,neck:['scarf',4]}};
 // ================= profile =================
 const RANK=[[1,'Autocomplete'],[4,'Prompt Rookie'],[8,'Prompt Writer'],[13,'Prompt Engineer'],[19,'Model Whisperer'],[26,'Context Keeper'],[34,'Fine Tuner'],[43,'Alignment Lead'],[52,'Frontier Scientist'],[60,'Head of Everything']],rank=l=>RANK.filter(r=>r[0]<=l).at(-1);
 const P=G.scenes.profile={

@@ -69,7 +69,7 @@ Plain JavaScript, CSS and canvas. The one library is the Convex client in `js/ve
 | `js/clock.js` | Day and night: the clock, night lists and lighting |
 | `js/save.js` | Save backup codes |
 | `js/audio.js` | Music and sound effects |
-| `js/pixel.js`, `js/sprites.js` | Pixel rendering and sprites |
+| `js/pixel.js`, `js/sprites.js`, `js/art-worker.js` | Pixel rendering and sprites. The worker paints characters on another core |
 | `js/art-small.js`, `js/art-big.js` | Drawings of the first models |
 | `js/art-kit.js` | Body parts that the other models are built from |
 | `js/wardrobe.js` | Clothes, colors and how they are drawn |
@@ -87,4 +87,5 @@ Plain JavaScript, CSS and canvas. The one library is the Convex client in `js/ve
 | `js/arena.js`, `css/arena.css` | Online arena: lobby, search, match found, friend rooms |
 | `js/standings.js` | Arena standings: podium and list |
 | `server/` | Online server: matchmaking, battle rules and standings |
+| `android/` | Android app; see [android/README.md](android/README.md) |
 | `js/title.js` | Title screen |

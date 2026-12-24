@@ -1,0 +1,49 @@
+/* Styles for the Android app only, loaded after the game's own. */
+
+/* The picture fills the whole screen. Everything you read or press stays clear of the camera and the round corners. */
+#ui, #over { left: var(--safe-l, 0px); right: var(--safe-r, 0px); }
+/* ...but backgrounds still reach the edges. */
+.bpan, .modalwrap { margin: 0 calc(-1 * var(--safe-r, 0px)) 0 calc(-1 * var(--safe-l, 0px)); }
+.bpan { padding-left: max(12px, 50vw - 560px, var(--safe-l, 0px) + 12px); padding-right: max(12px, 50vw - 560px, var(--safe-r, 0px) + 12px); }
+
+/* Title: a little smaller, so the characters have room beside it */
+body .ttl h1 { font-size: 92px; }
+
+/* World: the party stands in two columns, so it does not run into the Act button */
+body #wp { grid-template-columns: repeat(2, 58px); }
+
+/* The stick and the Act button do nothing while someone talks, and would stick out from behind the text */
+body:has(.dlg) :is(#pad, #abtn) { visibility: hidden; }
+
+/* Battle: lower status panels, with the tags next to the name, so they do not cover the models */
+body .bhud { grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; padding: 6px 10px 11px; }
+body .bhud.f { width: min(400px, 48vw); } /* room for the effort tag, which says how hard the catch is */
+body .bhud > * { grid-column: 1 / -1; }
+body .bhud > header { grid-column: 1; flex-wrap: nowrap; white-space: nowrap; }
+body .bhud > .cs:not(.sts) { grid-column: 2; grid-row: 1; justify-content: flex-end; max-height: 23px; overflow: hidden; }
+body .bhud > .sts:empty { display: none; }
+/* The bag and swap lists open over a dimmed screen, two items side by side */
+.bt:has(.bsub)::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--safe-r, 0px)) 0 calc(-1 * var(--safe-l, 0px)); background: rgba(31, 17, 71, .6); z-index: 4; }
+body .bsub { width: min(780px, 100% - 24px); max-height: calc(100% - 28px); }
+body .bsub .lst { grid-template-columns: 1fr 1fr; }
+
+/* Store: smaller pictures, so the text is not squeezed on small phones */
+@media (max-width: 1000px) {
+  body .good { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 6px 8px; padding: 8px; }
+  body .good canvas { max-width: 52px; height: auto; }
+  body .good .acts .btn { padding-inline: 8px; }
+}
+
+/* Benchmark Tower: do not squeeze the names on the cards */
+.tower .mstrip .mcard { grid-auto-rows: max-content; align-content: start; }
+
+/* Threads: the shopkeeper's speech bubble would cover the trainer */
+.threads .bub { display: none !important; }
+
+/* Keyboard open: keep the prompt, the input and the timer above it. */
+@media (max-height: 300px) {
+  body .btype.top { top: 4px; width: calc(100% - 16px); padding: 6px 8px; gap: 5px; }
+  body .btype > .rw:first-child { display: none; }
+  body .btype .tx { font-size: 20px; line-height: 1.25; padding: 4px 10px; }
+  body .btype input, body .btype .btn { min-height: 34px; padding-block: 3px; }
+}

@@ -40,6 +40,7 @@ Object.assign(G.BOSSES,{
 // ================= the cast, dressed from the wardrobe =================
 const D=n=>G.DYE.findIndex(d=>d[0]===n),fit=(skin,s)=>{const f={skin,hair:null,hat:null,face:null,top:null,legs:['jeans',D('Black')],shoes:['loafer',D('Black')],back:null,neck:null};for(const q of s.split(', ')){const[id,dye]=q.split(' ');f[G.WEAR[id].slot]=[id,D(dye)]}return f};
 G.castFits=()=>Object.assign(G.CAST,{
+ stitch:{fit:{skin:5,hair:['bun',16],hat:null,face:['round',4],top:['vest',13],legs:['cargo',21],shoes:['loafer',17],back:null,neck:['scarf',4]}}, // runs Threads
  crop:{fit:fit(2,'swoop Navy, beret Red, monocle Yellow, tux Plum, scarf Yellow, jeans Black'),mouth:'smirk',size:1.02},
  moire:{fit:fit(5,'buns Violet, stars Pink, neon Black, pleat Violet, hitops Pink, butter Violet'),iris:['#ff9bd6','#9c1a78']},
  six:{fit:fit(1,'knight Steel, armor Steel, greaves Steel, boots Steel, royal Red'),size:1.12},

@@ -1,7 +1,7 @@
 /* Pixel UI. Loaded last: hard corners, notched frames, bevels and stepped motion on top of the layout files. */
 :root{--u:3px;--notch:polygon(var(--u) 0,calc(100% - var(--u)) 0,calc(100% - var(--u)) var(--u),100% var(--u),100% calc(100% - var(--u)),calc(100% - var(--u)) calc(100% - var(--u)),calc(100% - var(--u)) 100%,var(--u) 100%,var(--u) calc(100% - var(--u)),0 calc(100% - var(--u)),0 var(--u),var(--u) var(--u))}
 canvas{image-rendering:pixelated}
-canvas#cv,canvas#tx{inset:auto;left:0;top:0}canvas#tx{position:fixed;pointer-events:none;image-rendering:auto}
+canvas#cv,canvas#gl,canvas#tx{inset:auto;left:0;top:0}canvas#gl,canvas#tx{position:fixed;pointer-events:none}canvas#tx{image-rendering:auto}
 *{border-radius:0!important;font-weight:400!important;font-synthesis:none}
 /* these faces are compact: scale every size in the layout files by x-height instead of editing each one */
 body{font-size-adjust:.64;letter-spacing:.02em}h1,h2,h3,.bhud header b,.wmis b,.dlg b,.bult.on,.bchance,.wlv{font-size-adjust:.62;letter-spacing:.02em}*{font-size-adjust:.62!important}.btype .tx,.btype .tx *,.btype input{font-size-adjust:none!important;letter-spacing:0}

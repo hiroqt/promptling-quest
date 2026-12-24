@@ -2,7 +2,8 @@
 {
 let L;
 // where the title, tagline and buttons end, in game units
-const textEnd=()=>{let r=0,b=0;const g=document.createRange();for(const e of L.querySelectorAll('.ttl>*')){g.selectNodeContents(e);const q=g.getBoundingClientRect();r=Math.max(r,q.right);b=Math.max(b,q.bottom)}return[r/G.scale+10,b/G.scale+12]};
+let ends=null,endAt=0;
+const textEnd=()=>{const now=performance.now();if(ends&&now-endAt<250)return ends;endAt=now;let r=0,b=0;const g=document.createRange();for(const e of L.querySelectorAll('.ttl>*')){g.selectNodeContents(e);const q=g.getBoundingClientRect();r=Math.max(r,q.right);b=Math.max(b,q.bottom)}return ends=[r/G.scale+10,b/G.scale+12]}; // measuring makes the browser lay the page out, so not on every frame
 // slide a figure right or down until it clears the text, and shrink it when there is no room. Figures reach .95 sideways and 1.5 up
 const clear=([x,y,s],[R,B])=>{const W=G.W,H=G.H;for(;s>50;s*=.95){if(x-s*.95>=R||y-s*1.5-7>=B)return[x,y,s];const o=[];if(R+s*1.75<=W)o.push([R+s*.95,y]);if(B+s*1.5+7<=H*1.02)o.push([x,B+s*1.5+7]);if(o.length)return[...o.sort((a,b)=>Math.hypot(a[0]-x,a[1]-y)-Math.hypot(b[0]-x,b[1]-y))[0],s]}return null};
 G.scenes.title={
@@ -11,8 +12,8 @@ G.scenes.title={
   L.onclick=async e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;G.sfx('click');if(a==='go')G.go('world');if(a==='load')return G.loadSave();if(a==='mute'){G.setMute(!G.S.muted);e.target.textContent=G.S.muted?'Sound off':'Sound on'}if(a==='new'){if(G.S.started&&!await G.modal('<h2>Start over?</h2><p>This deletes your saved models and progress.</p>',[['Keep my save',0],['Delete and restart',1,'hot']]))return;const m=G.S.muted;G.wipe();G.S.muted=m;G.go('starter')}}},
  draw(c){backdrop(c);const W=G.W,H=G.H,t=G.t,ids=['fable','opus','gpt','deepseek','pro','llama'],wide=W>660,T=textEnd();
   const spot=wide&&W<820?[[.53,.97,140],[.85,.66,150],[.32,.95,100],[.83,.27,110],[.72,.99,110],[.93,1,110]]:wide?[[.72,.5,190],[.9,.66,170],[.55,.7,130],[.84,.3,130],[.62,.95,140],[.95,.98,130]]:[[.5,.56,170],[.84,.7,140],[.14,.7,130],[.84,.44,95],[.3,.93,125],[.72,.95,125]];
-  const h=clear([wide?W*.13:W*.5,H,wide?170:120],T),on=h?[h]:[]; // whoever would stand on top of someone else stays home
-  ids.forEach((id,i)=>{const p=clear([W*spot[i][0],H*spot[i][1],spot[i][2]],T);if(!p||on.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<(q[2]+p[2])*.42))return;on.push(p);const[x,y,s]=p;G.drawMon(c,id,x,y+Math.sin(t*1.4+i*1.7)*7,s,{t:t+i,sticker:true,stage:i<2?2:1})});
+  const h=clear([wide?W*.13:W*.5,H,wide?170:120],T),on=h?[h]:[]; // whoever would stand on top of someone else stays home. Phones on their side get more space between them
+  ids.forEach((id,i)=>{const p=clear([W*spot[i][0],H*spot[i][1],spot[i][2]],T);if(!p||on.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<(q[2]+p[2])*(W>H*1.7?.72:.42)))return;on.push(p);const[x,y,s]=p;G.drawMon(c,id,x,y+Math.sin(t*1.4+i*1.7)*7,s,{t:t+i,sticker:true,stage:i<2?2:1})});
   if(h)G.drawHero(c,...h,{t,pose:'typing',dir:'down'})}};
 function backdrop(c){const W=G.W,H=G.H;c.fillStyle='#ffd338';c.fillRect(0,0,W,H);c.save();c.translate(W*.62,H*.55);c.rotate(G.reduced?0:G.t*.04);c.fillStyle='#ffc21a';for(let i=0;i<14;i++){c.beginPath();c.moveTo(0,0);c.arc(0,0,W+H,i*.4488,i*.4488+.2244);c.fill()}c.restore();c.fillStyle='#1fb6dc';c.beginPath();c.moveTo(0,H*.8);for(let x=0;x<=W+20;x+=20)c.lineTo(x,H*.8+Math.sin(x*.012+G.t*.8)*12);c.lineTo(W,H);c.lineTo(0,H);c.fill();c.fillStyle='#4fd37f';c.beginPath();c.moveTo(0,H*.9);for(let x=0;x<=W+20;x+=20)c.lineTo(x,H*.9+Math.sin(x*.009+2)*14);c.lineTo(W,H);c.lineTo(0,H);c.fill()}
 G.scenes.starter={

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The laptop from the loading screen, inside the 66dp safe zone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@color/ink"
+        android:pathData="M34,32h40v2h-40zM32,34h44v28h-44zM30,61h48v6h-48zM28,65h52v9h-52z" />
+    <path
+        android:fillColor="@color/lilac"
+        android:pathData="M35,34h38v2h-38zM34,36h40v25h-40zM32,63h44v3h-44zM30,66h48v6h-48z" />
+    <path
+        android:fillColor="@color/ink"
+        android:pathData="M37,37h34v21h-34z" />
+    <path
+        android:fillColor="@color/mint"
+        android:pathData="M42,40h3v3h-3zM45,43h3v3h-3zM48,46h3v3h-3zM45,49h3v3h-3zM42,52h3v3h-3z" />
+    <path
+        android:fillColor="@color/hot"
+        android:pathData="M54,52h10v3h-10zM33,68h4v3h-4zM39,68h4v3h-4zM45,68h4v3h-4zM51,68h4v3h-4zM57,68h4v3h-4zM63,68h4v3h-4zM69,68h4v3h-4z" />
+</vector>
