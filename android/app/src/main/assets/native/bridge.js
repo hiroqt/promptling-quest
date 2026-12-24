@@ -66,6 +66,12 @@
         return true;
       }
 
+      const map = document.querySelector('.wbig [data-back]');
+      if (map) {
+        map.click();
+        return true;
+      }
+
       const { title, starter, world } = G.scenes;
       if ([title, starter, world].includes(G.scene)) return false;
       press('Escape');

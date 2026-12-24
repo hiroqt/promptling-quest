@@ -40,6 +40,7 @@ Then go to <http://localhost:4173>.
 | Open the laptop | M |
 | Open your profile | P, or click your level |
 | Go home to Bootstrap Town | H, or the Home button |
+| Open the full-screen map | N, or tap the mini map |
 | Go back | Escape |
 
 On a phone, use the on-screen stick and the Act button.

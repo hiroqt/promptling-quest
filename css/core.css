@@ -32,8 +32,8 @@ p{margin:0}
 .modalwrap{position:absolute;inset:0;background:rgba(31,17,71,.55);display:grid;place-items:center;padding:14px;z-index:45}
 .modal{width:min(560px,100%);max-height:100%;overflow:auto;display:grid;gap:12px;animation:tin .3s cubic-bezier(.2,1.5,.4,1)}
 /* touch controls */
-#pad{position:absolute;left:18px;bottom:22px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.45);border:3px solid var(--ink);touch-action:none;display:none}
-#pad i{position:absolute;left:36px;top:36px;width:50px;height:50px;border-radius:50%;background:var(--hot);border:3px solid var(--ink)}
-#abtn{position:absolute;right:22px;bottom:40px;width:84px;height:84px;border-radius:50%;display:none;font-size:18px}
+#pad{position:absolute;left:18px;bottom:22px;width:var(--pad,140px);height:var(--pad,140px);border-radius:50%;background:rgba(255,255,255,.45);border:3px solid var(--ink);touch-action:none;display:none}
+#pad i{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%;background:var(--hot);border:3px solid var(--ink)}
+#abtn{position:absolute;right:22px;bottom:var(--actb,40px);width:var(--act,92px);height:var(--act,92px);border-radius:50%;display:none;font-size:calc(var(--act,92px)*.22)}
 .touch #pad,.touch #abtn{display:block}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
