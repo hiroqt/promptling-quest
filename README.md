@@ -29,6 +29,15 @@ Then go to <http://localhost:4173>.
 - **Data Center** for training stats and skills and upgrading a model's version.
 - **Breeding Center** where 2 to 4 models produce a new one that can be a tier stronger. The egg and the hatching scene change with the model inside.
 - **Store** for context, credits, 2x boosts and laptops. It only uses currency earned in the game.
+- **A page for every model.** Two plug-in slots (20 plug-ins), a taught skill, outfits, bond hearts, and five mastery stars that unlock a title and a gold frame. At level 100 a model can awaken, or retrain from level 1 and come back 5% stronger, up to five times.
+- **Personal stories** for 12 models, three chapters each. The last chapter teaches a skill no other model has.
+- **Team-up ultimates.** Ten pairs share a special attack when both are in your party.
+- **Parts Workshop.** Beaten models drop chips, cables and shards. Build plug-ins, outfits and rare eggs from them.
+- **Job Board.** Stored models earn rewards on 20 jobs, also while the game is closed.
+- **Context Dungeon.** Nine rooms, three models, a power-up after every fight and a boss at the end.
+- **Weekly raid.** One of eight bosses with three health bars. Your damage adds up until Monday.
+- **Trainer classes.** Engineer, Researcher or Artist, with 12 upgrades each.
+- **Family sets, outbreaks and chains.** Catch a whole family for a lasting perk, or catch the same model in a row for better golden odds.
 
 ## Controls
 
@@ -69,6 +78,9 @@ Plain JavaScript, CSS and canvas. The one library is the Convex client in `js/ve
 | `js/story.js` | Story parts 2 to 5: maps, trainers, bosses and missions |
 | `js/clock.js` | Day and night: the clock, night lists and lighting |
 | `js/save.js` | Save backup codes |
+| `js/plus.js` | Rules and data for plug-ins, bonds, classes, jobs, sets, raids and the dungeon |
+| `js/tales.js` | Personal stories |
+| `js/flair.js` | Model outfits and awakened looks |
 | `js/audio.js` | Music and sound effects |
 | `js/pixel.js`, `js/sprites.js`, `js/art-worker.js` | Pixel rendering and sprites. The worker paints characters on another core |
 | `js/art-small.js`, `js/art-big.js` | Drawings of the first models |
@@ -79,11 +91,16 @@ Plain JavaScript, CSS and canvas. The one library is the Convex client in `js/ve
 | `js/maps.js` | Layouts, props and arenas of the eight newer maps |
 | `js/battle.js` | Battles, effects and catching |
 | `js/ults.js` | Ultimate scenes of the newer models |
+| `js/duos.js` | Team-up ultimates |
 | `js/hub.js` | Data Center, store and laptop |
 | `js/trainer.js`, `css/trainer.css` | Threads shop, wardrobe and trainer profile |
 | `js/breed.js` | Breeding Center |
 | `js/hatch.js` | Eggs and hatching scenes |
 | `js/tower.js` | Benchmark Tower |
+| `js/grow.js`, `css/plus.css` | Model page, class tree and family sets. The styles cover all of these screens |
+| `js/works.js` | Parts Workshop and Job Board |
+| `js/deep.js` | Context Dungeon and weekly raid |
+| `js/plaza.js` | Puts the new places on the map and links them to older screens |
 | `js/net.js`, `js/net-config.js` | Connection to the online server |
 | `js/arena.js`, `css/arena.css` | Online arena: lobby, search, match found, friend rooms |
 | `js/standings.js` | Arena standings: podium and list |

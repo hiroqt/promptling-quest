@@ -24,7 +24,7 @@ const A=G.A={ink:INK,lw:4.5,path(c,fn){c.beginPath();fn(c)},
    if(fine&&lw>=4){if(MAT){c.save();c.globalAlpha*=.13;c.strokeStyle=INK;c.lineWidth=1.7;c.stroke(MAT);c.restore()}
     c.save();c.globalAlpha*=.5;c.translate(2.7,3.4);c.beginPath();fn(c);c.lineWidth=2.6;c.strokeStyle='#fff';c.stroke();c.restore()}c.restore()}
   if(o.line!==false){c.beginPath();fn(c);c.lineWidth=lw;c.strokeStyle=o.ink||INK;c.lineJoin=c.lineCap='round';c.stroke()}c.restore()},
- eye(c,x,y,r,p,o={}){const n=p._e=(p._e||0)+1,dir=n%2?1:-1,ln=(w,f)=>{c.strokeStyle=INK;c.lineWidth=w;c.lineCap='round';c.beginPath();f();c.stroke()};c.save();c.translate(x,y);
+ eye(c,x,y,r,p,o={}){if(p.eyes){const m=c.getTransform();p.eyes.push([m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f,r*Math.hypot(m.a,m.b)])}const n=p._e=(p._e||0)+1,dir=n%2?1:-1,ln=(w,f)=>{c.strokeStyle=INK;c.lineWidth=w;c.lineCap='round';c.beginPath();f();c.stroke()};c.save();c.translate(x,y);
   if(p.pose==='faint')ln(3.6,()=>{c.moveTo(-r*.7,-r*.7);c.lineTo(r*.7,r*.7);c.moveTo(r*.7,-r*.7);c.lineTo(-r*.7,r*.7)});
   else if(p.blink)ln(3.6,()=>c.arc(0,-r*.3,r*.9,.4,2.74));
   else{const hurt=p.pose==='hurt',act=p.pose==='attack',H=r*(hurt?.55:act?1:1.16),ir=IRIS[p.sp]||['#b9a6ff','#3a1f8f'];c.beginPath();c.ellipse(0,0,r*.95,H,0,0,TAU);c.fillStyle='#fff';c.fill();c.save();c.clip();
@@ -37,14 +37,17 @@ function paint(c,sp,s,o){const sc=G.SPECIES[sp],t=o.t??G.t,pose=o.pose||'idle',s
  c.save();c.scale((o.flip?-1:1)*u,u);let sx=1+B*.022,sy=1-B*.028;if(o.squash){sx*=1+o.squash;sy*=1-o.squash}
  if(pose==='attack'){c.rotate(-.14);c.translate(-10,0);sx*=1.05;sy*=.97}if(pose==='cast'){c.translate(0,-6-Math.abs(Math.sin(t*9))*5);sy*=1.04;sx*=.97}if(pose==='hurt'){c.rotate(.12);c.translate(Math.sin(t*60)*3,0);sx*=.96}if(pose==='faint'){c.rotate(.35);sy*=.8}
  c.scale(sx,sy);c.lineJoin=c.lineCap='round';
- const f=G.ART[sp],p={t,stage:st,pose,k:sc.colors,sp,B,blink:pose==='idle'&&(t*.37+sc.name.length*.13)%1<.035};
+ if(o.awake)G.wings(c,sp,t);
+ const f=G.ART[sp],p={t,stage:st,pose,k:sc.colors,sp,B,eyes:o.fit||o.awake?[]:null,blink:pose==='idle'&&(t*.37+sc.name.length*.13)%1<.035};
  if(f)f(c,p);else{A.form(c,c=>c.ellipse(0,-42,38,40,0,0,7),sc.colors[0]);A.eye(c,-14,-48,8,p);A.eye(c,8,-48,8,p)}
+ // outfits sit on the recorded eyes. top = only the outfit, for models whose own colours change afterwards
+ if(o.top){c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);c.restore()}if(o.awake&&!o.top&&!(o.fit&&o.fit[0]!==','))G.crest(c,p);if(o.fit&&!o.bare)G.dress(c,p,o.fit);
  c.restore();MAT=null;U=1}
 // o: {t,flip,pose,stage,sil:'#color',sticker:bool,alpha,squash,rot,white:0..1,rim:'#color',gold:1}
-G.drawMon=(c,sp,x,y,s,o={})=>{const s0=s;s*=1+(o.stage||0)*.06;const t=G.loopT(o.t??G.t),pose=o.pose||'idle';c.save();if(o.alpha!==undefined)c.globalAlpha*=o.alpha;if(o.rot){c.translate(x,y-s/2);c.rotate(o.rot);c.translate(-x,-y+s/2)}
- G.sprite(c,`${sp}|${t}|${pose}|${o.stage||0}|${o.flip?1:0}|${o.squash?o.squash.toFixed(1):0}`,x,y,s,(k,q)=>paint(k,sp,s,{...o,t,q:q*100/s}),{rim:o.rim,side:o.flip?-1:1,sticker:o.sticker,sil:o.sil,white:o.white>.3,gold:o.gold},['mon',s0,{sp,t,pose,stage:o.stage,flip:o.flip,squash:o.squash,rim:o.rim,sticker:o.sticker,sil:o.sil,white:o.white,gold:o.gold}]);if(o.gold&&!o.sil)twinkle(c,x,y,s,G.reduced?.6:G.tick(o.t??G.t));c.restore()};
-// golden models carry their own sparkle: three pixel stars that take turns
-const twinkle=(c,x,y,s,t)=>{const u=Math.max(s*.03,1/(G.px||1));[[-.4,-.82],[.44,-.6],[-.34,-.16]].forEach(([a,b],i)=>{const q=(t*.9+i*.34)%1,l=q<.6?Math.sin(q/.6*3.1416)*3:0;if(l<.4)return;const X=x+a*s,Y=y+b*s,n=Math.round(l);for(const[k,col]of[[1,INK],[0,i%2?'#ffd338':'#ffffff']]){c.fillStyle=col;const e=k*u*.8;c.fillRect(X-u/2-e,Y-u*(n+.5)-e,u+e*2,u*(n*2+1)+e*2);c.fillRect(X-u*(n+.5)-e,Y-u/2-e,u*(n*2+1)+e*2,u+e*2)}})};
+G.drawMon=(c,sp,x,y,s,o={})=>{const s0=s,split=!!o.fit&&!o.sil&&!!(o.gold||o.awake);s*=1+(o.stage||0)*.06;const t=G.loopT(o.t??G.t),pose=o.pose||'idle';c.save();if(o.alpha!==undefined)c.globalAlpha*=o.alpha;if(o.rot){c.translate(x,y-s/2);c.rotate(o.rot);c.translate(-x,-y+s/2)}
+ G.sprite(c,`${sp}|${t}|${pose}|${o.stage||0}|${o.flip?1:0}|${o.squash?o.squash.toFixed(1):0}|${o.fit||''}|${o.awake?1:0}`,x,y,s,(k,q)=>paint(k,sp,s,{...o,t,q:q*100/s,bare:split}),{rim:o.rim,side:o.flip?-1:1,sticker:o.sticker,sil:o.sil,white:o.white>.3,gold:o.gold,awake:o.awake?G.awakeRamp(sp):null,top:split?(k,q)=>paint(k,sp,s,{...o,t,q:q*100/s,top:1}):null},['mon',s0,{sp,t,pose,stage:o.stage,flip:o.flip,squash:o.squash,rim:o.rim,sticker:o.sticker,sil:o.sil,white:o.white,gold:o.gold,fit:o.fit,awake:o.awake}]);if((o.gold||o.awake)&&!o.sil)twinkle(c,x,y,s,G.reduced?.6:G.tick(o.t??G.t),o.gold?0:1);c.restore()};
+// golden and awakened models carry their own sparkle: three pixel stars that take turns
+const twinkle=(c,x,y,s,t,cool)=>{const u=Math.max(s*.03,1/(G.px||1));[[-.4,-.82],[.44,-.6],[-.34,-.16]].forEach(([a,b],i)=>{const q=(t*.9+i*.34)%1,l=q<.6?Math.sin(q/.6*3.1416)*3:0;if(l<.4)return;const X=x+a*s,Y=y+b*s,n=Math.round(l);for(const[k,col]of[[1,INK],[0,i%2?cool?'#8ff0ff':'#ffd338':'#ffffff']]){c.fillStyle=col;const e=k*u*.8;c.fillRect(X-u/2-e,Y-u*(n+.5)-e,u+e*2,u*(n*2+1)+e*2);c.fillRect(X-u*(n+.5)-e,Y-u/2-e,u*(n*2+1)+e*2,u+e*2)}})};
 // people share the same treatment: fn draws at the origin
 const rnd=a=>JSON.stringify(a,(k,v)=>typeof v==='number'?Math.round(v*8)/8:v);
 G.people={}; // by name, for the worker

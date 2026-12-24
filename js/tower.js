@@ -33,7 +33,7 @@ G.scenes.tower={
   L.querySelector('.bscroll').innerHTML=`${this.msg?`<h3>${this.msg}</h3>`:''}${run?`<div class="bsum"><h3>Floor ${f}${d.boss?', boss floor':''}</h3><p>${d.n} model${d.n>1?'s':''} at level ${d.lvl}${d.gene?`, stats +${Math.round(d.gene*100)}%`:''}.</p></div>`:`<p>Each floor brings a harder team, and nobody repairs you in between. Bag items still work. If you lose, you keep every prize.</p>`}
    <p><b>Next prize, floor ${np}:</b> ${prizeText(G.towerPrize(np))}.</p><h3>Tap a model to put it in front</h3><div class="mstrip">${P.map(row).join('')}</div>`;
   L.querySelector('.bgo').innerHTML=run?`<button class="btn hot" data-a="climb" ${alive?'':'disabled'}>Fight floor ${f}</button><button class="btn" data-a="stop">Leave the tower</button>`:`<button class="btn hot" data-a="start" data-v="1">Start at floor 1</button>${ck>1?`<button class="btn sun" data-a="start" data-v="${ck}">Start at floor ${ck}</button>`:''}`;
-  L.querySelectorAll('[data-tm]').forEach(e=>{const m=G.mon(+e.dataset.tm);e.append(G.monCanvas(m.sp,54,{stage:m.ver,gold:m.gold,pose:m.hp>0?'idle':'faint'}))})},
+  L.querySelectorAll('[data-tm]').forEach(e=>{const m=G.mon(+e.dataset.tm);e.append(G.monCanvas(m.sp,54,{stage:m.ver,gold:m.gold,...G.look(m),pose:m.hp>0?'idle':'faint'}))})},
  refresh(){this.render()},
  exit(){L=null},
  update(dt){if(G.input.hit('b')&&!G.busy)this.quit();this.pan+=(this.y-this.pan)*(1-Math.exp(-2.6*dt))},
@@ -49,7 +49,7 @@ G.scenes.tower={
    c.fillStyle=INK;c.fillRect(cx-tw/2-5,y-5,tw+10,FH+5);c.fillStyle=col;c.fillRect(cx-tw/2,y,tw,FH-5);c.fillStyle='rgba(31,17,71,.2)';c.fillRect(cx+tw*.28,y,tw*.22,FH-5);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(cx-tw/2,y,tw,4);
    const ww=tw*.46,wh=FH*.62,wx=cx-ww*.5,wy=y+FH*.16;c.fillStyle=INK;c.fillRect(wx-4,wy-4,ww+8,wh+8);c.fillStyle=here?'#fff3b8':done?'#ffe27a':'#24155c';c.fillRect(wx,wy,ww,wh);
    for(const s of[-1,1])for(let j=0;j<3;j++){c.fillStyle=done||Math.sin(t*3+f*2+j*2+s)>.4?['#4fd37f','#ffd338','#1fb6dc'][j]:'#3b2a8c';c.fillRect(cx+s*tw*.36-6,y+FH*.22+j*FH*.2,12,8)}
-   if(here){const p=G.party()[0];if(p)G.drawMon(c,p.sp,cx-ww*.2,wy+wh,wh*.72,{t,flip:true,stage:p.ver,gold:p.gold});G.drawHero(c,cx+ww*.2,wy+wh,wh*.92,{t,dir:'down'})}
+   if(here){const p=G.party()[0];if(p)G.drawMon(c,p.sp,cx-ww*.2,wy+wh,wh*.72,{t,flip:true,stage:p.ver,gold:p.gold,...G.look(p)});G.drawHero(c,cx+ww*.2,wy+wh,wh*.92,{t,dir:'down'})}
    c.font="400 24px 'Jersey 15',monospace";c.textAlign='right';c.textBaseline='middle';c.lineWidth=7;c.lineJoin='round';c.strokeStyle=INK;const s=(pz&&!done?'Prize ':'')+f;c.strokeText(s,cx-tw/2-14,y+FH*.45);c.fillStyle=pz&&!done?'#ffd338':'#fff';c.fillText(s,cx-tw/2-14,y+FH*.45);c.textBaseline='alphabetic'}
   if(T.best&&T.best>=lo&&T.best<=hi){const y=Y(T.best)-FH*.48,x=cx+tw/2+5;c.fillStyle=INK;c.fillRect(x,y+8,34,6);c.fillStyle='#ff4b7d';c.beginPath();c.moveTo(x+12,y+14);c.lineTo(x+66+Math.sin(t*4)*4,y+26);c.lineTo(x+12,y+40);c.closePath();c.strokeStyle=INK;c.lineWidth=5;c.stroke();c.fill()}}};
 }

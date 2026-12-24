@@ -66,7 +66,7 @@ G.hatchShow=(m,on=()=>true)=>{const sp=G.sp(m),e=G.EFFORT[sp.effort],N=e.rank+1,
    if(f>.3){c.save();c.translate(q.x,q.y-s*.5-lift);c.rotate(t*.5);c.fillStyle=e.color;c.globalAlpha=(f-.3)*.7;for(let i=0;i<9;i++){c.beginPath();c.moveTo(0,0);c.arc(0,0,s*(.7+f*.5),i*TAU/9,i*TAU/9+.16+f*.16);c.fill()}c.restore();c.globalAlpha=1}
    G.drawEgg(c,q.x,q.y-lift,s,{sp:m.sp,r:E.sh,crack:E.p,leak:E.n>1?e.color:null,sil:E.sil,sx:E.sx,t});
    if(E.gl){c.fillStyle='#fff';c.beginPath();c.arc(q.x,q.y-s*.5-lift,s*E.gl*1.2,0,TAU);c.fill()}}
-  else{const z=E.pop||0,j=S(Math.min(1,z)*Math.PI)*s*.2,big=s*(.4+.62*z);G.drawMon(c,m.sp,q.x,q.y-j,big,{t,stage:m.ver,gold:m.gold,sticker:true,pose:z>.9&&E.name<1?'cast':'idle'});
+  else{const z=E.pop||0,j=S(Math.min(1,z)*Math.PI)*s*.2,big=s*(.4+.62*z);G.drawMon(c,m.sp,q.x,q.y-j,big,{t,stage:m.ver,gold:m.gold,...G.look(m),sticker:true,pose:z>.9&&E.name<1?'cast':'idle'});
    // the two halves of its own shell
    if(E.fly<1){const v=E.fly;G.drawEgg(c,q.x-v*s*.9,q.y-s*.1-S(v*2.6)*s*.9+v*v*s*.9,s,{sp:m.sp,half:'top',r:-v*4,crack:1,t});G.drawEgg(c,q.x+v*s*.85,q.y+v*v*s*1.2,s,{sp:m.sp,half:'low',r:v*2.2,crack:1,t})}
    if(E.name){const z=Math.min(72,W*.14)*E.name,Y=Math.min(H*.88,q.y+s*.34);if(z>4){text(c,sp.name,q.x,Y,z*Math.min(1,W*.9/(sp.name.length*z*.52)),'#fff',INK);text(c,`${SAY[sp.cat]}, ${e.name.toLowerCase()}`,q.x,Y+z*.86,z*.36,INK,'#fff')}}}
