@@ -106,6 +106,7 @@ Plain JavaScript, CSS and canvas. The one library is the Convex client in `js/ve
 | `js/travel.js` | Travel card shown between maps |
 | `js/world.js` | Maps, characters and exploring |
 | `js/maps.js` | Layouts, props and arenas of the eight newer maps |
+| `css/touch.css` | Slim HUD for phones and tablets: map and battle. `--h` sets its size |
 | `js/battle.js` | Battles, effects and catching |
 | `js/ults.js` | Ultimate scenes of the newer models |
 | `js/duos.js` | Team-up ultimates |

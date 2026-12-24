@@ -1,0 +1,42 @@
+/* Phones and tablets: a slim HUD, so the map and the battle stay in view.
+   --h makes all of it larger at once. The Android app sets it, because its page is zoomed out */
+.touch{--h:1;--pad:calc(116px*var(--h));--act:calc(74px*var(--h));--actb:calc(16px*var(--h))}
+.touch #pad{left:14px;bottom:14px;background:#1f114770}.touch #pad::before{background:#ffffff5c}.touch #pad i{opacity:.85}.touch #abtn{right:14px;opacity:.92}
+/* level, tokens and credits */
+.touch .wtr{left:10px;top:8px;min-width:calc(136px*var(--h));gap:7px;padding:4px 8px 8px 5px!important}
+.touch .wlv{width:calc(32px*var(--h));height:calc(32px*var(--h));font-size:calc(15px*var(--h));border-width:2px}.touch .wst{gap:3px}.touch .wst .bar{height:calc(8px*var(--h));border-width:2px}
+.touch .wcur{gap:8px;font-size:calc(13px*var(--h))}.touch .wcur svg{width:calc(14px*var(--h));height:calc(14px*var(--h))}
+/* the quest: a strip with its name and the arrow. Tap anywhere on it to open or fold it */
+.touch .wmis{left:10px;top:calc(18px + 40px*var(--h));width:calc(232px*var(--h));padding:5px 7px 9px 9px!important;line-height:1.15}
+.touch .wmis b{font-size:calc(14px*var(--h));display:block}.touch .wmis p,.touch .wprog,.touch .wdir{font-size:calc(13px*var(--h));margin-top:2px}.touch .wmis p{max-height:4.7em;overflow-y:auto}
+.touch .wprog .bar,.touch .wprog span{margin-top:2px}.touch .wdir{gap:5px}.touch .wdir svg{width:calc(17px*var(--h));height:calc(17px*var(--h));flex:none}
+.touch .wmin{width:calc(38px*var(--h));height:calc(34px*var(--h));min-height:0;margin:-2px -3px 2px 7px}.touch .wmin svg{width:16px;height:16px}
+.touch .wmis{cursor:pointer}.touch .wmis.min{width:max-content;max-width:calc(250px*var(--h))}.touch .wmis.min b,.touch .wmis.min #wd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.touch .wmis:not(.min) .wsb{width:calc(65% - 6px);height:calc(38px*var(--h));min-height:0;margin-top:5px;display:inline-flex;vertical-align:top;align-items:center;justify-content:center;padding:0 4px 4px;font-size:calc(13px*var(--h));line-height:1;white-space:nowrap}
+.touch .wmis:not(.min) .wsb[hidden]{display:none}.touch .wmis:not(.min) .wsb+.wsb{width:35%;margin-left:6px}.touch .wmis:not(.min) .wsb:has(+[hidden]){width:100%}.touch .wday .dpips{display:none}
+/* map, time, party */
+.touch .wright{right:10px;top:8px;width:calc(112px*var(--h));gap:5px}.touch #wmap{width:calc(112px*var(--h));height:calc(75px*var(--h))}.touch .wmute{right:calc(112px*var(--h) + 7px);width:calc(38px*var(--h));height:calc(38px*var(--h));min-height:0}
+.touch #wclk{font-size:calc(12px*var(--h));padding:1px 6px 2px}.touch #wp{grid-template-columns:repeat(4,auto);gap:3px;margin:0;justify-self:end}
+.touch .wpm{width:calc(34px*var(--h));padding:1px 2px 4px;border-width:2px}.touch .wpm small{display:none}.touch .wpm canvas{width:calc(26px*var(--h))!important;height:calc(26px*var(--h))!important}.touch .wpm .bar{height:6px}
+/* short notes: boosts, weather, merchants. They start beside the level (--x is its width) and, from the third line on, beside the quest */
+.touch #wb{display:block;left:calc(16px + var(--x,150px));top:8px;bottom:auto;max-width:calc(100% - 44px - var(--x,150px) - 158px*var(--h))}
+.touch #wb::before{content:'';float:left;width:calc(250px*var(--h) - var(--x,150px));height:200px;shape-outside:inset(calc(8px + 40px*var(--h)) 0 0 0)}
+.touch #wb .chip{font-size:calc(12px*var(--h));padding:1px 6px 2px;display:inline-block;vertical-align:top;margin:0 4px 4px 0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.touch .wdock{flex-direction:row;gap:7px;bottom:14px}.touch .wdock .btn{font-size:calc(14px*var(--h));min-height:calc(44px*var(--h));padding:2px calc(11px*var(--h)) 6px;white-space:nowrap}
+/* upright phones: the buttons stand above each other between the stick and Act, the notes above the stick */
+@media(max-width:560px){.touch .wdock{flex-direction:column;left:calc(50% + 20px)}.touch #wb{left:10px;top:auto;bottom:calc(var(--pad) + 24px);max-width:220px}.touch #wb::before{display:none}.touch .wmis:not(.min){width:min(232px,calc(100% - 168px))}.touch .wmis.min{max-width:min(250px,calc(100% - 175px))}}
+
+/* battle: two thin status panels */
+.touch .bhud{width:min(calc(232px*var(--h)),46vw);padding:4px 8px 8px;gap:2px 6px;grid-template-columns:auto minmax(0,1fr)}.touch .bhud.f{left:10px;top:8px}.touch .bhud.m{right:10px}
+.touch .bhud>*{grid-column:1/-1}.touch .bhud header{gap:5px}.touch .bhud header b{font-size:calc(14px*var(--h))}.touch .bhud header span,.touch .bhud .chip{font-size:calc(12px*var(--h))}.touch .bhud .chip{padding:0 5px 1px}.touch .bhud .sts:empty{display:none}
+.touch .bhud .ln{font-size:calc(11px*var(--h));grid-template-columns:calc(50px*var(--h)) 1fr auto;gap:5px}.touch .bhud .bar{height:calc(7px*var(--h));border-width:2px}.touch .bhud .bar.hp{height:calc(11px*var(--h))}
+/* phones on their side: tags beside the name, every skill on one line, the other buttons in two rows */
+@media(max-height:560px) and (min-width:561px){
+.touch .bhud.f{width:min(calc(292px*var(--h)),48vw)}.touch .bhud{display:flex;flex-wrap:wrap}.touch .bhud>*{flex:1 0 100%}.touch .bhud>header{flex:0 0 auto;max-width:100%}.touch .bhud>.cs:not(.sts){flex:0 0 auto;margin-left:auto}.touch .bhud.m .chip.op{display:none}
+.touch .bpan{padding-top:4px;padding-bottom:7px;gap:3px;border-top-width:3px}.touch .bsay{font-size:calc(14px*var(--h));min-height:1.25em;line-height:1.25}
+.touch .bgrid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:7px}.touch :is(.bsk,.bside){gap:6px}
+.touch .bsk{grid-template-columns:repeat(2,minmax(0,1fr))}.touch .bsk .btn{display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;justify-content:space-between;gap:0 6px;min-height:calc(42px*var(--h));padding:1px 8px 5px 23px;font-size:calc(14px*var(--h));line-height:1.1}.touch .bsk .btn small{font-size:calc(12px*var(--h))}.touch .bsk .btn em{display:inline-block;line-height:1}
+.touch .bside{grid-template-columns:minmax(0,1.35fr);grid-template-rows:repeat(2,minmax(calc(42px*var(--h)),1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.touch .bside .btn{min-height:0;padding:1px 4px 5px;font-size:calc(14px*var(--h))}.touch .bult{grid-column:auto;grid-row:span 2}.touch .bult{padding-inline:2px!important}.touch .bult.on{font-size:calc(13px*var(--h));line-height:1.05}
+.touch .bside:has(.duo){grid-template-columns:minmax(0,1.9fr)}.touch .bside:has(.duo) .bult{grid-row:span 1;font-size:calc(12px*var(--h))}.touch .bside .duo small{display:none}}
+/* tablets have room for larger ones */
+@media(min-width:760px) and (min-height:600px){.touch{--h:1.3}}

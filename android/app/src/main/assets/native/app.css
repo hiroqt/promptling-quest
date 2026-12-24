@@ -9,34 +9,10 @@
 /* Title: a little smaller, so the characters have room beside it */
 body .ttl h1 { font-size: 92px; }
 
-/* World: the page is zoomed out to fit, so everything under a thumb or read while walking is made larger again */
-:root { --pad: 180px; --act: 128px; --actb: 26px; }
-body .wtr { min-width: 250px; }
-body .wlv { width: 52px; height: 52px; font-size: 23px; }
-body .wcur { font-size: 18px; }
-body #pad { bottom: 12px; }
-body .wmis { top: 92px; width: 345px; padding-block: 6px; }
-body .wmis.min { width: max-content; max-width: 345px; }
-body .wmis b { font-size: 19px; }
-body .wmis p, body .wprog, body .wdir { font-size: 17px; }
-body .wmis p { max-height: 64px; overflow-y: auto; } /* three lines; the one longer text scrolls */
-body .wsb { font-size: 17px; min-height: 42px; margin-top: 5px; }
-body .wmin { width: 54px; height: 50px; }
-/* Side missions and the daily card share one line, so the quest box ends above the stick */
-body .wmis:not(.min) .wsb { width: calc(60% - 6px); height: 42px; display: inline-flex; vertical-align: top; align-items: center; justify-content: center; padding: 0 4px 4px; line-height: 1; }
-body .wmis:not(.min) .wsb[hidden] { display: none; }
-body .wmis:not(.min) .wsb + .wsb { width: 40%; margin-left: 6px; font-size: 16px; }
-body .wmis:not(.min) .wsb:has(+ [hidden]) { width: 100%; }
-body .wday .dpips { display: none; }
-body .wright { width: 204px; }
-body #wmap { width: 204px; height: 137px; }
-body .wmute { right: 214px; width: 56px; height: 56px; }
-body #wb { left: 330px; max-width: calc(100% - 630px); }
-body #wclk { font-size: 16px; }
-body #wp { grid-template-columns: repeat(2, 62px); } /* two columns, so the party does not run into the Act button */
-body .wpm { width: 62px; }
-body.touch .wdock { flex-direction: row; bottom: 24px; }
-body.touch .wdock .btn { font-size: 21px; min-height: 58px; padding-inline: 20px; }
+/* The page is zoomed out to fit, so the slim HUD of touch.css is made a little larger again */
+@media (max-height: 599px) { body.touch { --h: 1.14; } }
+
+/* Full-screen map */
 body .mk b { font-size: 16px; }
 body .wbs { width: 240px; }
 body .wbs .btn { min-height: 62px; min-width: 150px; font-size: 22px; }
@@ -52,13 +28,6 @@ body .modal:has(.dlist) .dlist { grid-template-columns: repeat(3, minmax(0, 1fr)
 body .modal:has(.dlist) .dlist li { grid-template-columns: minmax(0, 1fr); align-content: space-between; justify-items: start; }
 body .modal:has(.dlist) .dlist .bar { width: 100%; }
 
-/* Battle: lower status panels, with the tags next to the name, so they do not cover the models */
-body .bhud { grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; padding: 6px 10px 11px; }
-body .bhud.f { width: min(400px, 48vw); } /* room for the effort tag, which says how hard the catch is */
-body .bhud > * { grid-column: 1 / -1; }
-body .bhud > header { grid-column: 1; flex-wrap: nowrap; white-space: nowrap; }
-body .bhud > .cs:not(.sts) { grid-column: 2; grid-row: 1; justify-content: flex-end; max-height: 23px; overflow: hidden; }
-body .bhud > .sts:empty { display: none; }
 /* The bag and swap lists open over a dimmed screen, two items side by side */
 .bt:has(.bsub)::before { content: ''; position: absolute; inset: 0 calc(-1 * var(--safe-r, 0px)) 0 calc(-1 * var(--safe-l, 0px)); background: rgba(31, 17, 71, .6); z-index: 4; }
 body .bsub { width: min(780px, 100% - 24px); max-height: calc(100% - 28px); }
