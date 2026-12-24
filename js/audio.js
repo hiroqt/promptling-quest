@@ -1,33 +1,41 @@
 // WebAudio engine, no files. Instruments -> buses (reverb, compressor) -> adaptive tracks, layered sfx, species voices.
 // G.music(name) picks a track, G.tension(0..1) adds layers, G.musicMode('catch'|'hush'|null) overrides it for suspense beats.
 {
-let ac,out,musB,sfxB,crB,nh,PW={},duck,mlp,revM,revS,nb,track=null,nx=0,st=0,tm,mode=null,ten=.2,tenT=.2,heart=0,nextHeart=0,amb=[],last={};
+let ac,out,musB,sfxB,ambB,vocB,revV,crB,nh,PW={},duck,mlp,revM,revS,nb,track=null,nx=0,st=0,tm,mode=null,ten=.2,tenT=.2,heart=0,nextHeart=0,amb=[],last={};
 const hz=n=>440*2**((n-69)/12),R=Math.random,now=()=>ac.currentTime,cl=(v,a,b)=>v<a?a:v>b?b:v;
 function build(){ac=new(window.AudioContext||webkitAudioContext)();out=ac.createGain();const cp=ac.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=5;cp.attack.value=.004;cp.release.value=.2;const lim=ac.createWaveShaper(),cu=new Float32Array(2049);for(let i=0;i<2049;i++){const x=(i-1024)/1024*3,q=Math.abs(x);cu[i]=Math.sign(x)*(q<.6?q:.6+.36*Math.tanh((q-.6)/.36))}lim.curve=cu;const pre=ac.createGain();pre.gain.value=1/3;out.connect(cp).connect(pre).connect(lim).connect(ac.destination); // soft limiter: linear to .6, never above .96
 
  const g=(v,to)=>{const n=ac.createGain();n.gain.value=v;n.connect(to);return n};
- mlp=ac.createBiquadFilter();mlp.type='lowpass';mlp.frequency.value=18000;mlp.connect(out);duck=g(1,mlp);musB=g(.5,duck);sfxB=g(.8,out);
+ mlp=ac.createBiquadFilter();mlp.type='lowpass';mlp.frequency.value=18000;mlp.connect(out);duck=g(1,mlp);musB=g(.5,duck);sfxB=g(.8,out);ambB=g(1,duck);vocB=g(.8,out);
  const n=ac.sampleRate*2.4|0,ir=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const a=ir.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const k=i/n;lp+=((R()*2-1)-lp)*(1-k*.75);a[i]=lp*(1-k)**2.6}}
- const cv=ac.createConvolver();cv.buffer=ir;cv.connect(g(.55,out));revM=g(1,cv);const d2=g(1,cv);revS=d2;
+ const cv=ac.createConvolver();cv.buffer=ir;cv.connect(g(.55,out));revM=g(1,cv);const d2=g(1,cv);revS=d2;revV=g(1,cv);
  // 8-bit colour: a 5-bit staircase bus, narrow pulse waves and sample-held noise
  crB=ac.createGain();{const ws=ac.createWaveShaper(),q=new Float32Array(1025);for(let i=0;i<1025;i++)q[i]=Math.round((i-512)/512*14)/14;ws.curve=q;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=9500;crB.connect(ws).connect(f).connect(sfxB)}
  for(const[k,du]of[['p12',.125],['p25',.25]]){const re=new Float32Array(33),im=new Float32Array(33);for(let i=1;i<33;i++){re[i]=Math.sin(2*Math.PI*i*du)/(i*Math.PI)*1.6;im[i]=(1-Math.cos(2*Math.PI*i*du))/(i*Math.PI)*1.6}PW[k]=ac.createPeriodicWave(re,im,{disableNormalization:true})}
  nh=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);{const h=nh.getChannelData(0);let v=0;for(let i=0;i<h.length;i++){if(i%7===0)v=Math.round((R()*2-1)*7)/7;h[i]=v}}
  nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=R()*2-1}
-G.audioUnlock=()=>{if(ac){if(ac.state==='suspended')ac.resume();return}try{build();G.setMute(G.S?.muted);if(G.wantTrack)G.music(G.wantTrack)}catch(e){ac=null}};
+G.audioUnlock=()=>{if(ac){if(ac.state==='suspended')ac.resume();return}try{build();G.setMix();G.setMute(G.S?.muted);if(G.wantTrack)G.music(G.wantTrack)}catch(e){ac=null}};
 G.setMute=m=>{if(G.S)G.S.muted=!!m;if(ac)out.gain.setTargetAtTime(m?0:.85,now(),.02)};
+// the mixer: 0 to 100 for music, effects and voices. 80 is the sound the game was made with. Echo follows its own slider
+G.setMix=()=>{if(!ac)return;const q=G.S?.snd||{},k=n=>((q[n]??80)/80)**1.5,set=(b,v)=>b.gain.setTargetAtTime(v,now(),.03),m=k('mus'),f=k('sfx'),v=k('voc');set(musB,.5*m);set(revM,m);set(sfxB,.8*f);set(revS,f);set(ambB,f);set(vocB,.8*v);set(revV,v)};
+// weather sound under everything else: kind and strength 0..1
+let bedN=null,bedK=null;G.bed=(kind,v=0)=>{if(!ac)return;const O={rain:['bandpass',2600,.5,.11],storm:['bandpass',1700,.4,.2],wind:['bandpass',480,1.1,.16],fog:['lowpass',240,.6,.09]}[kind];if(bedN&&(bedK!==kind||!O)){const b=bedN;b.g.gain.setTargetAtTime(0,now(),.4);b.s.stop(now()+2);b.l.stop(now()+2);bedN=bedK=null}if(!O)return;
+ if(!bedN){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();s.buffer=nb;s.loop=true;f.type=O[0];f.frequency.value=O[1];f.Q.value=O[2];g.gain.value=0;l.frequency.value=kind==='wind'?.17:.07;lg.gain.value=O[1]*(kind==='wind'?.45:.12);l.connect(lg).connect(f.frequency);s.connect(f).connect(g).connect(ambB);s.start();l.start();bedN={s,g,l};bedK=kind}bedN.g.gain.setTargetAtTime(O[3]*v,now(),.25)};
+// phones that can shake do so on big hits. p = milliseconds, or [shake, rest, shake]
+G.canRumble=()=>!!navigator.vibrate&&matchMedia('(pointer:coarse)').matches;
+G.rumble=p=>{if(G.S?.snd?.rum&&G.canRumble())try{navigator.vibrate(p)}catch(e){}};
 // one voice: o={f,f2,t,d,type,v,a,det:[cents],lp,lp2,q,ft,pan,rev,bus,vib,hold}
 function tone(o){const t=o.t??now(),d=o.d||.2,bus=o.bus||sfxB,g=ac.createGain(),a=o.a??.004,v=o.v??.2;let head=g;
  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);if(o.hold)g.gain.setValueAtTime(v,t+Math.max(a,d*o.hold));g.gain.exponentialRampToValueAtTime(.0008,t+d);
  if(o.lp){const f=ac.createBiquadFilter();f.type=o.ft||'lowpass';f.Q.value=o.q??1;f.frequency.setValueAtTime(o.lp,t);if(o.lp2)f.frequency.exponentialRampToValueAtTime(Math.max(30,o.lp2),t+d);f.connect(g);head=f}
- let tail=g;if(o.pan){const p=ac.createStereoPanner();p.pan.value=cl(o.pan,-1,1);g.connect(p);tail=p}tail.connect(bus);if(o.rev){const s=ac.createGain();s.gain.value=o.rev;tail.connect(s).connect(bus===musB?revM:revS)}
+ let tail=g;if(o.pan){const p=ac.createStereoPanner();p.pan.value=cl(o.pan,-1,1);g.connect(p);tail=p}tail.connect(bus);if(o.rev){const s=ac.createGain();s.gain.value=o.rev;tail.connect(s).connect(bus===musB?revM:bus===vocB?revV:revS)}
  for(const c of o.det||[0]){const s=ac.createOscillator();if(PW[o.type])s.setPeriodicWave(PW[o.type]);else s.type=o.type||'triangle';s.detune.value=c;s.frequency.setValueAtTime(Math.max(18,o.f),t);if(o.f2)s.frequency.exponentialRampToValueAtTime(Math.max(18,o.f2),t+d);
   if(o.pts)for(const[k,f]of o.pts)s.frequency.exponentialRampToValueAtTime(Math.max(18,f),t+d*k);
   if(o.vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=o.vib[0];lg.gain.value=o.vib[1];l.connect(lg).connect(s.frequency);l.start(t);l.stop(t+d+.05)}
   if(o.fm){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=o.f*o.fm[0];lg.gain.setValueAtTime(o.f*o.fm[1],t);lg.gain.exponentialRampToValueAtTime(1,t+d);l.connect(lg).connect(s.frequency);l.start(t);l.stop(t+d+.05)}
   s.connect(head);s.start(t);s.stop(t+d+.05)}}
 function noise(o){const t=o.t??now(),d=o.d||.2,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),bus=o.bus||sfxB;s.buffer=nb;s.loop=true;f.type=o.ft||'bandpass';f.Q.value=o.q??.8;f.frequency.setValueAtTime(o.f||1000,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+d);
- g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(o.v??.2,t+(o.a??.003));g.gain.exponentialRampToValueAtTime(.0008,t+d);let tail=g;s.connect(f).connect(g);if(o.pan){const p=ac.createStereoPanner();p.pan.value=cl(o.pan,-1,1);g.connect(p);tail=p}tail.connect(bus);if(o.rev){const q=ac.createGain();q.gain.value=o.rev;tail.connect(q).connect(bus===musB?revM:revS)}s.start(t,R()*1.5);s.stop(t+d+.05)}
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(o.v??.2,t+(o.a??.003));g.gain.exponentialRampToValueAtTime(.0008,t+d);let tail=g;s.connect(f).connect(g);if(o.pan){const p=ac.createStereoPanner();p.pan.value=cl(o.pan,-1,1);g.connect(p);tail=p}tail.connect(bus);if(o.rev){const q=ac.createGain();q.gain.value=o.rev;tail.connect(q).connect(bus===musB?revM:bus===vocB?revV:revS)}s.start(t,R()*1.5);s.stop(t+d+.05)}
 // stepped console noise: pitch and volume fall in hard steps, like a classic explosion channel
 function crunch(o){const t=o.t??now(),d=o.d||.25,n=o.n||8,s=ac.createBufferSource(),g=ac.createGain(),p=ac.createStereoPanner();s.buffer=nh;s.loop=true;p.pan.value=cl(o.pan||0,-1,1);for(let i=0;i<n;i++){const k=i/n;s.playbackRate.setValueAtTime(o.r0*(o.r1/o.r0)**k,t+d*k);g.gain.setValueAtTime(Math.max(.0001,(o.v??.4)*Math.round((1-k)**1.3*15)/15),t+d*k)}g.gain.setValueAtTime(0,t+d);s.connect(g).connect(p).connect(o.bus||sfxB);if(o.rev){const q=ac.createGain();q.gain.value=o.rev;p.connect(q).connect(revS)}s.start(t,R()*.9);s.stop(t+d+.02)}
 // quick run of notes on the crushed bus
@@ -107,12 +115,12 @@ G.duck=(to=.15,hold=.5,back=.5)=>{if(!ac)return;const g=duck.gain,t=now();g.canc
 G.muffle=(hold=.6)=>{if(!ac)return;const f=mlp.frequency,t=now();f.cancelScheduledValues(t);f.setValueAtTime(420,t);f.setTargetAtTime(18000,t+hold,.18)};
 // ---- ambience beds ----
 // now and then a bird answers another in the grassy maps
-let bird;function birds(n){const go=()=>{if(track!==n)return;if(!document.hidden&&!G.S?.muted&&ac.state==='running'){const t=now()+.02,p=G.rand(-.8,.8),f=G.rand(2300,3400),k=2+(R()*3|0);for(let i=0;i<k;i++)tone({f:f*(1+i*.06),f2:f*(i%2?.82:1.24),t:t+i*G.rand(.09,.13),d:.08,v:.022,type:'sine',pan:p,rev:.8,bus:duck})}bird=setTimeout(go,G.rand(1800,5200))};clearTimeout(bird);bird=setTimeout(go,1200)}
+let bird;function birds(n){const go=()=>{if(track!==n)return;if(!document.hidden&&!G.S?.muted&&ac.state==='running'){const t=now()+.02,p=G.rand(-.8,.8),f=G.rand(2300,3400),k=2+(R()*3|0);for(let i=0;i<k;i++)tone({f:f*(1+i*.06),f2:f*(i%2?.82:1.24),t:t+i*G.rand(.09,.13),d:.08,v:.022,type:'sine',pan:p,rev:.8,bus:ambB})}bird=setTimeout(go,G.rand(1800,5200))};clearTimeout(bird);bird=setTimeout(go,1200)}
 function ambient(n){amb.forEach(a=>{try{a.g.gain.setTargetAtTime(0,now(),.3);a.s.stop(now()+1.5);a.l?.stop(now()+1.5)}catch(e){}});amb=[];if(n==='meadow'||n==='town')birds(n);const A={town:['bandpass',1400,.018,.08],meadow:['bandpass',1100,.03,.1],coast:['lowpass',650,.09,.13],isles:['lowpass',720,.08,.11],peaks:['bandpass',900,.05,.09],canyon:['bandpass',420,.05,.07],void:['lowpass',180,.16,.05],center:['lowpass',240,.12,1.6],battle:['lowpass',210,.07,.12],boss:['lowpass',260,.12,.2],final:['lowpass',200,.16,.3]}[n];if(!A)return;
- const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();s.buffer=nb;s.loop=true;f.type=A[0];f.frequency.value=A[1];g.gain.setValueAtTime(0,now());g.gain.linearRampToValueAtTime(A[2],now()+1.5);l.frequency.value=A[3];lg.gain.value=A[2]*.6;l.connect(lg).connect(g.gain);s.connect(f).connect(g).connect(duck);s.start();l.start();amb.push({s,g,l})}
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();s.buffer=nb;s.loop=true;f.type=A[0];f.frequency.value=A[1];g.gain.setValueAtTime(0,now());g.gain.linearRampToValueAtTime(A[2],now()+1.5);l.frequency.value=A[3];lg.gain.value=A[2]*.6;l.connect(lg).connect(g.gain);s.connect(f).connect(g).connect(ambB);s.start();l.start();amb.push({s,g,l})}
 // ---- species voices: size sets pitch, type sets timbre, the id sets the contour ----
-const hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
-G.cry=(sp,mood='roar',pan=0)=>{if(!ac||G.S?.muted)return;const s=G.SPECIES[sp],h=hash(sp),b=s.base.hp,f=hz(cl(86-(b-42)*.42,38,86)+(h%5)),t=now()+.01,q=i=>((h>>(i*4))&15)/15,D={roar:.62+b/260,short:.24,faint:.95,happy:.42}[mood]||.5,v={roar:.32,short:.2,faint:.26,happy:.24}[mood]||.25,
+const tone0=tone,noise0=noise,hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+G.cry=(sp,mood='roar',pan=0)=>{if(!ac||G.S?.muted)return;const tone=o=>tone0({...o,bus:vocB}),noise=o=>noise0({...o,bus:vocB}),s=G.SPECIES[sp],h=hash(sp),b=s.base.hp,f=hz(cl(86-(b-42)*.42,38,86)+(h%5)),t=now()+.01,q=i=>((h>>(i*4))&15)/15,D={roar:.62+b/260,short:.24,faint:.95,happy:.42}[mood]||.5,v={roar:.32,short:.2,faint:.26,happy:.24}[mood]||.25,
  up=mood==='happy'?1.5:mood==='faint'?.45:1,pts=[[.18,f*(1.1+q(0)*.6)],[.5,f*(.75+q(1)*.6)*(mood==='faint'?.8:1)],[1,f*up*(mood==='faint'?.6:.55+q(2)*.5)]],o={f:f*(.8+q(3)*.3),t,d:D,v,a:.02,hold:.55,pts,pan,rev:.45};
  if(s.type==='language')for(const[k,m]of[[700,1],[1200+q(4)*900,.8]])tone({...o,type:'sawtooth',det:[-9,9],lp:k*.7,lp2:k*(mood==='faint'?.5:1.4),ft:'bandpass',q:3.5,v:v*1.5*m,vib:[7+q(5)*7,f*.04]});
  else if(s.type==='speed'){tone({...o,type:'sawtooth',lp:4200,lp2:900,fm:[.5+q(4),1.2],d:D*.8});for(let i=0;i<3;i++)tone({f:f*3,f2:f*1.2,t:t+i*.07,d:.09,v:v*.35,type:'square',lp:5000,pan,rev:.3})}
@@ -147,10 +155,11 @@ const X={
  lid:()=>{noise({d:.22,f:700,f2:180,v:.22,a:.05});tone({f:160,f2:62,t:now()+.16,d:.14,v:.5,type:'sine'})},open:()=>{noise({d:.24,f:260,f2:1400,v:.14,a:.08});arp([72,79],.07,{v:.08})},
  // footsteps follow the ground: path, sand, snow, glass, or tall grass that swishes
  step:p=>{const t=now(),v=p.run?1.25:1,q=(R()-.5)*.3;if(p.on==='grass'){noise({t,d:.11,a:.02,f:3200+R()*1600,f2:1500,v:.13*v,q:.9,pan:q});noise({t:t+.05,d:.09,a:.02,f:5200+R()*1500,v:.06*v,q:1.4,pan:-q});return}
+  if(p.on==='water'){noise({t,d:.16,a:.03,f:900+R()*500,f2:380,v:.16*v,q:.8,pan:q});tone({f:300+R()*160,f2:620,t:t+.03,d:.07,v:.05,type:'sine',pan:q});return}
   if(p.on==='snow'){for(let i=0;i<3;i++)noise({t:t+i*.016,d:.03,f:1900+R()*1400,v:.1*v,q:1.8,pan:q});return}if(p.on==='sand'){noise({t,d:.08,a:.01,f:1100+R()*500,f2:500,v:.1*v,q:.7,pan:q});return}
   if(p.on==='glass'){tone({f:hz([74,77,81,86][R()*4|0]),t,d:.3,v:.03*v,type:'sine',fm:[2.76,.8],pan:q,rev:.8});noise({t,d:.03,f:800,v:.06,ft:'lowpass'});return}
   noise({t,d:.045,f:500+R()*500,v:.1*v,ft:'lowpass',pan:q});tone({f:150+R()*40,f2:70,t,d:.05,v:.06*v,type:'sine'})},
- slap:()=>{const t=now();boom(t,1.5);noise({t,d:.03,f:4200,v:.9,q:.5});noise({t:t+.012,d:.16,f:1700,f2:500,v:.4,q:.8,rev:.4});sub(t,.45,.5,90);glint(t+.06,[79,84,88,91],.045,.05)},bump:()=>boom(now(),.35),coin:()=>arp([88,93],.055,{type:'square',lp:6000,v:.09,d:.28}),
+ splash:()=>{const t=now();noise({t,d:.42,a:.01,f:1900,f2:420,v:.5,q:.6,rev:.3});for(let i=0;i<5;i++)tone({f:420+R()*500,f2:900+R()*500,t:t+.08+i*.05,d:.06,v:.06,type:'sine',pan:R()-.5,rev:.4})},slap:()=>{const t=now();boom(t,1.5);noise({t,d:.03,f:4200,v:.9,q:.5});noise({t:t+.012,d:.16,f:1700,f2:500,v:.4,q:.8,rev:.4});sub(t,.45,.5,90);glint(t+.06,[79,84,88,91],.045,.05)},bump:()=>boom(now(),.35),coin:()=>arp([88,93],.055,{type:'square',lp:6000,v:.09,d:.28}),
  encounter:()=>{const t=now();G.duck(.02,1.1,.4);tone({f:hz(38),t,d:1.4,v:.4,type:'sawtooth',det:[-10,0,12],lp:300,lp2:2600,a:.5,hold:.8,rev:.5});[0,.13,.26].forEach((o,i)=>{boom(t+o,1+i*.3);[62,63,68,69].forEach((n,j)=>tone({f:hz(n+i),t:t+o,d:i===2?.75:.11,v:.09,type:'sawtooth',det:[-9,9],lp:3200,pan:(j-1.5)*.4,rev:.5}))});sub(t+.26,.55,.9);air(t+.26,1.1,.12);noise({t:t+.3,d:.6,a:.5,f:500,f2:6000,v:.2})},
  // a hit = click, body, crunch, the element's own material, then a reply for strong or weak. n raises the pitch through a combo
  hit:p=>{const t=now(),b=p.big||1,q=p.pan||0,m=2**((p.n||0)*3/12),weak=p.eff<1;noise({t,d:.012,f:6500,v:.7,q:.5,pan:q});boom(t,weak?b*.6:b,q);

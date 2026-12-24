@@ -43,7 +43,8 @@ G.canPay=c=>{const p=G.S.parts;return p.chip>=c[0]&&p.cable>=c[1]&&p.shard>=c[2]
 G.payParts=c=>{const p=G.S.parts;p.chip-=c[0];p.cable-=c[1];p.shard-=c[2]};
 G.givePart=(k,n)=>{G.S.parts[k]=Math.min(99999,(G.S.parts[k]||0)+n)};
 G.givePlug=id=>{G.S.plugs[id]=(G.S.plugs[id]||0)+1};
-G.craftEgg=id=>{const S=G.S,e=G.EGGS[id];if(S.egg||!G.canPay(e.cost))return null;G.payParts(e.cost);
+G.craftEgg=id=>{const S=G.S,e=G.EGGS[id];if(S.egg||!G.canPay(e.cost))return null;G.payParts(e.cost);return G.layEgg(id)};
+G.layEgg=id=>{const S=G.S,e=G.EGGS[id];if(S.egg)return null;
  const rk=e.gold?(Math.random()<.5?2:3):e.hi,l=Object.keys(G.SPECIES).filter(s=>rank(s)===rk&&!G.RARE.includes(s)),sp=G.pick(l),lvl=Math.max(10,Math.min(G.CAP,Math.round(S.lvl*1.2)+5));let ver=2;while(ver&&lvl<G.VERS[ver].lvl)ver--;
  S.egg={sp,lvl,ver,gene:e.gene,train:{hp:0,atk:0,def:0,spd:0,ctx:0},ult:1,hi:rk,par:[sp,sp],gold:e.gold?1:0,start:Date.now(),end:Date.now()+45e3};G.save();return S.egg};
 const hatch0=G.breedHatch;G.breedHatch=()=>{const g=G.S.egg?.gold,m=hatch0();if(m&&g&&!m.gold){m.gold=1;G.S.gold[m.sp]=(G.S.gold[m.sp]||0)+1;G.save()}return m};

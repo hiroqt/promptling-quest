@@ -37,6 +37,12 @@ Then go to <http://localhost:4173>.
 - **Context Dungeon.** Nine rooms, three models, a power-up after every fight and a boss at the end.
 - **Weekly raid.** One of eight bosses with three health bars. Your damage adds up until Monday.
 - **Trainer classes.** Engineer, Researcher or Artist, with 12 upgrades each.
+- **The last hit.** The hit that beats a boss, a trainer or an online rival gets a close-up in slow motion, a K.O. and a bow from the winner. Tap to skip it.
+- **Weather.** Rain, fog, wind and storms change every five minutes. Twelve models only come out in one kind of weather, and puddles mirror whoever walks past.
+- **Ride your models.** Twelve models carry you: some swim, some fly, some charge through boulders. Six maps have a hidden corner with a guardian and a treasure chest.
+- **Your house.** Walk around, pet your models and decorate with 67 pieces. Badges stand on the shelf as trophies, and every boss leaves a piece of furniture.
+- **Daily prompts.** Three small goals a day from a list of 45, and a gift box for all three. Every seventh box brings a golden egg. Missed days cost nothing.
+- **Sound mixer.** Separate sliders for music, effects and voices. Android phones shake a little on big hits.
 - **Family sets, outbreaks and chains.** Catch a whole family for a lasting perk, or catch the same model in a row for better golden odds.
 
 ## Controls
@@ -50,6 +56,7 @@ Then go to <http://localhost:4173>.
 | Open your profile | P, or click your level |
 | Go home to Bootstrap Town | H, or the Home button |
 | Open the full-screen map | N, or tap the mini map |
+| Ride a model, get off | R, or the Ride button |
 | Go back | Escape |
 
 On a phone, use the on-screen stick and the Act button.
@@ -101,6 +108,11 @@ Plain JavaScript, CSS and canvas. The one library is the Convex client in `js/ve
 | `js/works.js` | Parts Workshop and Job Board |
 | `js/deep.js` | Context Dungeon and weekly raid |
 | `js/plaza.js` | Puts the new places on the map and links them to older screens |
+| `js/settings.js` | Sound tab in the laptop |
+| `js/daily.js` | Daily prompts and gift boxes |
+| `js/weather.js` | Weather: who comes out and how it looks |
+| `js/ride.js` | Riding and the hidden corners |
+| `js/home.js`, `css/more.css` | Your house and its furniture. The styles cover these five files |
 | `js/net.js`, `js/net-config.js` | Connection to the online server |
 | `js/arena.js`, `css/arena.css` | Online arena: lobby, search, match found, friend rooms |
 | `js/standings.js` | Arena standings: podium and list |
