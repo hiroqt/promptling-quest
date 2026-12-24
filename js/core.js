@@ -16,7 +16,7 @@ G.tween=(dur,fn,ease=G.ease.out)=>new Promise(r=>{tw.push({t:0,dur,fn,ease,r});f
 G.wait=s=>G.tween(s,()=>{});
 G.clearTweens=()=>{tw=[]};
 // ---- input ----
-const keys={},hit={};const map={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',Enter:'a',' ':'a',e:'a',E:'a',Escape:'b',Shift:'run',m:'menu',M:'menu',h:'home',H:'home',p:'prof',P:'prof'};
+const keys={},hit={};const map={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',Enter:'a',' ':'a',e:'a',E:'a',Escape:'b',Shift:'run',m:'menu',M:'menu',h:'home',H:'home',p:'prof',P:'prof',n:'map',N:'map'};
 const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
 addEventListener('keydown',e=>{if(typing())return;const k=map[e.key];if(!k)return;if(k==='a'&&document.activeElement?.tagName==='BUTTON')return;if(!keys[k])hit[k]=1;keys[k]=1;if(/Arrow| /.test(e.key))e.preventDefault()});
 addEventListener('keyup',e=>{const k=map[e.key];if(k)keys[k]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
@@ -25,7 +25,7 @@ G.input={stick:{x:0,y:0},down:k=>!!keys[k],hit:k=>!!hit[k],press:k=>{hit[k]=1},c
 cv.addEventListener('pointerdown',e=>{G.audioUnlock?.();if(!G.busy)G.scene?.tap?.(e.clientX/G.scale,e.clientY/G.scale)});
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch')document.body.classList.add('touch');G.audioUnlock?.()},true);
 addEventListener('keydown',()=>G.audioUnlock?.(),true);
-G.touchPad=layer=>{layer.insertAdjacentHTML('beforeend','<div id="pad"><i></i></div><button id="abtn" class="btn hot">Act</button>');const p=layer.querySelector('#pad'),k=p.firstChild,mv=e=>{const r=p.getBoundingClientRect();let x=(e.clientX-r.left-64)/48,y=(e.clientY-r.top-64)/48;const l=Math.max(1,Math.hypot(x,y));G.input.stick={x:x/l,y:y/l};k.style.transform=`translate(${x/l*38}px,${y/l*38}px)`},up=()=>{G.input.stick={x:0,y:0};k.style.transform=''};p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);mv(e)};p.onpointermove=e=>{if(p.hasPointerCapture(e.pointerId))mv(e)};p.onpointerup=p.onpointercancel=up;layer.querySelector('#abtn').onpointerdown=()=>G.input.press('a')};
+G.touchPad=layer=>{layer.insertAdjacentHTML('beforeend','<div id="pad"><i></i></div><button id="abtn" class="btn hot">Act</button>');const p=layer.querySelector('#pad'),k=p.firstChild,mv=e=>{const r=p.getBoundingClientRect();const R=r.width/2;let x=(e.clientX-r.left-R)/(R*.75),y=(e.clientY-r.top-R)/(R*.75);const l=Math.max(1,Math.hypot(x,y));G.input.stick={x:x/l,y:y/l};k.style.transform=`translate(${x/l*R*.6}px,${y/l*R*.6}px)`},up=()=>{G.input.stick={x:0,y:0};k.style.transform=''};p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);mv(e)};p.onpointermove=e=>{if(p.hasPointerCapture(e.pointerId))mv(e)};p.onpointerup=p.onpointercancel=up;layer.querySelector('#abtn').onpointerdown=()=>G.input.press('a')};
 // ---- particles / juice ----
 let ps=[],pop=[],rings=[],waves=[],shake=0,flash=null,stop=0;
 G.fx={

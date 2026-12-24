@@ -9,8 +9,33 @@
 /* Title: a little smaller, so the characters have room beside it */
 body .ttl h1 { font-size: 92px; }
 
-/* World: the party stands in two columns, so it does not run into the Act button */
-body #wp { grid-template-columns: repeat(2, 58px); }
+/* World: the page is zoomed out to fit, so everything under a thumb or read while walking is made larger again */
+:root { --pad: 180px; --act: 128px; --actb: 26px; }
+body .wtr { min-width: 250px; }
+body .wlv { width: 52px; height: 52px; font-size: 23px; }
+body .wcur { font-size: 18px; }
+body #pad { bottom: 12px; }
+body .wmis { top: 92px; width: 345px; padding-block: 6px; }
+body .wmis.min { width: max-content; max-width: 345px; }
+body .wmis b { font-size: 19px; }
+body .wmis p, body .wprog, body .wdir { font-size: 17px; }
+body .wmis p { max-height: 64px; overflow-y: auto; } /* three lines; the one longer text scrolls */
+body .wsb { font-size: 17px; min-height: 42px; margin-top: 5px; }
+body .wmin { width: 54px; height: 50px; }
+body .wright { width: 204px; }
+body #wmap { width: 204px; height: 137px; }
+body .wmute { right: 214px; width: 56px; height: 56px; }
+body #wb { left: 330px; max-width: calc(100% - 630px); }
+body #wclk { font-size: 16px; }
+body #wp { grid-template-columns: repeat(2, 62px); } /* two columns, so the party does not run into the Act button */
+body .wpm { width: 62px; }
+body.touch .wdock { flex-direction: row; bottom: 24px; }
+body.touch .wdock .btn { font-size: 21px; min-height: 58px; padding-inline: 20px; }
+body .mk b { font-size: 16px; }
+body .wbs { width: 240px; }
+body .wbs .btn { min-height: 62px; min-width: 150px; font-size: 22px; }
+body .wbq, body .wbs li { font-size: 17px; }
+body .wbig { padding-left: calc(var(--safe-l, 0px) + 12px); padding-right: calc(var(--safe-r, 0px) + 12px); }
 
 /* The stick and the Act button do nothing while someone talks, and would stick out from behind the text */
 body:has(.dlg) :is(#pad, #abtn) { visibility: hidden; }
