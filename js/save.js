@@ -25,7 +25,7 @@ const clean=s=>{s=obj(s);if(s.v!==1||!s.started)return null;const f=G.fresh(),id
  f.zone=isZone(s.zone)&&f.mission>=G.ZONES[s.zone].need?s.zone:'town';if(s.pos&&f.zone===s.zone)f.pos={x:num(s.pos.x,0,1e4),y:num(s.pos.y,0,1e4)};
  f.racks=[0,1,2].map(i=>{const r=obj(obj(s.racks)[i]);return ids.has(r.uid)&&has(G.JOBS,r.job)?{uid:r.uid,job:r.job,skill:isSkill(r.skill)?r.skill:null,start:num(r.start,0,1e14),end:num(r.end,0,1e14)}:null});
  const e=obj(s.egg);if(isSp(e.sp))f.egg={sp:e.sp,lvl:num(e.lvl,1,G.CAP),ver:num(e.ver,0,3),gene:gene(e.gene),train:train(e.train),ult:num(e.ult,1,5),hi:num(e.hi,1,6),par:(Array.isArray(e.par)?e.par:[]).filter(isSp).slice(0,4),start:num(e.start,0,1e14),end:num(e.end,0,1e14)};
- if(f.egg&&f.egg.par.length<2)f.egg.par=[f.egg.sp,f.egg.sp];f.tower.best=num(obj(s.tower).best,0,9999);f.closet=tally(s.closet,k=>has(G.WEAR,k),1);f.wear=s.wear?G.cleanWear(s.wear,id=>G.wearFree(id)||!!f.closet[id]):null;if(f.egg&&obj(s.egg).gold)f.egg.gold=1;G.cleanPlus(f,s,ids,{num,tally,obj,isSp,isZone});return f};
+ if(f.egg&&f.egg.par.length<2)f.egg.par=[f.egg.sp,f.egg.sp];f.tower.best=num(obj(s.tower).best,0,9999);for(const k of['mus','sfx','voc'])f.snd[k]=num(obj(s.snd)[k],0,100,80);f.snd.rum=obj(s.snd).rum===0?0:1;f.closet=tally(s.closet,k=>has(G.WEAR,k),1);f.wear=s.wear?G.cleanWear(s.wear,id=>G.wearFree(id)||!!f.closet[id]):null;if(f.egg&&obj(s.egg).gold)f.egg.gold=1;G.cleanPlus(f,s,ids,{num,tally,obj,isSp,isZone});return f};
 // ---- the two buttons ----
 G.copySave=async()=>{const code=await G.saveCode();let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){}
  if(ok)return G.toast('Save code copied. Paste it somewhere safe','good');
@@ -36,5 +36,5 @@ G.loadSave=async()=>{let keep='',err='';for(;;){
  if(!await p)return false;keep=t.value;let s;try{s=await G.readCode(keep)}catch(e){err=e.message;G.sfx('wrong');continue}
  const n=Object.keys(s.caught).length,lead=G.sp(s.mons.find(m=>m.uid===s.party[0])).name;
  const yes=await G.modal(`<h2>Load this game?</h2><p>Trainer level ${s.lvl}, ${s.mons.length} model${s.mons.length>1?'s':''}, ${n} of ${Object.keys(G.SPECIES).length} species. ${lead} leads the party in ${G.ZONES[s.zone].name}.</p>${G.S.started?'<p>It replaces the game on this device. Copy your current save code first if you want to keep it.</p>':''}`,[[G.S.started?'Replace my game':'Load game',1,'hot'],['Cancel',0]]);if(!yes)return false;
- s.muted=G.S.muted;G.S=s;G.pendingRewards=[];G.save();G.sfx('mission');G.toast('Save loaded','good');G.go('world',{zone:s.zone});return true}};
+ s.muted=G.S.muted;s.snd=G.S.snd;G.S=s;G.pendingRewards=[];G.save();G.sfx('mission');G.toast('Save loaded','good');G.go('world',{zone:s.zone});return true}};
 }

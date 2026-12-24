@@ -1,0 +1,56 @@
+// Riding: twelve models carry you. Some swim, some fly over gaps, some charge through boulders. Six maps have a corner you can see but not walk to
+{
+const W0=G.WORLD,{DEF,P,SH,ink,box,ball,poly,spr,blob,rect}=W0,INK=G.INK,TAU=Math.PI*2,{sin,cos,max,min,hypot}=Math;
+// way, size, the seat (height, how far back; parts of the size), 1 = the rider sits in front of the body, not behind it
+G.MOUNTS={deepseek:['swim',112,.76,.02],lfm:['swim',96,.5,.24,1],fishau:['swim',100,.72,.02,1],hailuo:['swim',104,.52,.16],mistral:['fly',100,.56,.2,1],falcon:['fly',104,.58,.3,1],magpie:['fly',100,.5,.14,1],piper:['fly',100,.5,.16,1],llama:['dash',98,.6,.24,1],alpaca:['dash',104,.52,.2,1],happyh:['dash',102,.58,.1,1],dinov:['dash',104,.4,.34]};
+G.WAYS={swim:['Swims','crosses water'],fly:['Flies','crosses gaps'],dash:['Charges','breaks boulders']};
+// the corners: where they are, how you get there, and where the sign stands
+const COVE=G.COVES={
+ meadow:{way:'dash',at:[2850,1430,130,140],strip:[2540,1390,250,86],rocks:[[2680,1410],[2684,1462]],sign:[2520,1330],hi:'sonnet',tip:'Boulders. Somebody with speed and a hard head could charge right through them.'},
+ coast:{way:'swim',at:[600,1390,175,110],sign:[1010,870],hi:'deepseek',tip:'There is an island south-west of the pier. Too far to jump, but a swimming model could carry you.'},
+ canyon:{way:'fly',at:[2870,1480,115,135],sign:[2590,1390],hi:'grok',tip:'The ledge in the east has not been walked on for years. A flying model could make it.'},
+ peaks:{way:'dash',at:[2870,1440,118,140],strip:[2580,1400,240,86],rocks:[[2736,1420],[2740,1474]],sign:[2570,1340],hi:'opus',tip:'An avalanche closed the path. A charging model would not even slow down.'},
+ void:{way:'fly',at:[2000,1040,150,115],sign:[1420,860],hi:'think',tip:'Something floats in the middle of nothing. It takes wings to go and look.'},
+ isles:{way:'swim',at:[3000,330,130,115],sign:[2700,440],hi:'rone',tip:'An island nobody forked. The boats do not go there, but a swimming model could.'}};
+Object.assign(P,{boulder:v=>spr('boulder'+v,90,84,45,72,c=>{poly(c,[-36,2,-40,-26,-26,-52,0,-62,28,-50,38,-24,34,2],v?'#c3cff5':'#b9a08a',4);poly(c,[-32,-26,-22,-48,0,-57,8,-40,-10,-28],v?'#eef3ff':'#dcc7b0',0);c.strokeStyle=INK;c.lineWidth=3.5;c.beginPath();c.moveTo(6,-58);c.lineTo(0,-38);c.lineTo(12,-26);c.lineTo(4,-8);c.moveTo(12,-26);c.lineTo(28,-22);c.stroke()}),
+ vault:v=>spr('vault'+v,96,92,48,76,c=>{ball(c,0,2,42,14,'#d9ccff');if(v){box(c,-32,-68,64,20,5,'#7a4dff');c.fillStyle='#fff3b8';c.fillRect(-27,-50,54,12)}box(c,-32,-38,64,38,4,'#8f79f5');if(!v)box(c,-34,-60,68,28,[14,14,2,2],'#a995ff');for(const x of[-26,16])box(c,x,v?-38:-60,10,v?38:60,0,'#ffd338',2.5);if(!v){box(c,-10,-42,20,20,3,'#ffd338',3);poly(c,[0,-39,6,-32,0,-25,-6,-32],'#ff4b7d',0)}})});
+Object.assign(SH,{boulder:36,vault:0});W0.GLOW.vault=[[0,-30,150,'#ffd98a']];
+const WATER=z=>['coast','isles'].includes(z.id)||!!z.d.water;
+for(const id in COVE){const q=COVE[id],d=DEF[id],b0=d.build,[x,y,a,b]=q.at;d.corner=()=>[blob(x,y,a,b,d.seed+77,.05,2.6),...(q.strip?[rect(...q.strip)]:[])];
+ d.build=z=>{z.deco('sign',...q.sign,10);z.it(q.sign[0],q.sign[1]+6,64,'Read the sign',()=>{const own=G.mounts().filter(m=>G.MOUNTS[m.sp][0]===q.way),l=Object.keys(G.MOUNTS).filter(s=>G.MOUNTS[s][0]===q.way).map(s=>G.SPECIES[s].name);return G.talk([['Sign',q.tip],['Sign',own.length?`${G.sp(own[0]).name} can do it. Press ${document.body.classList.contains('touch')?'the Ride button':'R'} to get on.`:`Look for ${l.slice(0,-1).join(', ')} or ${l.at(-1)}.`]])});b0(z);
+  z.cove={x,y,a,b};z.after=()=>{if(q.strip){const[l,t,w,h]=q.strip,on=o=>o.x>l-70&&o.x<l+w&&o.y>t-6&&o.y<t+h+26&&o.k!=='sign';z.props=z.props.filter(p=>!on(p));z.solids=z.solids.filter(s=>!s.r||!on(s))}z.props.push({x,y:y-14,s:P.vault(0),k:'vault',sh:0,ph:0,cove:1});z.sol(x,y-20,26);z.it(x,y+14,74,'Open chest',()=>open_(z));const it=z.items.at(-1);it.ok=()=>!G.S.flags['cove_'+id];const f=id==='coast'||id==='isles'?'palm':id==='peaks'?'pine':id==='meadow'?'round':id==='canyon'?'cactus':'lamp';for(const[i,j]of[[-.66,-.3],[.68,-.12]]){z.deco(f,x+a*i,y+b*j,f==='lamp'?8:14)}}}}
+// ---- the treasure: once per corner ----
+function open_(z){const id=z.id,S=G.S;if(S.flags['cove_'+id])return;S.flags['cove_'+id]=1;const n=6+W0.ORDER.indexOf(id)*2,cr=60+W0.ORDER.indexOf(id)*20,pg=G.pick(Object.keys(G.PLUGS)),L=[[`${cr} credits`,'#ffb52b'],['Plug-in: '+G.PLUGS[pg].name,G.PLUGS[pg].col]];S.credits+=cr;G.givePlug(pg);for(const k in G.PARTS3){G.givePart(k,n);L.push([`${n} ${G.PARTS3[k][0].toLowerCase()}s`,G.PARTS3[k][1]])}const f=G.homeRelic?.(id);if(f)L.push(['For your home: '+f,'#ffe27a']);sync(z);G.save();G.sfx('caught');G.rumble([40,60,40]);G.fx.emit({x:G.W/2,y:G.H*.45,n:80,shape:'star',ang:-1.57,spread:2,spd:460,grav:600,life:1.4,colors:['#ffd338','#fff','#8f79f5']});return G.modal(`<h2>You found the hidden corner</h2><p>${Object.keys(COVE).filter(k=>S.flags['cove_'+k]).length} of ${Object.keys(COVE).length} corners found.</p><div class="hch">${L.map(([t,c])=>`<span class="chip" style="background:${c}">${t}</span>`).join('')}</div>`,[['Take it all',1,'hot']])}
+// boulders and the open chest follow the save
+function sync(z){const q=COVE[z.id];if(!q)return;const v=z.props.find(p=>p.cove);if(v)v.s=P.vault(G.S.flags['cove_'+z.id]?1:0);if(!q.rocks)return;z.props=z.props.filter(p=>p.k!=='boulder');z.solids=z.solids.filter(s=>!s.rock);if(!G.S.flags['way_'+z.id])for(const[x,y]of q.rocks){z.props.push({x,y,s:P.boulder(z.id==='peaks'?1:0),k:'boulder',sh:36,ph:0});z.solids.push({x,y:y-14,r:34,rock:1})}}
+// ================= getting on =================
+let ride=null,over=false,wave=0; // ride = the model you sit on
+G.mounts=()=>G.S.mons.filter(m=>G.MOUNTS[m.sp]&&!G.gigOf(m.uid)).sort((a,b)=>G.S.party.includes(b.uid)-G.S.party.includes(a.uid)||b.lvl-a.lvl);
+G.riding=()=>ride;const way=()=>G.MOUNTS[ride.sp][0],hole=(z,x,y)=>z.holes?.length&&!z.land(x,y)&&x>200&&x<z.w-200&&z.holeAt(x,y);
+const can=(z,x,y)=>{const w=way();if(w==='dash')return false;const pond=hole(z,x,y);return w==='swim'?WATER(z)||pond&&(!z.d.hole||z.d.hole==='#8ff0ff'):pond||!WATER(z)};
+G.rideOver=(z,x,y)=>!!ride&&x>70&&y>90&&x<z.w-70&&y<z.h-50&&can(z,x,y);
+G.rideSpeed=()=>!ride?1:over?1.35:{swim:1.05,fly:1.35,dash:1.55}[way()];
+G.offRide=()=>{ride=null;over=false};
+G.toggleRide=()=>{const w=G.scenes.world,d=w.debug(),z=d.Z,h=d.hero;if(G.busy||d.lock||!h)return;const puff=()=>{G.fx.emit({x:h.x-w.cam().x,y:h.y-w.cam().y-20,n:22,shape:'smoke',color:'#fff',spd:170,life:.6,size:8,grav:-20})};
+ if(ride){if(over){G.sfx('wrong');return G.toast('Reach land before you get off','bad')}ride=null;G.sfx('step',{on:'path'});puff();d.pet.x=h.x-30;d.pet.y=h.y+4;return w.refresh()}
+ const l=G.mounts();if(!l.length)return G.toast('None of your models can carry you yet');const want=COVE[z.id]?.way||(WATER(z)?'swim':'dash');ride=l.find(m=>G.MOUNTS[m.sp][0]===want)||l.find(m=>G.MOUNTS[m.sp][0]==='dash')||l[0];G.cry(ride.sp,'happy');puff();const[a,b]=G.WAYS[way()];if(!G.S.flags['rode_'+way()]){G.S.flags['rode_'+way()]=1;G.toast(`${G.sp(ride).name} ${a.toLowerCase()}: it ${b}`,'good')}w.refresh()};
+// ---- feet, fins and wings ----
+G.rideStep=(h,emit)=>{const w=way();if(over&&w==='swim'){G.sfx('step',{on:'water',run:h.run});emit(h.x-Math.sign(h.vx)*30,h.y+4,{n:6,colors:['#fff','#bff0ff'],shape:'dot',spd:120,ang:-1.57,spread:2.4,grav:420,size:4,life:.5})}else if(w==='fly'){G.sfx('whoosh',{pan:0});emit(h.x,h.y+2,{n:2,color:'#fff',shape:'petal',spd:40,grav:-10,size:4,life:.6})}else{G.sfx('step',{on:'path',run:true});emit(h.x-Math.sign(h.vx)*26,h.y,{n:w==='dash'?5:2,color:'#fff6e2',shape:'dot',spd:80,ang:-1.57,spread:2.6,grav:60,size:6,life:.5})}};
+G.drawRide=(c,h,t)=>{const[w,s,seat,back,front]=G.MOUNTS[ride.sp],left=h.dir==='left'||h.dir!=='right'&&h.lastL,v=hypot(h.vx,h.vy);if(h.dir==='left')h.lastL=1;if(h.dir==='right')h.lastL=0;const go=min(1,v/200),lift=w==='fly'?(over?44:26)+sin(t*3)*5:w==='dash'?Math.abs(sin(h.walk*.9))*9*go:over?sin(t*2.4)*3-6:0,x=h.x,y=h.y-lift;
+ if(over&&w==='swim'){c.save();c.beginPath();c.rect(x-120,y-240,240,240+3);c.clip()}
+ c.save();c.translate(x,y);c.rotate((left?-1:1)*(w==='fly'?.07:w==='dash'?sin(h.walk*.9)*.05:.02)*go);const low=over&&w==='swim'?s*.2:0,sx=(left?1:-1)*back*s,sy=low-s*seat,man=()=>{c.save();if(front){c.beginPath();c.rect(sx-60,sy-90,120,92);c.clip()}G.drawHero(c,sx,sy+(front?13:0),60,{t,dir:left?'left':'right',walk:0,pose:'walk'});c.restore()};
+ if(!front)man();G.drawMon(c,ride.sp,0,low,s,{t:t*(1+go*.7),flip:!left,stage:ride.ver,gold:ride.gold,...G.look(ride)});if(front)man();c.restore();
+ if(over&&w==='swim'){c.restore();c.strokeStyle='#fff';c.lineCap='round';for(let i=0;i<2;i++){c.lineWidth=4-i;c.globalAlpha=.9-i*.35;c.beginPath();for(let j=-5;j<=5;j++)c.lineTo(x+j*(s*.09+i*3),h.y+i*7+sin(t*5+j*1.2+i)*3);c.stroke()}c.globalAlpha=1}};
+// ---- into the map ----
+const world=G.scenes.world,en0=world.enter,up0=world.update;
+world.enter=function(a){if(ride&&(!G.mon(ride.uid)||G.gigOf(ride.uid)||a?.side==='warp'||a?.zone&&!a.side))ride=null;else if(ride)ride=G.mon(ride.uid);over=false;const r=en0.call(this,a),d=this.debug();sync(d.Z);
+ const q=COVE[d.Z.id];if(q&&!d.wilds.some(w=>w.cove)){const lv=G.ZONES[d.Z.id].lv[1]+3,n=d.wilds.length;d.spawnMon(q.hi,[q.at[0]+q.at[2]*.45,q.at[1]+q.at[3]*.42],lv);const w=d.wilds[n];if(w)w.cove=1}
+ const b=document.querySelector('#wride');if(b){b.onclick=e=>{e.currentTarget.blur();G.sfx('click');G.toggleRide()}}btn();return r};
+const btn=()=>{const b=document.querySelector('#wride');if(!b)return;b.hidden=!G.mounts().length;b.textContent=ride?'Get off':'Ride';b.classList.toggle('sun',!!ride);b.closest('.wdock').parentNode.classList.toggle('canride',!b.hidden)};
+const rf0=world.refresh;world.refresh=function(){rf0.call(this);btn()};
+world.update=function(dt){const d=this.debug(),h=d.hero;if(h&&!d.lock&&!G.busy&&G.input.hit('ride'))G.toggleRide();up0.call(this,dt);if(G.scene!==world||!h)return;const z=d.Z,on=z.free(h.x,h.y,12);if(on)h.land={x:h.x,y:h.y};const o=!!ride&&!on;if(o!==over){over=o;if(way()==='swim'){G.sfx('splash');G.fx.emit({x:h.x-this.cam().x,y:h.y-this.cam().y,n:26,colors:['#fff','#bff0ff'],shape:'dot',spd:260,ang:-1.57,spread:1.8,grav:700,size:5,life:.7})}}
+ // charge!
+ const q=COVE[z.id];if(q?.rocks&&!G.S.flags['way_'+z.id])for(const[x,y]of q.rocks)if(hypot(h.x-x,h.y-y+14)<72){if(ride&&way()==='dash'&&hypot(h.vx,h.vy)>120){G.S.flags['way_'+z.id]=1;const cam=this.cam();G.sfx('crit',{type:'code',big:1.6});G.rumble([60,30,90]);G.fx.stop(.09);G.fx.shake(16);for(const[a,b]of q.rocks)G.fx.emit({x:a-cam.x,y:b-cam.y-26,n:30,shape:'shard',colors:z.id==='peaks'?['#c3cff5','#eef3ff']:['#b9a08a','#dcc7b0'],spd:420,grav:900,size:9,life:1.1});sync(z);G.toast('The way is open','good');G.save()}else if(!this.rockT||G.t-this.rockT>6){this.rockT=G.t;G.toast(ride&&way()==='dash'?'Take a run at it':'Boulders block the way. A charging model could break them')}break}};
+// tips and the model's page in the laptop
+const lid=G.scenes.lid,det0=lid.detail;lid.detail=function(){const h=det0.call(this),m=G.MOUNTS[this.det];return m?h.replace('</p></div>\n  <div class="dr">',`</p><p><b>Ride</b> ${G.WAYS[m[0]][0]}, ${G.WAYS[m[0]][1]}.</p></div>\n  <div class="dr">`):h};
+}

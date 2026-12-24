@@ -16,7 +16,7 @@ G.tween=(dur,fn,ease=G.ease.out)=>new Promise(r=>{tw.push({t:0,dur,fn,ease,r});f
 G.wait=s=>G.tween(s,()=>{});
 G.clearTweens=()=>{tw=[]};
 // ---- input ----
-const keys={},hit={};const map={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',Enter:'a',' ':'a',e:'a',E:'a',Escape:'b',Shift:'run',m:'menu',M:'menu',h:'home',H:'home',p:'prof',P:'prof',n:'map',N:'map'};
+const keys={},hit={};const map={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',Enter:'a',' ':'a',e:'a',E:'a',Escape:'b',Shift:'run',m:'menu',M:'menu',h:'home',H:'home',p:'prof',P:'prof',n:'map',N:'map',r:'ride',R:'ride'};
 const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
 addEventListener('keydown',e=>{if(typing())return;const k=map[e.key];if(!k)return;if(k==='a'&&document.activeElement?.tagName==='BUTTON')return;if(!keys[k])hit[k]=1;keys[k]=1;if(/Arrow| /.test(e.key))e.preventDefault()});
 addEventListener('keyup',e=>{const k=map[e.key];if(k)keys[k]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
@@ -71,7 +71,8 @@ function drawLid(c){if(lid<=.001)return;G.pixMark();const half=G.H/2,h=half*lid+
  c.save();c.translate(0,G.H-h);if(trip)G.drawTripBottom(c,trip,half);else G.drawKeys(c,half);c.restore();
  c.fillStyle=G.INK;c.fillRect(0,h-6,G.W,6);c.fillRect(0,G.H-h,G.W,6)}
 let last=0;
-function step(dt){G.t+=dt;if(stop>0){stop-=dt;dt*=.05}
+G.slow=1; // below 1 = slow motion, above 1 = a skipped scene running out fast
+function step(dt){G.t+=dt*Math.min(1,G.slow);if(stop>0){stop-=dt;dt*=.05}else dt=Math.min(.05,dt*G.slow)
  for(const w of[...tw]){w.t+=dt;const k=Math.min(1,w.t/w.dur);w.fn(w.ease(k));if(k>=1){tw=tw.filter(x=>x!==w);w.r()}}
  if(trip?.done){const n=performance.now();trip.k+=Math.min(.3,(n-(trip.at||n))/1000)/1.7;trip.at=n;if(trip.k>=1)trip.done()}else if(G.scene&&!G.paused)G.scene.update?.(dt);G.fx.update(dt);for(const k in hit)delete hit[k]}
 function render(){ctx.setTransform(G.px,0,0,G.px,0,0);ctx.save();if(shake>.3){const u=1/G.px,q=v=>Math.round(v/u)*u;ctx.translate(q(G.rand(-shake,shake)),q(G.rand(-shake,shake)))}if(lid<1)G.scene?.draw?.(ctx);if(!G.scene?.ownFx)G.fx.draw(ctx);ctx.restore();if(waves.length&&!G.pixWaves(waves))bend(ctx);if(flash){ctx.globalAlpha=flash.a*(1-flash.l/flash.d);ctx.fillStyle=flash.c;ctx.fillRect(0,0,G.W,G.H);ctx.globalAlpha=1}drawLid(ctx);G.pixFrame(ctx);G.pixText(lid)}
@@ -79,7 +80,7 @@ function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;try{step(dt);
 G.debugStep=(sec=1)=>{for(let i=0;i<sec*30;i++)step(1/30);render()}; // tests: advance time when the tab is hidden
 // ---- save ----
 const KEY='promptling-quest-1';
-G.fresh=()=>({v:1,started:false,lvl:1,xp:0,tokens:150,credits:30,party:[],mons:[],seen:{},caught:{},items:{ctxS:2,patch:2},boosts:{xp:0,tokens:0,catch:0,train:0},laptop:1,mission:0,prog:0,zone:'town',pos:null,racks:[null,null,null],side:{},sideDone:{},track:null,lair:{},egg:null,flags:{},stats:{battles:0,wins:0,catches:0},muted:false,gold:{},wear:null,closet:{},clock:0,tower:{best:0,run:null},uid:1});
+G.fresh=()=>({v:1,started:false,lvl:1,xp:0,tokens:150,credits:30,party:[],mons:[],seen:{},caught:{},items:{ctxS:2,patch:2},boosts:{xp:0,tokens:0,catch:0,train:0},laptop:1,mission:0,prog:0,zone:'town',pos:null,racks:[null,null,null],side:{},sideDone:{},track:null,lair:{},egg:null,flags:{},stats:{battles:0,wins:0,catches:0},muted:false,snd:{mus:80,sfx:80,voc:80,rum:1},gold:{},wear:null,closet:{},clock:0,tower:{best:0,run:null},uid:1});
 G.save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G.S))}catch(e){}};
 G.load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return Object.assign(G.fresh(),s)}catch(e){}return null};
 G.wipe=()=>{try{localStorage.removeItem(KEY)}catch(e){}G.S=G.fresh()};

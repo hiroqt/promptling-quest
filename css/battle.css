@@ -1,4 +1,5 @@
 .bt{position:absolute;inset:0;pointer-events:none}
+.bt.ko .bhud,.bt.ko .bpan{opacity:0;transition:opacity .12s}.bt.ko button{pointer-events:none}
 .bt button,.bt input,.bt .bres,.bt .bsub{pointer-events:auto}
 .bhud{position:absolute;background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);padding:8px 11px;width:min(330px,56vw);display:grid;gap:5px;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .25s}
 .bhud.f{left:12px;top:12px}.bhud.m{right:12px}
