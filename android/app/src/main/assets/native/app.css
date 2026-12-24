@@ -22,6 +22,12 @@ body .wmis p, body .wprog, body .wdir { font-size: 17px; }
 body .wmis p { max-height: 64px; overflow-y: auto; } /* three lines; the one longer text scrolls */
 body .wsb { font-size: 17px; min-height: 42px; margin-top: 5px; }
 body .wmin { width: 54px; height: 50px; }
+/* Side missions and the daily card share one line, so the quest box ends above the stick */
+body .wmis:not(.min) .wsb { width: calc(60% - 6px); height: 42px; display: inline-flex; vertical-align: top; align-items: center; justify-content: center; padding: 0 4px 4px; line-height: 1; }
+body .wmis:not(.min) .wsb[hidden] { display: none; }
+body .wmis:not(.min) .wsb + .wsb { width: 40%; margin-left: 6px; font-size: 16px; }
+body .wmis:not(.min) .wsb:has(+ [hidden]) { width: 100%; }
+body .wday .dpips { display: none; }
 body .wright { width: 204px; }
 body #wmap { width: 204px; height: 137px; }
 body .wmute { right: 214px; width: 56px; height: 56px; }
@@ -39,6 +45,12 @@ body .wbig { padding-left: calc(var(--safe-l, 0px) + 12px); padding-right: calc(
 
 /* The stick and the Act button do nothing while someone talks, and would stick out from behind the text */
 body:has(.dlg) :is(#pad, #abtn) { visibility: hidden; }
+
+/* Daily prompts: the three goals side by side, so the window fits without scrolling */
+body .modal:has(.dlist) { width: min(820px, 100%); }
+body .modal:has(.dlist) .dlist { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body .modal:has(.dlist) .dlist li { grid-template-columns: minmax(0, 1fr); align-content: space-between; justify-items: start; }
+body .modal:has(.dlist) .dlist .bar { width: 100%; }
 
 /* Battle: lower status panels, with the tags next to the name, so they do not cover the models */
 body .bhud { grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; padding: 6px 10px 11px; }
