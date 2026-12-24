@@ -394,7 +394,7 @@ const N={
 G.drawNPC=(c,kind,x,y,s,a={})=>{const o=N[kind]||N.town1;person(c,x,y,s*(o.size||1),{...a,t:(a.t??G.t)*(o.slow||1)},o)};
 
 // ---- laptop, screen facing the viewer. y = bottom of base, s = width ----
-G.drawLaptop=(c,x,y,s,o={})=>{const op=o.open??1,tier=o.tier||1,t=o.t??G.t,lines=o.lines||[],K=[0,{body:'#cdbcff',dk:'#9d86f0',key:'#fff',r:8,sh:62},{body:'#fff',dk:'#ff9bbb',key:'#ff4b7d',r:5,sh:64},{body:'#4a3f8f',dk:'#2d2466',key:'#8ff0ff',r:3,sh:64}][tier];
+G.drawLaptop=(c,x,y,s,o={})=>{const op=o.open??1,tier=o.tier||1,t=o.t??G.t,lines=o.lines||[],K=[0,{body:'#cdbcff',dk:'#9d86f0',key:'#fff',r:8,sh:62},{body:'#fff',dk:'#ff9bbb',key:'#ff4b7d',r:5,sh:64},{body:'#4a3f8f',dk:'#2d2466',key:'#8ff0ff',r:3,sh:64}][tier];if(o.gold)Object.assign(K,{body:'#ffd338',dk:'#e08a12',key:'#fff3b8'});
  c.save();c.translate(x,y);c.scale(s/100,s/100);c.lineJoin=c.lineCap='round';const lw=tier===2?2.2:2.8,H=K.sh*op,bt=-22;
  if(op>.3&&(o.glow??1)){const g=c.createRadialGradient(0,bt-H/2,10,0,bt-H/2,78);g.addColorStop(0,tier===3?'rgba(255,75,125,.55)':'rgba(143,240,255,.5)');g.addColorStop(1,'rgba(143,240,255,0)');c.save();c.globalAlpha*=(o.glow??1)*op*(.85+S(t*9)*.08);c.fillStyle=g;c.fillRect(-80,bt-H/2-80,160,160);c.restore()}
  if(tier===3)for(const q of[-1,1]){ // twin GPUs

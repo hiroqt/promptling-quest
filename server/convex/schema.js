@@ -9,6 +9,12 @@ const why=v.union(v.null(),...['ko','forfeit','timeout','left','draw'].map(s=>v.
 const jobId=v.union(v.id('_scheduled_functions'),v.null());
 export const move=v.union(v.object({t:v.literal('skill'),i:v.number()}),v.object({t:v.literal('ult')}),v.object({t:v.literal('swap'),i:v.number()}));
 
+const five=v.object({hp:v.number(),atk:v.number(),def:v.number(),spd:v.number(),ctx:v.number()});
+const traded=v.object({uid:v.number(),no:v.union(v.id('serials'),v.null()),lvl:v.number(),ver:v.number(),gold:v.boolean(),gene:v.number(),train:five,ranks:v.record(v.string(),v.number()),awake:v.boolean(),reb:v.number()});
+// one thing on a table: g is 'part:chip', 'thing:clover' or 'mon:sonnet'. m is only there for a model
+export const thing=v.object({g:v.string(),n:v.number(),m:v.union(traded,v.null())});
+export const want=v.object({g:v.string(),n:v.number(),lvl:v.number()});
+
 export default defineSchema({
  // key is the player's secret. No query may return it. matchId is the match that is being fought right now.
  players:defineTable({key:v.string(),name:v.string(),wins:v.number(),losses:v.number(),matchId:v.union(v.id('matches'),v.null())}).index('by_key',['key']),
@@ -30,6 +36,20 @@ export default defineSchema({
   ranked:v.optional(v.boolean())}), // from Find match, so it counts for the standings
  // One row per trainer who finished a ranked battle. Apart from players, so starting a match does not wake the standings.
  standings:defineTable({playerId:v.id('players'),name:v.string(),pts:v.number(),wins:v.number(),losses:v.number(),sp:v.string(),gold:v.boolean(),wear:v.any()}).index('by_player',['playerId']).index('by_pts',['pts']),
+ // ---- trading ----
+ // Two friends at a table. put = what each side gives, v goes up with every change, so nobody agrees to something older than what lies there.
+ tables:defineTable({code:v.string(),who:v.array(v.id('players')),names:v.array(v.string()),sid:v.array(v.string()),put:v.array(v.array(thing)),v:v.number(),ready:v.array(v.boolean()),ok:v.array(v.boolean()),say:v.array(v.union(v.object({n:v.number(),at:v.number()}),v.null())),state:v.union(v.literal('open'),v.literal('done'),v.literal('off')),host:v.id('players'),guest:v.union(v.id('players'),v.null()),since:v.number(),last:v.number()})
+  .index('by_code',['code']).index('by_host',['host','state']).index('by_guest',['guest','state']).index('by_state',['state','last']),
+ // The board. ref is made by the browser before it asks, so it can find out later what became of an offer.
+ offers:defineTable({ref:v.string(),owner:v.id('players'),sid:v.string(),name:v.string(),give:v.union(thing,v.null()),want:v.union(want,v.null()),state:v.union(v.literal('open'),v.literal('done'),v.literal('down'),v.literal('old')),by:v.union(v.id('players'),v.null()),since:v.number(),until:v.number()})
+  .index('by_ref',['ref']).index('by_owner',['owner','state']).index('by_state',['state','until']),
+ // Things on their way to a player. until is only set for presents.
+ parcels:defineTable({to:v.id('players'),from:v.string(),kind:v.union(v.literal('trade'),v.literal('board'),v.literal('gift')),things:v.array(thing),words:v.union(v.number(),v.null()),until:v.union(v.number(),v.null())}).index('by_to',['to']).index('by_until',['until']),
+ // Every traded model has a number and one holder: the number of the save it is in, so a copied or restored save cannot trade it again. null = on the board or on its way.
+ serials:defineTable({origin:v.string(),sp:v.string(),holder:v.union(v.string(),v.null())}).index('by_origin',['origin']),
+ // whom a player has fought or traded with, so presents only go to people they met
+ contacts:defineTable({me:v.id('players'),other:v.id('players'),how:v.union(v.literal('fight'),v.literal('trade')),at:v.number()}).index('by_me',['me','at']).index('by_pair',['me','other']).index('by_at',['at']),
+ quotas:defineTable({playerId:v.id('players'),day:v.number(),trades:v.number(),gifts:v.number(),got:v.number()}).index('by_player',['playerId']).index('by_day',['day']),
  lobby:defineTable({online:v.number(),searching:v.number()}),
  // bookkeeping of the background work. Apart from lobby, so it does not wake the lobby subscriptions.
  chores:defineTable({counted:v.number(),pending:v.number(),swept:v.number()})});

@@ -56,7 +56,12 @@ N.move=(turn,move)=>call('matches:move',{matchId:seenId,turn,move});
 N.forfeit=async()=>{const matchId=seenId||N.me?.matchId;if(matchId)await call('matches:forfeit',{matchId})};
 
 // ---- standings: one plain request, so looking neither loads the library nor counts as being in the arena ----
-N.standings=async()=>{const stop=new AbortController(),t=setTimeout(()=>stop.abort(),SLOW);try{const r=await fetch(G.NET_URL+'/api/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:'standings:view',args:{key:secret()},format:'json'}),signal:stop.signal}),v=await r.json();if(v.status!=='success')throw Error(v.errorMessage);return v.value}catch(e){console.warn('net standings',e);throw Error(e.name==='AbortError'||e.name==='TypeError'?NONE:'The server had a problem. Try again in a moment.')}finally{clearTimeout(t)}};
+// kind is 'query' or 'mutation'. An error says why in plain words. err.sure = the server refused, so nothing has happened there
+const http=async(kind,path,args={})=>{const stop=new AbortController(),t=setTimeout(()=>stop.abort(),SLOW),no=(m,o)=>Object.assign(Error(m),o);try{const r=await fetch(`${G.NET_URL}/api/${kind}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,args:{key:secret(),...args},format:'json'}),signal:stop.signal}),v=await r.json();if(v.status==='success')return v.value;
+  if(typeof v.errorData?.message==='string')throw no(v.errorData.message,{sure:true,code:v.errorData.code});if(/could not find/i.test(v.errorMessage||''))throw no('Trading is not switched on yet. Come back soon.',{sure:true,code:'missing'});throw Error(v.errorMessage||'No answer')}
+ catch(e){if(e.sure)throw e;console.warn('net '+path,e);throw Error(e.name==='AbortError'||e.name==='TypeError'?NONE:'The server had a problem. Try again in a moment.')}finally{clearTimeout(t)}};
+N.ask=(path,args)=>http('query',path,args);N.tell=(path,args)=>http('mutation',path,args);
+N.standings=()=>N.ask('standings:view');
 
 // ---- models fight online at one level, without training, so a long save is no head start ----
 N.team=()=>G.party().filter(m=>!G.RARE.includes(m.sp)).map(m=>({sp:m.sp,gold:!!m.gold}));

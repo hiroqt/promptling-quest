@@ -28,7 +28,17 @@ Then go to <http://localhost:4173>.
 - **Online Arena.** Battle a real person: find a match, or send a friend a room code. There are no bots. Every model fights at level 50 and your save is not touched. The standings board next to the Arena shows who is leading.
 - **Data Center** for training stats and skills and upgrading a model's version.
 - **Breeding Center** where 2 to 4 models produce a new one that can be a tier stronger. The egg and the hatching scene change with the model inside.
-- **Store** for context, credits, 2x boosts and laptops. It only uses currency earned in the game.
+- **Penny's Store** with search, a basket and a wish list. Eight shelves change every day, the same for everyone, and whatever you miss comes back within a month. Penny also buys spare parts, plug-ins and models you caught twice, and you can help the store grow to level 10. It only uses currency earned in the game.
+- **Things to save for** that only change how the game looks: a golden laptop, star trails, a statue in town, gold rims for trophies, a second floor and a garden.
+- **Rare finds.** 24 things that only turn up in a storm, at night or in other special places. The odds are open, and after enough tries a find is certain. They fill the finder's book and build ten legendary plug-ins.
+- **Boss marks and relics.** Beat a map boss again for marks. Ten marks buy its relic, and a hard fight leaves two.
+- **Phishing.** Type the right answer to a fake mail and pull the fish out. 20 kinds on six maps with water.
+- **Data crystals** on fourteen maps. A model of the right type breaks them, and they are back the next day.
+- **Traders on the road.** Six traders move to new maps every 20 minutes. They swap instead of selling, and show better things the more they trust you.
+- **Night market.** Three of seven stalls open at the fountain after sunset.
+- **Talk the price down.** Type a line to a trader, well and fast, for up to 20% off.
+- **Your own stall.** Put out six things with a price. Townspeople buy while you play and while you are away.
+- **Trading post.** Trade with a friend at a table with a code, pin offers on the trade board, and send a small present a day. It opens after the second story boss. There is no free chat, only fixed phrases.
 - **A page for every model.** Two plug-in slots (20 plug-ins), a taught skill, outfits, bond hearts, and five mastery stars that unlock a title and a gold frame. At level 100 a model can awaken, or retrain from level 1 and come back 5% stronger, up to five times.
 - **Personal stories** for 12 models, three chapters each. The last chapter teaches a skill no other model has.
 - **Team-up ultimates.** Ten pairs share a special attack when both are in your party.
@@ -113,9 +123,15 @@ Plain JavaScript, CSS and canvas. The one library is the Convex client in `js/ve
 | `js/weather.js` | Weather: who comes out and how it looks |
 | `js/ride.js` | Riding and the hidden corners |
 | `js/home.js`, `css/more.css` | Your house and its furniture. The styles cover these five files |
+| `js/goods.js` | Everything you can own: goods, prices, daily stock, store levels, rare finds, relics, legendary plug-ins |
+| `js/shop.js`, `css/shop.css` | Penny's Store. The styles cover all of the screens from here to the trading post |
+| `js/hunt.js` | Finder's book, data crystals and phishing |
+| `js/traders.js` | Traders on the road, night market, haggling and your own stall |
+| `js/swaplist.js` | What may be traded online. The server reads it too |
+| `js/swap.js` | Trading post: friend table, board, presents and parcels |
 | `js/net.js`, `js/net-config.js` | Connection to the online server |
 | `js/arena.js`, `css/arena.css` | Online arena: lobby, search, match found, friend rooms |
 | `js/standings.js` | Arena standings: podium and list |
-| `server/` | Online server: matchmaking, battle rules and standings |
+| `server/` | Online server: matchmaking, battle rules, standings and trading |
 | `android/` | Android app; see [android/README.md](android/README.md) |
 | `js/title.js` | Title screen |

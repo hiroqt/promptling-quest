@@ -2,12 +2,13 @@
 {
 const {INK,wide,bar,top,fillPlus:fill,cost,stock,view,cred}=G.ui,{sin,cos,min,max,PI}=Math,TAU=PI*2,box=(c,x,y,w,h,f,l=3)=>{c.fillStyle=INK;c.fillRect(x-l,y-l,w+l*2,h+l*2);c.fillStyle=f;c.fillRect(x,y,w,h)};
 let L;
-const CRAFT=[['plug','Plug-ins'],['fit','Outfits'],['egg','Rare eggs']];
+const CRAFT=[['plug','Plug-ins'],['fit','Outfits'],['egg','Eggs'],['leg','Legendary']];
 G.scenes.works={
  enter(a={}){this.from=a.from||'world';this.tab=a.tab||this.tab||'plug';this.hit=0;G.music('center');L=G.layer(`<div class="hub worksv">${top('Parts Workshop','')}<section class="panel hpanel"><div class="tabs ttabs"></div><div class="bscroll scrolly"></div></section></div>`);
   L.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||G.busy)return;const S=G.S,a=b.dataset.a,v=b.dataset.v;G.sfx('click');if(a==='back')return G.go(this.from);if(a==='tab'){this.tab=v;return this.render(true)}
    if(a==='plug'&&G.canPay(G.PLUGS[v].cost)){G.payParts(G.PLUGS[v].cost);G.givePlug(v);this.done(G.PLUGS[v].name+' is ready')}
    if(a==='fit'&&!G.FITS[v].raid&&!S.fits[v]&&G.canPay(G.FITS[v].cost)){G.payParts(G.FITS[v].cost);S.fits[v]=1;this.done(G.FITS[v].name+' is ready to wear')}
+   if(a==='leg'&&G.makeLegend(v))this.done(G.PLUGS[v].name+' is ready');
    if(a==='egg'){if(S.egg)return;if(!await G.modal(`<h2>Build a ${G.EGGS[v].name.toLowerCase()}?</h2><p>${G.EGGS[v].desc} It hatches at the Breeding Center after 45 seconds.</p>`,[['Not yet',0],['Build it',1,'hot']]))return;if(G.craftEgg(v))this.done('Your egg is warming at the Breeding Center')}
    this.render()};this.render()},
  done(t){this.hit=1;G.save();G.sfx('upgrade');G.toast(t,'good');const{w,h}=view();G.fx.emit({x:w/2,y:h*.62,n:40,spd:380,life:1,size:7,shape:'square',grav:500,colors:['#ffd338','#fff','#ff8a1f']})},
@@ -16,7 +17,8 @@ G.scenes.works={
   const card=(ic,n,d,c,a,id,ok,t)=>`<div class="wcard">${ic}<div><b>${n}</b><small>${d}</small><span class="hch">${c?cost(c):''}</span></div><button class="btn ${ok?'hot':''}" data-a="${a}" data-v="${id}" ${ok?'':'disabled'}>${t}</button></div>`,lead=G.party()[0];
   B.innerHTML=this.tab==='plug'?`<p>Beaten models drop parts. Chat and code models drop chips, video and voice models cables, image and science models shards.</p>${Object.values(G.PLUGS).map(p=>{const n=(S.plugs[p.id]||0)+S.mons.filter(m=>m.plug?.includes(p.id)).length;return card(`<span data-pg="${p.id}"></span>`,p.name+(n?`, ${n}`:''),p.desc,p.cost,'plug',p.id,G.canPay(p.cost),'Build')}).join('')}`
   :this.tab==='fit'?`<p>One piece dresses all your models. Raid bosses hand out the rest.</p>${Object.values(G.FITS).sort((a,b)=>(a.raid||0)-(b.raid||0)).map(f=>{const o=S.fits[f.id],r=f.raid&&G.RAIDS.find(q=>q.fit===f.id);return card(`<span data-sp="${lead.sp}" data-s="64" data-st="${lead.ver}" data-fit="${['hat','face','neck'].map(s=>s===f.slot?f.id:'').join(',')}"></span>`,f.name,f.raid?`Prize for beating ${r.name}.`:G.FITSLOT[f.slot]==='Neck'?'Worn around the neck.':G.FITSLOT[f.slot]==='Hats'?'Worn on the head.':'Worn over the eyes.',o||f.raid?null:f.cost,'fit',f.id,!o&&!f.raid&&G.canPay(f.cost),o?'Yours':f.raid?'Raid prize':'Build')}).join('')}`
-  :`<p>${S.egg?'An egg is already warming at the Breeding Center. Hatch it first.':'The model inside is a surprise.'}</p>${Object.entries(G.EGGS).map(([id,q])=>card(`<span class="eg" style="--c:${q.col}"></span>`,q.name,q.desc,q.cost,'egg',id,!S.egg&&G.canPay(q.cost),'Build')).join('')}`;fill(R);B.scrollTop=y},
+  :this.tab==='leg'?`<p>Ten plug-ins that change how you fight. Each one takes three rare finds and 30 of every part. They do not work in the Arena.</p>${G.LEGEND.map(id=>{const p=G.PLUGS[id],n=(S.plugs[id]||0)+S.mons.filter(m=>m.plug?.includes(id)).length;return card(`<span data-pg="${id}"></span>`,p.name+(n?`, ${n}`:''),`${p.desc}</small><span class="hch lneed">${Object.keys(p.finds).map(f=>`<span class="chip ${G.goodHave('thing:'+f)?'':'no'}"><i data-gd="thing:${f}" data-s="24"></i>${G.THINGS[f].name}</span>`).join('')}</span><small>`,p.cost,'leg',id,G.canLegend(id),'Build')}).join('')}`
+  :`<p>${S.egg?'An egg is already warming at the Breeding Center. Hatch it first.':'The model inside is a surprise.'}</p>${Object.entries(G.EGGS).map(([id,q])=>card(`<span class="eg" style="--c:${q.col}"></span>`,q.name,q.desc,q.cost,'egg',id,!S.egg&&G.canPay(q.cost),'Build')).join('')}`;fill(R);G.fillGoods(R);B.scrollTop=y},
  exit(){L=null},update(dt){this.hit=max(0,this.hit-dt*1.6);if(G.input.hit('b')&&!G.busy)G.go(this.from)},
  // a bench, a soldering arm and the parts on a belt
  draw(c){const t=G.t,{w,h}=view(),W=G.W,H=G.H,fy=h*.78,k=min(1,w/520);c.fillStyle='#ff9a3d';c.fillRect(0,0,W,H);c.fillStyle='#ffb52b';for(let x=0;x<W;x+=64)for(let y=0;y<fy;y+=64)c.fillRect(x+4,y+4,56,56);
