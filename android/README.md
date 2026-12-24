@@ -9,7 +9,7 @@ It always runs in landscape and fills the whole screen. `bridge.js` zooms the pa
 Copy `dist/promptling-quest-<version>.apk` to a phone (Android 8 or newer), open it and allow installing from that source. Or, with USB debugging on:
 
 ```bash
-adb install -r dist/promptling-quest-1.0.8.apk
+adb install -r dist/promptling-quest-1.0.9.apk
 ```
 
 ## Build it
