@@ -5,7 +5,7 @@ const NONE={hat:'No hat',face:'Nothing',shoes:'Barefoot',back:'Nothing',neck:'No
 // where each slot sits on the body: centre height and how much of the body the thumbnail shows (people are 100 units tall)
 const CROP={hair:[-72,56],hat:[-80,66],face:[-65,44],top:[-38,52],legs:[-20,46],shoes:[-9,34],back:[-46,96],neck:[-52,58]};
 const thumbs=new Map(),plain={skin:1,hair:null,hat:null,face:null,top:['tee',19],legs:['jeans',20],shoes:['sneaks',19],back:null,neck:null};
-const thumb=(it,dye,fit,z=72)=>{const f={...plain,skin:fit.skin,[it.slot]:[it.id,dye]};if(it.slot!=='hair')f.hair=fit.hair;const k=[it.id,dye,fit.skin,it.slot==='hair'?'':f.hair,z].join();let v=thumbs.get(k);if(!v){if(thumbs.size>700)thumbs.clear();const[cy,h]=CROP[it.slot],s=z/h*100,n=Math.round(z/2);v=document.createElement('canvas');v.width=v.height=n;v.style.cssText=`width:${z}px;height:${z}px`;const c=v.getContext('2d',{willReadFrequently:true});c.scale(n/z,n/z);G.drawHero(c,z/2,z/2-cy*s/100,s,{t:.2,dir:it.slot==='back'?'up':'down',fit:f});thumbs.set(k,v)}return v};
+const thumb=G.wearThumb=(it,dye,fit,z=72)=>{const f={...plain,skin:fit.skin,[it.slot]:[it.id,dye]};if(it.slot!=='hair')f.hair=fit.hair;const k=[it.id,dye,fit.skin,it.slot==='hair'?'':f.hair,z].join();let v=thumbs.get(k);if(!v){if(thumbs.size>700)thumbs.clear();const[cy,h]=CROP[it.slot],s=z/h*100,n=Math.round(z/2);v=document.createElement('canvas');v.width=v.height=n;v.style.cssText=`width:${z}px;height:${z}px`;const c=v.getContext('2d',{willReadFrequently:true});c.scale(n/z,n/z);G.drawHero(c,z/2,z/2-cy*s/100,s,{t:.2,dir:it.slot==='back'?'up':'down',fit:f});thumbs.set(k,v)}return v};
 const face=(skin,fit,z=64)=>{const n=z/2,v=document.createElement('canvas');v.width=v.height=n;v.style.cssText=`width:${z}px;height:${z}px`;const c=v.getContext('2d',{willReadFrequently:true});c.scale(.5,.5);G.drawHero(c,z/2,z*1.86,z*1.75,{t:.2,dir:'down',fit:{...fit,skin,hat:null,face:null}});return v};
 // ================= Threads =================
 let L;
@@ -25,7 +25,7 @@ const T=G.scenes.threads={
   if(a==='off'){f[G.WEAR[v].slot]=worn()[G.WEAR[v].slot];G.sfx('click')}
   if(a==='mine'){this.mine=!this.mine;G.sfx('click')}
   if(a==='reset'){this.fit=worn();G.sfx('whoosh')}
-  if(a==='rand'){const own=this.mine||this.home;for(const s in G.SLOTS){const l=Object.values(G.WEAR).filter(i=>i.slot===s&&(!own||G.owns(i.id))),i=G.pick(l);f[s]=s in NONE&&s!=='shoes'&&Math.random()<.4||!i?null:[i.id,i.fixed?i.dye:Math.random()*G.DYE.length|0];if(f[s])this.dye[i.id]=f[s][1]}this.puff(f.top[1]);this.spin=4;G.sfx('whoosh')}
+  if(a==='rand'){const own=this.mine||this.home;for(const s in G.SLOTS){const l=Object.values(G.WEAR).filter(i=>i.slot===s&&(own?G.owns(i.id):!i.from)),i=G.pick(l);f[s]=s in NONE&&s!=='shoes'&&Math.random()<.4||!i?null:[i.id,i.fixed?i.dye:Math.random()*G.DYE.length|0];if(f[s])this.dye[i.id]=f[s][1]}this.puff(f.top[1]);this.spin=4;G.sfx('whoosh')}
   if(a==='turn'){this.face=(this.face+ +v+4)%4;G.sfx('blip')}
   if(a==='pose'){this.pose=v;G.sfx('click')}
   if(a==='buy')this.buy();this.render()},
@@ -42,7 +42,7 @@ const T=G.scenes.threads={
   // the shelf
   const g=Q('.twear'),y=g.scrollTop,cur=f[sl];
   if(sl==='skin'){g.innerHTML=`<div class="tgrid">${G.SKINS.map((c,i)=>`<button class="tcard ${f.skin===i?'on':''}" data-a="skin" data-v="${i}" aria-pressed="${f.skin===i}" aria-label="Skin ${i+1}"></button>`).join('')}</div>`;g.querySelectorAll('.tcard').forEach((b,i)=>b.append(face(i,f)))}
-  else{const l=Object.values(G.WEAR).filter(i=>i.slot===sl&&(!this.mine||G.owns(i.id)));
+  else{const l=Object.values(G.WEAR).filter(i=>i.slot===sl&&(G.owns(i.id)||!this.mine&&!i.from));
    g.innerHTML=`<div class="tgrid">${sl in NONE?`<button class="tcard ${cur?'':'on'}" data-a="try" data-v="" aria-pressed="${!cur}"><span class="tno"></span><b>${NONE[sl]}</b></button>`:''}${l.map(i=>{const o=G.owns(i.id),on=cur?.[0]===i.id;return`<button class="tcard ${on?'on':''}" data-a="try" data-v="${i.id}" aria-pressed="${on}"><span data-w="${i.id}"></span><b>${i.name}</b><small class="${o?'own':i.cur}">${o?i.price?'Owned':'Free':`${i.price} ${i.cur}`}</small></button>`}).join('')}</div>${this.home?'<p class="fine">Threads in Bootstrap Town sells more.</p>':''}`;
    g.querySelectorAll('[data-w]').forEach(e=>{const i=G.WEAR[e.dataset.w];e.append(thumb(i,cur?.[0]===i.id?cur[1]:this.dye[i.id]??i.dye,f))})}
   g.scrollTop=y;

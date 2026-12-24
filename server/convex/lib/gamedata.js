@@ -1,9 +1,13 @@
-// GENERATED from js/data.js and js/models.js. Do not edit. Rebuild: cd server && npm run data
+// GENERATED from js/data.js, js/models.js and js/swaplist.js. Do not edit. Rebuild: cd server && npm run data
 // rank = reasoning effort 1 to 6. The numbers in base and pow are the ones the game uses.
 // gene = online handicap on hp, atk, def and spd, found by scripts/balance.mjs. G.stats reads it as m.gene.
 export const VER_MUL=[1,1.15,1.32,1.5];
 export const BEATS={"speed":"logic","logic":"code","code":"vision","vision":"language","language":"speed"};
 export const RARE=["agi","maxim"];
+// what may be traded, and how many of it at once. gifts and words are the small daily presents
+export const GOODS={"item:ctxS":50,"item:ctxM":50,"item:ctxL":50,"item:patch":50,"item:patchL":50,"item:cola":50,"item:volt":50,"item:charm":50,"item:line":50,"item:warm":50,"item:tea":50,"item:guide":50,"item:kit":50,"item:seed":50,"item:x2xp":50,"item:x2tok":50,"item:x2catch":50,"item:x2train":50,"part:chip":99,"part:cable":99,"part:shard":99,"thing:core":20,"thing:shell":20,"thing:feather":20,"thing:lens":20,"thing:ink":20,"thing:clover":20,"thing:knot":20,"thing:glass":20,"thing:bell":20,"thing:pick":20,"thing:slate":20,"thing:frame":20,"thing:gear":20,"thing:clip":20,"thing:crown":20,"thing:stamp":20,"thing:deep":20,"thing:seal":20,"thing:pearl":20,"thing:geode":20,"thing:star":20,"thing:pixel":20,"thing:scroll":20,"thing:yolk":20,"thing:f_coupon":20,"thing:f_survey":20,"thing:f_update":20,"thing:f_typo":20,"thing:f_gpu":20,"thing:f_parcel":20,"thing:f_pw":20,"thing:f_invoice":20,"thing:f_bank":20,"thing:f_lotto":20,"thing:f_boss":20,"thing:f_cloud":20,"thing:f_refund":20,"thing:f_heart":20,"thing:f_coins":20,"thing:f_card":20,"thing:f_robot":20,"thing:f_heir":20,"thing:f_final":20,"thing:f_prince":20,"plug:web":5,"plug:calc":5,"plug:mem":5,"plug:code":5,"plug:voice":5,"plug:camera":5,"plug:solver":5,"plug:turbo":5,"plug:gpu":5,"plug:firewall":5,"plug:fan":5,"plug:battery":5,"plug:buffer":5,"plug:cache":5,"plug:autosave":5,"plug:antiv":5,"plug:spark":5,"plug:dice":5,"plug:leech":5,"plug:tutor":5};
+export const GIFTS=[["item:patch",3],["item:ctxS",3],["item:cola",2],["item:tea",1],["item:patchL",2],["item:kit",2],["item:warm",1],["item:line",2],["item:x2xp",1],["item:x2tok",1],["item:x2catch",1],["item:x2train",1],["item:charm",1],["part:chip",5],["part:cable",5],["part:shard",5],["thing:f_coupon",2],["thing:f_typo",1],["thing:f_gpu",1],["thing:f_pw",1]];
+export const WORDS=12,SAYS=10;
 export const SKILLS={
   "chat":{"type":"language","kind":"dmg","pow":38,"acc":1,"cost":0},
   "s_haiku":{"type":"language","kind":"multi","pow":70,"acc":0.97,"cost":16},

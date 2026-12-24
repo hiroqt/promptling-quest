@@ -120,7 +120,7 @@ const outside=()=>!!B&&!B.pvp&&!B.own&&!B.floor;
 G.scenes.battle={ownFx:true,outside,
  enter(a){if(a.kind==='pvp')return pvEnter(a);const S=G.S,party=a.crew||G.party();let lead=party.find(m=>m.hp>0);if(!lead){G.healAll();lead=party[0]}
   const team=a.team?.length?a.team:[a.enemy||G.makeMon('haiku',3)];
-  B={kind:a.kind||'wild',id:a.id,floor:a.floor||0,big:!!a.big,lair:a.lair&&{zone:a.lair,...G.BOSSES[a.lair],again:G.badge(a.lair)},...base(),team,ei:0,zone:a.zone||S.zone,catchable:a.kind==='wild'||a.kind===undefined||!!a.catchable,start:party.slice(),own:a.own||null,crew:a.crew||null};
+  B={kind:a.kind||'wild',id:a.id,floor:a.floor||0,big:!!a.big,lair:a.lair&&{zone:a.lair,...G.BOSSES[a.lair],again:G.badge(a.lair),hard:!!a.hard},...base(),team,ei:0,zone:a.zone||S.zone,catchable:a.kind==='wild'||a.kind===undefined||!!a.catchable,start:party.slice(),own:a.own||null,crew:a.crew||null};
   B.me=edge(F0(lead,'me'));B.foe=edge(F0(team[0],'foe'));S.seen[team[0].sp]=1;S.stats.battles++;
   L=G.layer(`<div class="bt"><div class="bhud f off"></div><div class="bhud m off"></div><div class="bpan"><div class="bsay" aria-live="polite"></div><div class="bgrid"></div></div></div>`);
   L.addEventListener('click',onClick);addEventListener('keydown',onKey);actions(false);hud();lay();B.foe.al=0;B.me.lx=-G.W*.6;B.cam.x=G.W/2;B.cam.y=B.AH*.55;
@@ -147,7 +147,7 @@ G.scenes.battle={ownFx:true,outside,
   if(!B.cine){if(B.npc)G.drawNPC(c,B.npc,W*(B.wide?.92:.94),B.foe.by-6,hs*.95,{t:G.t,dir:'left',mood:B.foe.m.hp/G.stats(B.foe.m).hp<=.3?'worried':'fierce',pose:B.foe.cmd?'point':undefined,pointK:B.foe.cmd?Math.min(1,(G.t-B.foe.cmd)*7):0});if(B.rival)pvRival(c,hs*.95);const low=B.me.m.hp/G.stats(B.me.m).hp<=.3;G.drawHero(c,hx,hy,h.s,{t:G.t,dir:'right',pose:h.pose!=='idle'?h.pose:B.me.cmd?'point':undefined,pointK:B.me.cmd?Math.min(1,(G.t-B.me.cmd)*7):0,mood:B.me.cmd||h.pose==='typing'?'fierce':low?'worried':undefined})}
   rings(c,false);if(!B.foe.behind)drawF(c,B.foe);rings(c,true);drawF(c,B.me);
   if(B.dark>0){c.globalAlpha=B.dark;c.fillStyle='#0b0420';c.fillRect(-80,-80,W+160,H+160);c.globalAlpha=1;if(B.lap)G.glow(c,B.lap.x,B.lap.y-B.lap.s*.2,B.lap.s*1.25,G.EFFORT[G.sp(B.foe.m).effort].color,B.dark*.8)}
-  if(B.lap){const l=B.lap;l.x=W*(B.wide?.4:.42);l.s=Math.min(B.size*1.15,W*.4);l.y=G.lerp(B.AH+300,B.AH*(B.top?.99:.64),l.k);c.save();c.translate(l.x,l.y);c.rotate(l.r||0);G.drawLaptop(c,0,0,l.s,{open:l.open,lines:l.screen,tier:G.S.laptop,t:G.t});c.restore()}
+  if(B.lap){const l=B.lap;l.x=W*(B.wide?.4:.42);l.s=Math.min(B.size*1.15,W*.4);l.y=G.lerp(B.AH+300,B.AH*(B.top?.99:.64),l.k);c.save();c.translate(l.x,l.y);c.rotate(l.r||0);G.drawLaptop(c,0,0,l.s,{open:l.open,lines:l.screen,tier:G.S.laptop,gold:G.S.big?.lapOn,t:G.t});c.restore()}
   if(B.foe.behind)drawF(c,B.foe);
   for(const v of B.vis)if(v.z===1){c.save();v.draw(c,Math.round(v.k*v.n)/v.n);c.restore()}
   if(!B.cine&&!B.lap){weather(c,1);if(outside())G.wx?.air(c,W,B.AH,B.cx,0,.8)}

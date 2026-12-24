@@ -48,12 +48,13 @@ const P={
   box(c,-52,-128,104,130,[16,16,0,0],'#fff');box(c,-42,-116,40,118,[10,0,0,0],'#1fb6dc');box(c,2,-116,40,118,[0,10,0,0],'#1fb6dc');poly(c,[-36,-20,-14,-108,-6,-108,-28,-20],'rgba(255,255,255,.45)',0);
   for(const s of[-1,1]){box(c,s*140-52,-262,104,52,10,'#f3efff');ball(c,s*140,-236,21,21,'#24155c')}
   box(c,-112,-250,224,50,14,'#ffd338');word(c,'Data Center',0,-224,25,INK,'#fff',0)}),
- store:()=>spr('store',310,290,155,276,c=>{
-  box(c,-128,-168,256,170,14,'#fff1d6');box(c,-128,-34,256,36,[0,0,14,14],'#ffb52b',0);box(c,-128,-168,256,170,14,null);
+ store:v=>spr('store'+(v=v||0),330,340,165,326,c=>{const M=['#ff4b7d','#7a4dff','#1fb6dc','#ffb52b'][v];if(v>2){box(c,-92,-306,184,70,12,'#ffd338');for(const x of[-70,-32,6,44])box(c,x,-292,26,34,[10,10,0,0],'#8ff0ff',3);poly(c,[-100,-300,0,-326,100,-300],'#ff4b7d')}if(v>1)for(const s of[-1,1])box(c,s*142-14,-140,28,142,6,'#ffd9a3');
+  box(c,-128,-168,256,170,14,'#fff1d6');box(c,-128,-34,256,36,[0,0,14,14],v>2?'#ff4b7d':'#ffb52b',0);box(c,-128,-168,256,170,14,null);
   box(c,-108,-104,118,66,8,'#bff0ff');[['#25a9f5',-94],['#7a4dff',-64],['#ff4b7d',-34]].forEach(([k,x])=>{box(c,x,-76,24,36,4,k,3);box(c,x+5,-70,14,8,2,'#fff',0)});
   box(c,34,-106,68,108,[12,12,0,0],'#ff4b7d');box(c,44,-94,48,44,8,'#ffe3ec',3);ball(c,92,-36,4,4,'#ffd338',2);
-  for(let i=0;i<8;i++){c.beginPath();c.moveTo(-124+i*31,-176);c.lineTo(-93+i*31,-176);const x0=-144+i*36,x1=x0+36;c.lineTo(x1,-124);c.arc((x0+x1)/2,-124,18,0,Math.PI);c.closePath();ink(c,i%2?'#fff':'#ff4b7d',3)}
-  box(c,-78,-242,156,56,16,'#1fb6dc');word(c,'Store',0,-213,32,'#fff',INK,7)}),
+  for(let i=0;i<8;i++){c.beginPath();c.moveTo(-124+i*31,-176);c.lineTo(-93+i*31,-176);const x0=-144+i*36,x1=x0+36;c.lineTo(x1,-124);c.arc((x0+x1)/2,-124,18,0,Math.PI);c.closePath();ink(c,i%2?'#fff':M,3)}
+  if(v)for(const s of[-1,1]){box(c,s*108-13,-20,26,20,4,'#a84a3a',3);for(const q of[-8,0,8])ball(c,s*108+q,-26-(q?0:8),7,7,q?'#ff62b0':'#4fd37f',2.5)}
+  box(c,-78,-242,156,56,16,v>2?'#7a4dff':v>1?'#ff4b7d':'#1fb6dc');word(c,'Store',0,-213,32,v>2?'#ffd338':'#fff',INK,7);if(v)for(let i=0;i<=v;i++)ball(c,-v*9+i*18,-248,6,6,'#ffd338',3)}),
  // arena: two stands around a ring, one screen, two doors that face each other
  arena:()=>spr('arena',350,290,175,276,c=>{
   ball(c,0,-30,158,46,'#a894f0');
@@ -332,8 +333,8 @@ async function lair(){const id=Z.id,b=G.BOSSES[id],w=G.lairWait(id);
  if(w)return G.talk([[b.name,`The arena is quiet. ${b.name} returns after ${w} more battle${w>1?'s':''}.`]]);
  if(!G.party().some(x=>x.hp>0))return G.talk([[b.name,'Your models are out of HP. Repair them in town, then come back.']]);
  const m=G.lairMon(id),best=Math.max(...G.party().map(x=>x.lvl)),n=G.party().filter(x=>x.hp>0).length;
- const go=await G.talk([[b.name,b.say],[b.name,`Level ${m.lvl} ${G.SPECIES[b.sp].name}. ${best<m.lvl-3?'That is well above your team. Come back stronger, or be very brave.':n<3?'It is much tougher than a wild model. A fuller party would help.':'Beat it and it joins you at this level.'}`]],[['Fight',1,'hot'],['Not yet',0]]);
- if(go){savePos();G.sfx('encounter');G.fx.flash('#ff4b7d',1,.5);G.fx.shake(14);G.fx.wave(...scr(Z.lair.x,Z.lair.y-60),G.W*.7,34,.8);for(let i=0;i<3;i++){const[x,y]=scr(Z.lair.x,Z.lair.y-60);G.fx.ring(x,y,160+i*110,i%2?'#fff':b.color,16,.5+i*.12)}await G.wait(.45);G.go('battle',{kind:'boss',id:'lair_'+id,lair:id,team:[m],zone:id})}}
+ const go=await G.talk([[b.name,b.say],[b.name,`Level ${m.lvl} ${G.SPECIES[b.sp].name}. ${best<m.lvl-3?'That is well above your team. Come back stronger, or be very brave.':n<3?'It is much tougher than a wild model. A fuller party would help.':'Beat it and it joins you at this level.'}`]],G.badge(id)?[['Fight',1,'hot'],['Hard, 2 marks',2],['Not yet',0]]:[['Fight',1,'hot'],['Not yet',0]]);
+ if(go){if(go===2){m.lvl=Math.min(G.CAP,m.lvl+12);m.hp=G.stats(m).hp}savePos();G.sfx('encounter');G.fx.flash('#ff4b7d',1,.5);G.fx.shake(14);G.fx.wave(...scr(Z.lair.x,Z.lair.y-60),G.W*.7,34,.8);for(let i=0;i<3;i++){const[x,y]=scr(Z.lair.x,Z.lair.y-60);G.fx.ring(x,y,160+i*110,i%2?'#fff':b.color,16,.5+i*.12)}await G.wait(.45);G.go('battle',{kind:'boss',id:'lair_'+id,lair:id,hard:go===2,team:[m],zone:id})}}
 function openChest(i){const id=Z.id,k=`chest_${id}${i}`,p=Z.d.chests[i];if(S.flags[k])return G.toast('This chest is empty');S.flags[k]=1;const q=ORDER.indexOf(id),tok=80+q*170,cr=15+q*15,it=[['patch',2],['ctxL',1],['x2tok',1],['x2xp',1],['x2catch',1],['seed',1]][(q*3+i*2)%6];S.tokens+=tok;S.credits+=cr;S.items[it[0]]=(S.items[it[0]]||0)+it[1];G.event('chest',{zone:id});const[x,y]=scr(p[0],p[1]-34);G.sfx('coin');G.sfx('upgrade');G.fx.ring(x,y,90,'#ffd338',12);G.fx.emit({x,y,n:44,shape:'star',ang:-1.57,spread:1.6,spd:380,grav:700,colors:['#ffd338','#fff','#ff4b7d']});G.toast(`${tok} tokens, ${cr} credits and ${it[1]} x ${G.ITEMS[it[0]].name}`,'good');G.sideNotice();G.save();hud()}
 const lostHere=()=>Z.d.lost&&G.SIDE.find(m=>m.on==='rescue'&&m.r.mon[0]===Z.d.lost[0]&&G.sideOpen(m)&&!S.side[m.id]);
 async function rescue(){const m=lostHere();if(!m)return;const[sp]=Z.d.lost;await G.talk([[G.SPECIES[sp].name,sp==='phi'?'I followed a butterfly and then the page numbers stopped making sense. Are you from the meadow?':'Every direction is uphill. I have been optimising for three days. Please pull.'],[G.SPECIES[sp].name,'Claim the mission in your laptop and I will come with you.']]);G.event('rescue',{id:m.id==='phi'?'phi':'gpt'});G.sfx('heal');hud()}

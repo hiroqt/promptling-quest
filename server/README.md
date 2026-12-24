@@ -23,6 +23,7 @@ npm test
 - `test/parity.test.js` runs the real code of `js/core.js` and `js/battle.js` next to the server's rules and compares every number. If it fails after a change to the game, change `convex/lib/rules.js` too.
 - `test/rules.test.js` covers the battle engine and plays 5,000 random battles.
 - `test/backend.test.js` covers the queue, rooms, moves, clocks and cleaning up.
+- `test/trade.test.js` covers the trading table, the board, presents, parcels and cleaning up.
 - `test/balance.test.js` fails when rarity decides fights again.
 
 After changing models or skills in `js/data.js` or `js/models.js`, run `npm run balance` (a few minutes) and deploy again. `npm run data` alone copies the numbers without a new balance.
@@ -36,6 +37,15 @@ Offline, a model one effort rank higher nearly always wins. Online every species
 Everyone starts with 1,000 points. The winner of a battle takes points from the loser: 16 between equals, more for beating somebody higher. Only battles from Find match count. Friend rooms and draws do not. The rules are in `convex/lib/ranking.js`.
 
 `npm run smoke` plays a Find match battle, so run it only against a local server. On the live one it would put two test trainers on the board.
+
+## Trading
+
+A trade never lives in a browser. Both sides describe what they give, and the server moves everything in one step. What a player gets waits as a parcel until their game has put it in the save.
+
+- **One number, one holder.** Every model that is traded gets a number, and the server knows which save holds it. A copied or restored save cannot trade the same model again. Parts, finds and items are only counted, so a changed save can still invent those. The limits below keep that small.
+- **Limits.** Five trades a day per player, three offers on the board for three days, one present a day. They are at the top of `convex/lib/deals.js`.
+- **What may be traded** is in `js/swaplist.js`. Run `npm run data` after a change and deploy again.
+- **Lost connections.** The game sets things aside before it asks the server. If no answer comes, it asks `trades:settle` later what happened, and only then gives them back or lets them go.
 
 ## Put it online
 
@@ -58,6 +68,9 @@ For a copy on your own account:
 | `convex/queue.js`, `convex/rooms.js` | Searching, and friend rooms with a code |
 | `convex/matches.js` | What a player sees, moves, forfeit, the turn clock, disconnects |
 | `convex/standings.js`, `convex/lib/ranking.js` | The standings, and how points are won |
+| `convex/trades.js`, `convex/board.js` | Trading with a friend, and the trade board |
+| `convex/gifts.js`, `convex/parcels.js` | A present a day, and things on their way to a player |
+| `convex/lib/deals.js` | What may be traded, who holds which model, daily limits |
 | `convex/lobby.js` | Player counts and cleaning up |
 | `convex/lib/match.js` | Pairing, starting and ending a match. All waiting times are at the top |
 | `convex/lib/rules.js` | The battle engine, without any database |

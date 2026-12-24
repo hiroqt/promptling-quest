@@ -1,6 +1,7 @@
 import {internalMutation,query} from './_generated/server.js';
 import {internal} from './_generated/api.js';
 import {ALIVE,counted,DROP,lastSeen,roomOpen,SEEN} from './lib/common.js';
+import {sweepDeals} from './lib/deals.js';
 
 export const status=query({args:{},handler:async ctx=>{const l=await ctx.db.query('lobby').first();return{online:l?.online??0,searching:l?.searching??0}}});
 
@@ -15,4 +16,5 @@ export const sweep=internalMutation({args:{},handler:async ctx=>{const now=Date.
  const tk=await ctx.db.query('tickets').withIndex('by_since',q=>q.lt('since',now-DROP)).take(N);let gone=0;for(const t of tk)if(t.mode==='room'?!roomOpen(t,now):now-await lastSeen(ctx,t.playerId)>=DROP){await ctx.db.delete(t._id);gone++}full||=gone===N;
  // Matches delete themselves. This one is for a match that broke, so its players are not locked in it for ever.
  const ms=await ctx.db.query('matches').withIndex('by_creation_time',q=>q.lt('_creationTime',now-6*3600000)).take(20);for(const m of ms){for(const id of m.players){const p=await ctx.db.get(id);if(p?.matchId===m._id)await ctx.db.patch(id,{matchId:null})}await ctx.db.delete(m._id)}full||=ms.length===20;
+ full=await sweepDeals(ctx,now,N)||full;
  if(full)await ctx.scheduler.runAfter(1000,internal.lobby.sweep,{})}});

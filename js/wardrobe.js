@@ -71,6 +71,17 @@ H('fez','Fez',110,'Red',(c,v,k,o)=>{F(c,poly(-13,-82,-10,-100,10,-100,13,-82),k.
 H('straw','Farmer hat',130,'Amber',(c,v,k)=>{F(c,el(0,-80,32,7.5),k.m);F(c,rr(-14,-99,28,20,6),k.m);L(c,4,'#d3263e',-14,-84,14,-84);L(c,2,k.d,18,-80,27,-84)},{cover:1});
 H('sleep','Night cap',100,'Navy',(c,v,k,o)=>{F(c,blob(-20,-76,-14,-98,8,-102,28,-84,34+o.w*2,-66,22,-76,20,-76),k.m);for(const[x,y]of[[-6,-88],[8,-92],[18,-82]])flat(c,star(x,y,3.6,0,5,.45),'#ffd338');F(c,el(34+o.w*2,-64,5.5,5.5),'#ffd338')},{cover:1});
 H('clipper','Paperclip hat','400c','Steel',(c,v,k,o)=>{c.save();c.translate(0,-98);c.rotate(S(o.t*2)*.08);const p=c=>{c.moveTo(-8,14);c.lineTo(-8,-10);c.arc(0,-10,8,PI,0);c.lineTo(8,8);c.arc(2.5,8,5.5,0,PI);c.lineTo(-3,-7);c.arc(0,-7,3,PI,0);c.lineTo(3,4)};line(c,8.5,INK,p);line(c,4,k.m,p);c.restore()},{tall:1});
+// ---------- only at Penny's Store, the night market or as a prize (it.from): see goods.js ----------
+H('fishhat','Fish hat',900,'Orange',(c,v,k,o)=>{const q=S(o.t*4)*3;F(c,blob(16,-86,34,-98+q,34,-76+q),k.d);F(c,el(0,-86,24,12),k.m);if(v!=='up'){flat(c,el(-15,-88,3.4,3.6),'#fff');flat(c,el(-16,-88,1.8,2),INK)}F(c,blob(-2,-96,6,-108,12,-95),k.d,{lw:3})},{cover:1,from:'penny'});
+H('gpuhat','GPU on the head',1400,'Steel',(c,v,k,o)=>{F(c,rr(-29,-100,58,22,3),k.m);for(const q of[-1,1]){F(c,el(q*14,-89,8.5,8.5),INK,{lw:2,shade:false});for(let i=0;i<4;i++){const a=o.t*12+i*PI/2;limb(c,2.4,'#8ff0ff',q*14,-89,q*14+C(a)*6,-89+S(a)*6)}}},{cover:1,from:'penny'});
+H('umbrella','Umbrella hat',800,'Blue',(c,v,k)=>{limb(c,3,'#fff',0,-88,0,-108);F(c,c=>{c.arc(0,-104,31,PI,0);c.closePath()},k.m);inside(c,c=>{c.arc(0,-104,31,PI,0);c.closePath()},c=>{for(const q of[-1,1])flat(c,blob(q*6,-140,q*6,-103,q*19,-103,q*16,-126),k.l)})},{tall:1,from:'penny'});
+H('cloudhat','Pet cloud',1100,'White',(c,v,k,o)=>{const y=-112+S(o.t*2)*2;for(const[x,r]of[[-14,10],[14,10],[0,14]])F(c,el(x,y-(x?0:4),r,r*.8),k.m,{lw:3.4});if(v!=='up'){flat(c,el(-5,y,1.8,2.4),INK);flat(c,el(5,y,1.8,2.4),INK)}for(let i=0;i<3;i++)L(c,2.4,'#25a9f5',-10+i*10,y+13+((o.t*20+i*7)%9),-10+i*10,y+17+((o.t*20+i*7)%9))},{tall:1,from:'penny'});
+H('cursor','Giant cursor',950,'White',(c,v,k,o)=>{const y=S(o.t*3)*2;F(c,poly(-10,-124+y,-10,-92+y,-3,-99+y,3,-88+y,9,-92+y,3,-102+y,13,-103+y),k.m)},{tall:1,from:'penny'});
+H('pizza','Pizza slice',600,'Yellow',(c,v,k)=>{F(c,poly(-24,-104,24,-104,0,-72),k.m);F(c,rr(-27,-112,54,10,5),'#c98348');for(const[x,y]of[[-9,-96],[9,-97],[0,-86]])flat(c,el(x,y,4,3.6),'#ff4b7d')},{cover:1,from:'penny'});
+H('tvhat','TV head',1600,'Violet',(c,v,k,o)=>{F(c,rr(-29,-94,58,46,7),k.m);if(v!=='up'){const x=side(v)?-24:-21;F(c,rr(x,-87,side(v)?34:42,32,4),'#24155c',{lw:3,shade:false});const b=(o.t%3)<.15?1:6;for(const q of[-1,1])flat(c,rr(x+(side(v)?14:18)+q*8,-77+(6-b)/2,5,b,1),'#8ff0ff');flat(c,rr(x+12,-63,14,3,1),'#8ff0ff')}for(const q of[-1,1])limb(c,2.6,k.d,0,-94,q*13,-110)},{full:1,mask:1,from:'penny'});
+H('pennybow','Penny bow',500,'Yellow',(c,v,k)=>{for(const q of[-1,1])F(c,blob(0,-93,q*22,-106,q*24,-80),k.m);F(c,el(0,-93,5.5,5.5),k.d,{lw:3})},{from:'penny'});
+H('moonhat','Moon hat',1800,'Yellow',(c,v,k,o)=>{const y=-110+S(o.t*2)*2;c.save();c.globalAlpha*=.35;flat(c,el(0,y,27,27),'#fff3b8');c.restore();F(c,c=>{c.arc(0,y,17,.9,5.4);c.arc(8,y,12,4.9,1.4,true);c.closePath()},k.m);flat(c,star(13,y-4,5,.4),'#fff')},{tall:1,from:'night'});
+H('finder','Finder\'s hat',0,'Sand',(c,v,k,o)=>{F(c,blob(-15,-80,-15,-99,0,-104,15,-99,15,-80),k.m);F(c,el(0,-80,30,7),k.m);L(c,4.5,'#d3263e',-14,-86,14,-86);if(v!=='up'){F(c,el(side(v)?-9:9,-95,7,7),'#8ff0ff',{lw:3,shade:false});flat(c,el(side(v)?-11:7,-97,2,2),'#fff')}},{cover:1,from:'prize'});
 // ---------- face ----------
 const X=(id,name,price,dye,draw,o={})=>W('face',id,name,price,dye,{draw,...o}),ex=v=>side(v)?[-11]:[-8.5,8.5],bridge=(c,v,k,y=-65)=>{if(v==='down')L(c,3,k,-2,y,2,y);if(side(v))L(c,3,k,-4,y,14,y-1)};
 X('round','Round glasses',80,'Black',(c,v,k)=>{for(const x of ex(v)){flat(c,el(x,-64,7.6,7.6),'#dff8ff',.25);line(c,5,INK,el(x,-64,7.6,7.6));line(c,2.4,k.m,el(x,-64,7.6,7.6))}bridge(c,v,INK)});
@@ -171,7 +182,7 @@ Q('boa','Feather boa',240,'Violet',(c,v,k,o)=>{for(let i=0;i<8;i++)F(c,el(-17+i*
 Q('ruff','Ruff collar',170,'White',(c,v,k)=>{for(let i=0;i<8;i++)F(c,el(-18+i*5.2,-49+Math.sin(i*.45)*3,4.6,7),i%2?k.d:k.m,{lw:2.8,shade:false})});Q('steth','Stethoscope',120,'Steel',(c,v,k)=>{if(v==='up')return;const x=side(v)?-4:0;line(c,6,INK,c=>{c.moveTo(x-10,-50);c.quadraticCurveTo(x-8,-34,x,-34);c.quadraticCurveTo(x+8,-34,x+10,-50)});line(c,2.8,k.m,c=>{c.moveTo(x-10,-50);c.quadraticCurveTo(x-8,-34,x,-34);c.quadraticCurveTo(x+8,-34,x+10,-50)});F(c,el(x,-30,4.6,4.6),k.l,{lw:2.8})});Q('earr','Star earrings',110,'Yellow',(c,v,k)=>{if(v!=='up')for(const x of side(v)?[5]:[-20,20])F(c,star(x,-54,5.4,0,5,.45),k.m,{lw:2.6,shade:false})},{over:1});
 // ================= dressing =================
 G.WEAR0={skin:1,hair:['tuft',8],hat:null,face:null,top:['hoodie',0],legs:['jeans',12],shoes:['sneaks',19],back:['pack',11],neck:['phones',4]};
-G.wearFree=id=>!!G.WEAR[id]&&!G.WEAR[id].price;
+G.wearFree=id=>!!G.WEAR[id]&&!G.WEAR[id].price&&!G.WEAR[id].from;
 const pal=i=>{const m=(G.DYE[i]||G.DYE[0])[1],q=parseInt(m.slice(1),16),l=((q>>16)*.3+(q>>8&255)*.59+(q&255)*.11)/255;return{m,d:mix(m,INK,.3),l:l>.92?'#e4def8':mix(m,'#ffffff',.38),x:l>.8?'#ff4b7d':'#ffffff'}};
 G.dye=pal;
 const get=(f,s)=>{const q=f[s];if(!q||!G.WEAR[q[0]]||G.WEAR[q[0]].slot!==s)return null;return{...pal(q[1]),it:G.WEAR[q[0]]}};
@@ -182,14 +193,14 @@ const dressed=(c,x,y,s,a,f,extra={})=>{const skin=G.SKINS[f.skin]||G.SKINS[1],I=
   foot:shoes?.it.foot?(c,x,y,sd,q,t)=>shoes.it.foot(c,x,y,sd,q,t,shoes):null,leg_:lg.it.leg&&!T.gown?(c,x,y,X,Y,q)=>lg.it.leg(c,x,y,X,Y,q,lg):null,skirt:lg.it.skirt&&!T.gown?(c,v,w,t)=>lg.it.skirt(c,v,lg,X(w,t)):null,
   back:(c,v,w,t)=>{back?.it.draw(c,v,back,X(w,t))},behind:(c,v,w,t)=>{if(hair&&!hat?.it.full)hair.it.back?.(c,v,hair,X(w,t))},
   body(c,v,w,t){const o=X(w,t);T.body?.(c,v,k,o);back?.it.front?.(c,v,back,o);if(neck&&!neck.it.over)neck.it.draw(c,v,neck,o)},hat:head,
-  front(c,v,w,t){extra.front?.(c,v,w,t);const tap=i=>Math.max(0,S(t*26+i*2.4))*3.2,hand=(x,y)=>F(c,el(x,y,4.8,4.4),skin,{lw:3.6,shade:false}),cp=q=>{if(ts==='short')F(c,el(q*17,-42,7,6),T.arm||k.m,{lw:3.6})};
+  front(c,v,w,t){const LP=a.gl?['#ffd338','#f0a51c']:['#cdbcff','#9d86f0'];extra.front?.(c,v,w,t);const tap=i=>Math.max(0,S(t*26+i*2.4))*3.2,hand=(x,y)=>F(c,el(x,y,4.8,4.4),skin,{lw:3.6,shade:false}),cp=q=>{if(ts==='short')F(c,el(q*17,-42,7,6),T.arm||k.m,{lw:3.6})};
    if(cheer){const by=-108-Math.abs(S(t*8))*4;for(const q of[-1,1]){limb(c,9,arm,q*16,-43,q*28,-66,q*18,by+14);cp(q)}lidBack(c,0,by+16,44,28);for(const q of[-1,1])hand(q*20,by+13);return}
    if(!typ)return;
-   if(v==='down'){flat(c,el(0,-60,25,13),'#9ff3ff',.3+S(t*13)*.07);for(const q of[-1,1]){limb(c,9,arm,q*17,-43,q*28,-32,q*22,-24);cp(q)}A.form(c,rr(-24,-25,48,6,3),'#9d86f0',{lw:4,shade:false});lidBack(c,0,-23,42,25);hand(-24,-25-tap(0));hand(24,-25-tap(1))}
-   else if(side(v)){flat(c,poly(-34,-50,-12,-76,-6,-52,-14,-32),'#9ff3ff',.45+S(t*13)*.08);limb(c,5,'#cdbcff',-33,-31,-42,-54);line(c,2.5,'#9ff3ff',c=>{c.moveTo(-31.5,-34);c.lineTo(-39,-52)});A.form(c,rr(-35,-32,26,5.5,2.5),'#9d86f0',{lw:4,shade:false});limb(c,9,arm,1,-43,2,-32,-13,-35);hand(-17,-36-tap(0));hand(-25,-36-tap(1))}
-   else{flat(c,el(24,-62,24,20),'#9ff3ff',.35);A.form(c,rr(6,-76,36,27,4),'#cdbcff',{lw:4});flat(c,rr(10,-72,28,19,2),'#2a1460');for(let i=0;i<3;i++)line(c,2.4,['#4fd37f','#ffd338','#9ff3ff'][i],c=>{c.moveTo(13,-67+i*5);c.lineTo(17+((t*14+i*7)%17),-67+i*5)});A.form(c,rr(3,-49,42,6,3),'#9d86f0',{lw:4,shade:false});limb(c,9,arm,16,-42,22,-36,20,-44);hand(20,-48-tap(0));hand(33,-48-tap(1))}}})};
+   if(v==='down'){flat(c,el(0,-60,25,13),'#9ff3ff',.3+S(t*13)*.07);for(const q of[-1,1]){limb(c,9,arm,q*17,-43,q*28,-32,q*22,-24);cp(q)}A.form(c,rr(-24,-25,48,6,3),LP[1],{lw:4,shade:false});lidBack(c,0,-23,42,25);hand(-24,-25-tap(0));hand(24,-25-tap(1))}
+   else if(side(v)){flat(c,poly(-34,-50,-12,-76,-6,-52,-14,-32),'#9ff3ff',.45+S(t*13)*.08);limb(c,5,LP[0],-33,-31,-42,-54);line(c,2.5,'#9ff3ff',c=>{c.moveTo(-31.5,-34);c.lineTo(-39,-52)});A.form(c,rr(-35,-32,26,5.5,2.5),LP[1],{lw:4,shade:false});limb(c,9,arm,1,-43,2,-32,-13,-35);hand(-17,-36-tap(0));hand(-25,-36-tap(1))}
+   else{flat(c,el(24,-62,24,20),'#9ff3ff',.35);A.form(c,rr(6,-76,36,27,4),LP[0],{lw:4});flat(c,rr(10,-72,28,19,2),'#2a1460');for(let i=0;i<3;i++)line(c,2.4,['#4fd37f','#ffd338','#9ff3ff'][i],c=>{c.moveTo(13,-67+i*5);c.lineTo(17+((t*14+i*7)%17),-67+i*5)});A.form(c,rr(3,-49,42,6,3),LP[1],{lw:4,shade:false});limb(c,9,arm,16,-42,22,-36,20,-44);hand(20,-48-tap(0));hand(33,-48-tap(1))}}})};
 const hero=G.person('hero',(k,s,a)=>dressed(k,0,0,s,a,a.fit));
-G.drawHero=(c,x,y,s,a={})=>hero(c,x,y,s,{...a,fit:a.fit||G.S?.wear||G.WEAR0});
+G.drawHero=(c,x,y,s,a={})=>hero(c,x,y,s,{...a,gl:!a.fit&&G.S?.big?.lapOn?1:0,fit:a.fit||G.S?.wear||G.WEAR0});
 // story characters who shop here too: G.CAST[id]={fit, size, ...rig settings}. story.js holds the list
 G.CAST={};G.castFits();
 {const N=G.drawNPC,by={};G.drawNPC=(c,kind,x,y,s,a={})=>{const q=G.CAST[kind];if(!q)return N(c,kind,x,y,s,a);const{fit,size,...ex}=q;(by[kind]??=G.person('cast_'+kind,(k,z,b)=>dressed(k,0,0,z,b,fit,ex)))(c,x,y,s*(size||1),a)}}

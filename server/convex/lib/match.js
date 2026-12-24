@@ -3,6 +3,7 @@ import {internal} from '../_generated/api.js';
 import {avgRank,create,playMs,resolve,stop,TEAM_MAX} from './rules.js';
 import {ALIVE,DROP,dropTicket,lastSeen,recount} from './common.js';
 import {rank} from './ranking.js';
+import {met} from './deals.js';
 
 export const INTRO=12000,CHOOSE=20000,REPLACE=15000,GRACE=1000,AWAY=12000,LEFT=30000,KEEP=1800000;
 // a move that was sent in time may arrive a little late, so the server waits a moment longer than the clock shows
@@ -13,6 +14,7 @@ export async function startMatch(ctx,a,b,now,ranked=false){const both=[a,b],pl=a
  const id=await ctx.db.insert('matches',{players:pl.map(p=>p._id),who:pl.map((p,s)=>({name:p.name,wear:both[s].wear,wins:p.wins,losses:p.losses})),state,pend:[null,null],turn:1,deadline,log:[],slow:[0,0],away:[false,false],timer:null,ranked});
  await ctx.db.patch(id,{timer:await arm(ctx,id,1,deadline)});await ctx.scheduler.runAfter(AWAY,internal.matches.watch,{matchId:id});
  for(const p of pl){await dropTicket(ctx,p._id);await ctx.db.patch(p._id,{matchId:id})}
+ await met(ctx,pl[0]._id,pl[1]._id,'fight',now);
  await recount(ctx,now,true);return id}
 
 // stores the result of a turn, or of an end that came from outside
