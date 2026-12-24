@@ -56,6 +56,13 @@
       if (!G?.scene) return false;
       if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) document.activeElement.blur();
 
+      // The box where you talk a price down listens for Escape in its own text field.
+      const haggle = document.querySelector('.hagv input');
+      if (haggle) {
+        haggle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        return true;
+      }
+
       // A dialog or conversation: press its safe answer. One that needs a real choice stays open.
       const open = [...document.querySelectorAll('.modalwrap, .dlg')].pop();
       if (open) {
