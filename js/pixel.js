@@ -81,12 +81,15 @@ const[t1,tc1]=mk();
 // golden models: every pixel moves onto a dark-to-light gold ramp by its brightness
 const GOLD=[[38,31,17,71],[70,150,78,10],[105,224,138,0],[140,255,183,0],[185,255,211,56],[230,255,226,122],[256,255,255,255]].map(([m,r,g,b])=>[m,(255<<24|b<<16|g<<8|r)>>>0]);
 const gild=(c,W)=>{const im=c.getImageData(0,0,W,W),d=new Uint32Array(im.data.buffer);for(let i=0;i<d.length;i++){const p=d[i];if(p>>>24<128)continue;const l=(p&255)*.3+(p>>8&255)*.59+(p>>16&255)*.11;d[i]=GOLD.find(g=>l<g[0])[1]}c.putImageData(im,0,0)};
+// awakened models: the same trick with a ramp of their own, moved onto the palette first
+const tone=(c,W,ramp)=>{const r=ramp.map(h=>{const v=parseInt(h.slice(1),16);return P[at(v>>16,v>>8&255,v&255)]}),im=c.getImageData(0,0,W,W),d=new Uint32Array(im.data.buffer);for(let i=0;i<d.length;i++){const p=d[i];if(p>>>24<128)continue;const l=(p&255)*.3+(p>>8&255)*.59+(p>>16&255)*.11;d[i]=r[l<38?0:l<76?1:l<116?2:l<158?3:l<205?4:5]}c.putImageData(im,0,0)};
 // paint one sprite: px art pixels tall on a square of side(px), feet at foot(px)
 const side=px=>Math.ceil(px*2.4)+4,foot=px=>[Math.round(px*1.2)+2,Math.round(px*1.75)+2];
 G.pixBuild=(px,s,fn,o={})=>{const f=px/s,W=side(px),[ox,oy]=foot(px),v=document.createElement('canvas');v.width=v.height=W;const n=px>240?1:px>64?2:3,D=W*n,vc=v.getContext('2d',{willReadFrequently:true});if(off.height<D||off.width<D){off.width=off.height=of2.width=of2.height=D}
   oc.setTransform(1,0,0,1,0,0);oc.globalCompositeOperation='source-over';oc.globalAlpha=1;oc.clearRect(0,0,D,D);oc.setTransform(f*n,0,0,f*n,ox*n,oy*n);G.noGlow=true;fn(oc,px*n/100);G.noGlow=false;oc.setTransform(1,0,0,1,0,0);oc.globalAlpha=1;
   if(px>40&&!o.sil){const g=o2.createRadialGradient(D*.33,D*.3,0,D*.45,D*.45,D*.52);g.addColorStop(0,'#fff6d8');g.addColorStop(.42,'#8f8a96');g.addColorStop(1,'#3a1a86');tint(o2,off,D,D,g);oc.globalCompositeOperation='overlay';oc.globalAlpha=.4;oc.drawImage(of2,0,0,D,D,0,0,D,D);oc.globalCompositeOperation='source-over';oc.globalAlpha=1}
-  reduce(oc,W,W,n,vc,px<60);if(o.gold&&!o.sil)gild(vc,W);
+  reduce(oc,W,W,n,vc,px<60);if(o.awake&&!o.sil)tone(vc,W,o.awake);if(o.gold&&!o.sil)gild(vc,W);
+  if(o.top){oc.setTransform(f*n,0,0,f*n,ox*n,oy*n);G.noGlow=true;o.top(oc,px*n/100);G.noGlow=false;oc.setTransform(1,0,0,1,0,0);oc.globalAlpha=1;const[tv,tc]=mk();tv.width=tv.height=W;reduce(oc,W,W,n,tc,px<60);vc.drawImage(tv,0,0)}
   if(o.rim&&!o.sil&&!o.sticker){tint(o2,v,W,W,o.rim);o2.globalCompositeOperation='destination-out';const d=px>70?2:1;o2.drawImage(v,d*(o.side||1),d);vc.drawImage(of2,0,0,W,W,0,0,W,W)}
   if(o.sil||o.white){tint(o2,v,W,W,o.sil||'#ffffff');vc.clearRect(0,0,W,W);vc.drawImage(of2,0,0,W,W,0,0,W,W)}
   if(o.sticker){if(t1.height<W||t1.width<W)t1.width=t1.height=W;tc1.clearRect(0,0,t1.width,t1.width);const r=Math.max(1,Math.round(px*.03));tint(o2,v,W,W,'#1f1147');for(const[a,b]of[[0,r+1],[0,r+2]])for(let i=-r;i<=r;i++)tc1.drawImage(of2,0,0,W,W,a+i,b,W,W);tint(o2,v,W,W,'#ffffff');for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)if(Math.abs(i)+Math.abs(j)<=r*1.5)tc1.drawImage(of2,0,0,W,W,i,j,W,W);tc1.drawImage(v,0,0);vc.clearRect(0,0,W,W);vc.drawImage(t1,0,0,W,W,0,0,W,W)}
@@ -115,8 +118,8 @@ const find=(key,who,way,px,job,o)=>{const tone=(o.sil||'')+(o.white?1:0),w=who+w
 const any=new Map(); // character -> the way it was last seen, so a turn never leaves a gap
 // key: everything that changes the picture. fn(ctx,artPixelsPer100Units) paints with feet at 0,0. o: rim,side,sticker,sil,white,gold
 // job: [who, size, options] for the worker, only for characters on the live screen
-G.sprite=(c,key,x,y,s,fn,o={},job)=>{const m=c.getTransform(),z=Math.hypot(m.a,m.b),px=Math.max(7,Math.round(s*z)),look=`${o.rim||''}|${o.side||1}|${o.sticker?1:0}|${o.gold?1:0}`;key=`${key}|${px}|${look}|${o.sil||''}|${o.white?1:0}`;let e;
- if(ready&&job&&c===G.ctx&&!here.has(name(job))){e=find(key,`${name(job)}|${job[2].stage||0}|${o.rim||''}|${o.sticker?1:0}|${o.gold?1:0}|`,(job[2].dir||'')+(job[2].flip?1:0),px,job,o);if(!e)return}
+G.sprite=(c,key,x,y,s,fn,o={},job)=>{const m=c.getTransform(),z=Math.hypot(m.a,m.b),px=Math.max(7,Math.round(s*z)),look=`${o.rim||''}|${o.side||1}|${o.sticker?1:0}|${o.gold?1:0}|${o.awake?1:0}`;key=`${key}|${px}|${look}|${o.sil||''}|${o.white?1:0}`;let e;
+ if(ready&&job&&c===G.ctx&&!here.has(name(job))){e=find(key,`${name(job)}|${job[2].stage||0}|${o.rim||''}|${o.sticker?1:0}|${o.gold?1:0}|${job[2].fit||''}|${job[2].awake?1:0}|`,(job[2].dir||'')+(job[2].flip?1:0),px,job,o);if(!e)return}
  else{e=cache.get(key);if(e){cache.delete(key);cache.set(key,e)}else e=keep(key,{v:G.pixBuild(px,s,fn,o),px,who:key})}
  const f=e.px/s,[ox,oy]=foot(e.px);
  c.save();c.imageSmoothingEnabled=false;if(e.px===px&&Math.abs(m.b)<1e-3&&Math.abs(m.a-m.d)<.002*z&&m.a>0){c.setTransform(1,0,0,1,0,0);c.drawImage(e.v,Math.round(m.e+x*m.a)-ox,Math.round(m.f+y*m.d)-oy)}else{c.translate(x,y);c.scale(1/f,1/f);c.drawImage(e.v,-ox,-oy)}c.restore()};

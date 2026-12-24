@@ -173,6 +173,7 @@ Q('ruff','Ruff collar',170,'White',(c,v,k)=>{for(let i=0;i<8;i++)F(c,el(-18+i*5.
 G.WEAR0={skin:1,hair:['tuft',8],hat:null,face:null,top:['hoodie',0],legs:['jeans',12],shoes:['sneaks',19],back:['pack',11],neck:['phones',4]};
 G.wearFree=id=>!!G.WEAR[id]&&!G.WEAR[id].price;
 const pal=i=>{const m=(G.DYE[i]||G.DYE[0])[1],q=parseInt(m.slice(1),16),l=((q>>16)*.3+(q>>8&255)*.59+(q&255)*.11)/255;return{m,d:mix(m,INK,.3),l:l>.92?'#e4def8':mix(m,'#ffffff',.38),x:l>.8?'#ff4b7d':'#ffffff'}};
+G.dye=pal;
 const get=(f,s)=>{const q=f[s];if(!q||!G.WEAR[q[0]]||G.WEAR[q[0]].slot!==s)return null;return{...pal(q[1]),it:G.WEAR[q[0]]}};
 // o.mood, o.pose and the rest pass straight to the rig. extra = rig settings for story characters
 const dressed=(c,x,y,s,a,f,extra={})=>{const skin=G.SKINS[f.skin]||G.SKINS[1],I={};for(const k in G.SLOTS){I[k]=get(f,k);if(I[k])I[k].skin=skin}const{hair,hat,face,top,legs,shoes,back,neck}=I,T=top?.it||G.WEAR.tee,k=top||{...pal(19),skin},ts=T.sleeve||'long',arm=ts==='long'?T.arm||k.m:skin,lg=legs||{...pal(12),it:{},skin},X=(w,t)=>({w,t,a,hat:hat?.it}),typ=a.pose==='typing',cheer=a.pose==='cheer',bare=T.gown||lg.it.bare;
