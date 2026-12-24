@@ -8,7 +8,10 @@
  * @module
  */
 
+import type * as board from "../board.js";
+import type * as gifts from "../gifts.js";
 import type * as lib_common from "../lib/common.js";
+import type * as lib_deals from "../lib/deals.js";
 import type * as lib_gamedata from "../lib/gamedata.js";
 import type * as lib_match from "../lib/match.js";
 import type * as lib_names from "../lib/names.js";
@@ -16,10 +19,12 @@ import type * as lib_ranking from "../lib/ranking.js";
 import type * as lib_rules from "../lib/rules.js";
 import type * as lobby from "../lobby.js";
 import type * as matches from "../matches.js";
+import type * as parcels from "../parcels.js";
 import type * as players from "../players.js";
 import type * as queue from "../queue.js";
 import type * as rooms from "../rooms.js";
 import type * as standings from "../standings.js";
+import type * as trades from "../trades.js";
 
 import type {
   ApiFromModules,
@@ -28,7 +33,10 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  board: typeof board;
+  gifts: typeof gifts;
   "lib/common": typeof lib_common;
+  "lib/deals": typeof lib_deals;
   "lib/gamedata": typeof lib_gamedata;
   "lib/match": typeof lib_match;
   "lib/names": typeof lib_names;
@@ -36,10 +44,12 @@ declare const fullApi: ApiFromModules<{
   "lib/rules": typeof lib_rules;
   lobby: typeof lobby;
   matches: typeof matches;
+  parcels: typeof parcels;
   players: typeof players;
   queue: typeof queue;
   rooms: typeof rooms;
   standings: typeof standings;
+  trades: typeof trades;
 }>;
 
 /**
