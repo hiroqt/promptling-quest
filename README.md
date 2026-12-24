@@ -39,7 +39,7 @@ Then go to <http://localhost:4173>.
 - **Trainer classes.** Engineer, Researcher or Artist, with 12 upgrades each.
 - **The last hit.** The hit that beats a boss, a trainer or an online rival gets a close-up in slow motion, a K.O. and a bow from the winner. Tap to skip it.
 - **Weather.** Rain, fog, wind and storms change every five minutes. Twelve models only come out in one kind of weather, and puddles mirror whoever walks past.
-- **Ride your models.** Twelve models carry you: some swim, some fly, some charge through boulders. Six maps have a hidden corner with a guardian and a treasure chest.
+- **Ride your lead model.** The first model in your party carries you, the way its body would. Ground models run, hop, stomp or slither and break boulders. Models with wings flap and glide over everything. Sea models swim. Six maps have a hidden corner with a guardian and a treasure chest.
 - **Your house.** Walk around, pet your models and decorate with 67 pieces. Badges stand on the shelf as trophies, and every boss leaves a piece of furniture.
 - **Daily prompts.** Three small goals a day from a list of 45, and a gift box for all three. Every seventh box brings a golden egg. Missed days cost nothing.
 - **Sound mixer.** Separate sliders for music, effects and voices. Android phones shake a little on big hits.
@@ -56,7 +56,7 @@ Then go to <http://localhost:4173>.
 | Open your profile | P, or click your level |
 | Go home to Bootstrap Town | H, or the Home button |
 | Open the full-screen map | N, or tap the mini map |
-| Ride a model, get off | R, or the Ride button |
+| Ride your first model, get off | R, or the Ride button |
 | Go back | Escape |
 
 On a phone, use the on-screen stick and the Act button.
