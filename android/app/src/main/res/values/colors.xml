@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same colors as css/core.css and js/boot.js -->
+<resources>
+    <color name="ink">#1F1147</color>
+    <color name="lilac">#D9CCFF</color>
+    <color name="hot">#FF4B7D</color>
+    <color name="sun">#FFD338</color>
+    <color name="sun_ray">#FFC21A</color>
+    <color name="mint">#7EF0B0</color>
+</resources>

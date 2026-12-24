@@ -1,7 +1,10 @@
 // Engine: loop, scenes, input, save, stats, missions, particles, dialogs.
 {
-const $=s=>document.querySelector(s), cv=$('#cv'), ctx=cv.getContext('2d',{willReadFrequently:true});
-Object.assign(G,{cv,ctx,t:0,W:960,H:540,scale:1,scenes:{},scene:null,S:null,INK:'#1f1147',reduced:matchMedia('(prefers-reduced-motion:reduce)').matches});
+const $=s=>document.querySelector(s), cv=$('#cv');
+// With a graphics chip the picture is drawn and finished there (see pixel.js). Without one, everything stays on the processor.
+const gl=(()=>{try{return document.createElement('canvas').getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,failIfMajorPerformanceCaveat:true,powerPreference:'high-performance'})}catch(e){}})()||null;
+const ctx=cv.getContext('2d',gl?{alpha:false}:{willReadFrequently:true});
+Object.assign(G,{cv,ctx,gl,t:0,W:960,H:540,scale:1,scenes:{},scene:null,S:null,INK:'#1f1147',reduced:matchMedia('(prefers-reduced-motion:reduce)').matches});
 G.clamp=(v,a,b)=>v<a?a:v>b?b:v; G.lerp=(a,b,t)=>a+(b-a)*t; G.rand=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a); G.pick=a=>a[Math.random()*a.length|0];
 G.ease={out:t=>1-(1-t)**3,inout:t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,back:t=>1+2.7*(t-1)**3+1.7*(t-1)**2,elastic:t=>t===0||t===1?t:2**(-10*t)*Math.sin((t*10-.75)*2.094)+1,bounce:t=>{const n=7.56,d=2.75;return t<1/d?n*t*t:t<2/d?n*(t-=1.5/d)*t+.75:t<2.5/d?n*(t-=2.25/d)*t+.9375:n*(t-=2.625/d)*t+.984}};
 G.esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -71,7 +74,7 @@ let last=0;
 function step(dt){G.t+=dt;if(stop>0){stop-=dt;dt*=.05}
  for(const w of[...tw]){w.t+=dt;const k=Math.min(1,w.t/w.dur);w.fn(w.ease(k));if(k>=1){tw=tw.filter(x=>x!==w);w.r()}}
  if(trip?.done){const n=performance.now();trip.k+=Math.min(.3,(n-(trip.at||n))/1000)/1.7;trip.at=n;if(trip.k>=1)trip.done()}else if(G.scene&&!G.paused)G.scene.update?.(dt);G.fx.update(dt);for(const k in hit)delete hit[k]}
-function render(){ctx.setTransform(G.px,0,0,G.px,0,0);ctx.save();if(shake>.3){const u=1/G.px,q=v=>Math.round(v/u)*u;ctx.translate(q(G.rand(-shake,shake)),q(G.rand(-shake,shake)))}if(lid<1)G.scene?.draw?.(ctx);if(!G.scene?.ownFx)G.fx.draw(ctx);ctx.restore();if(waves.length)bend(ctx);if(flash){ctx.globalAlpha=flash.a*(1-flash.l/flash.d);ctx.fillStyle=flash.c;ctx.fillRect(0,0,G.W,G.H);ctx.globalAlpha=1}drawLid(ctx);G.pixFrame(ctx);G.pixText(lid)}
+function render(){ctx.setTransform(G.px,0,0,G.px,0,0);ctx.save();if(shake>.3){const u=1/G.px,q=v=>Math.round(v/u)*u;ctx.translate(q(G.rand(-shake,shake)),q(G.rand(-shake,shake)))}if(lid<1)G.scene?.draw?.(ctx);if(!G.scene?.ownFx)G.fx.draw(ctx);ctx.restore();if(waves.length&&!G.pixWaves(waves))bend(ctx);if(flash){ctx.globalAlpha=flash.a*(1-flash.l/flash.d);ctx.fillStyle=flash.c;ctx.fillRect(0,0,G.W,G.H);ctx.globalAlpha=1}drawLid(ctx);G.pixFrame(ctx);G.pixText(lid)}
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;try{step(dt);render()}catch(e){if(G.lastErr!==e.message){G.lastErr=e.message;console.error(e)}}requestAnimationFrame(loop)}
 G.debugStep=(sec=1)=>{for(let i=0;i<sec*30;i++)step(1/30);render()}; // tests: advance time when the tab is hidden
 // ---- save ----

@@ -1,2 +1,4 @@
 # The game is static files. The online server is deployed to Convex on its own (server/README.md).
 server
+# The Android app is built and shared on its own (android/README.md).
+android

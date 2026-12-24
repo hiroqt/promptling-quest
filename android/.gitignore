@@ -1,0 +1,15 @@
+# Build output
+.gradle/
+.kotlin/
+build/
+dist/
+
+# This computer only
+local.properties
+.idea/
+*.iml
+
+# Signing keys must never be committed
+keystore.properties
+*.jks
+*.keystore
