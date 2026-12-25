@@ -71,7 +71,9 @@ Then go to <http://localhost:4173>.
 
 On a phone, use the on-screen stick and the Act button.
 
-Progress is saved in the browser's local storage. To move a game to another device or keep a backup, open the laptop, go to Tips and choose **Copy save code**. **Load a code** is there too, and on the title screen.
+Progress is saved in the browser's local storage. To move a game to another device or keep a backup, open the laptop, go to Tips and choose **Copy save code**. **Load a code** is there too, and on the title screen. The code also holds who you are online, so Arena points, offers and parcels move along. Do not share it: whoever has it can play as you.
+
+The game keeps a second copy of the save from the last start and uses it when the save is damaged. Only one tab can play at a time, and the game says so when the browser does not let it save.
 
 ## Online battles
 

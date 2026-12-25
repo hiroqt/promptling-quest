@@ -11,7 +11,7 @@ const other=s=>1-s;
 // Only what this player may know. The other side's move never leaves the server, only the fact that there is one.
 export const view=query({args:ref,handler:async(ctx,a)=>{const p=await findPlayer(ctx,a.key),m=p&&await ctx.db.get(a.matchId),you=m?m.players.indexOf(p._id):-1;if(you<0)return null;
  const S=m.state,o=other(you);return{id:m._id,you,phase:S.phase,turn:m.turn,need:S.need[you]&&!m.pend[you],foeReady:S.need[o]&&!!m.pend[o],deadline:m.deadline,
-  sides:[0,1].map(s=>({...m.who[s],away:m.away[s],team:S.team[s].map(({sp,gold,gene,hp,max})=>({sp,gold,gene,hpx:HPX,hp,max})),...snap(S,s)})),log:m.log,n:m.log.at(-1)?.n??0,winner:S.winner,why:S.why}}});
+  sides:[0,1].map(s=>({...m.who[s],away:m.away[s],team:S.team[s].map(({sp,gold,gene,hp,max})=>({sp,gold,gene,hpx:HPX,hp,max})),...snap(S,s)})),log:m.log,n:m.log.at(-1)?.n??0,winner:S.winner,why:S.why,score:m.score??null}}});
 
 async function mine(ctx,a){const p=await findPlayer(ctx,a.key),m=p&&await ctx.db.get(a.matchId),s=m?m.players.indexOf(p._id):-1;if(s<0)fail('not_yours','This is not your battle.');return{p,m,s}}
 

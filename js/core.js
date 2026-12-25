@@ -76,14 +76,24 @@ function step(dt){G.t+=dt*Math.min(1,G.slow);if(stop>0){stop-=dt;dt*=.05}else dt
  for(const w of[...tw]){w.t+=dt;const k=Math.min(1,w.t/w.dur);w.fn(w.ease(k));if(k>=1){tw=tw.filter(x=>x!==w);w.r()}}
  if(trip?.done){const n=performance.now();trip.k+=Math.min(.3,(n-(trip.at||n))/1000)/1.7;trip.at=n;if(trip.k>=1)trip.done()}else if(G.scene&&!G.paused)G.scene.update?.(dt);G.fx.update(dt);for(const k in hit)delete hit[k]}
 function render(){ctx.setTransform(G.px,0,0,G.px,0,0);ctx.save();if(shake>.3){const u=1/G.px,q=v=>Math.round(v/u)*u;ctx.translate(q(G.rand(-shake,shake)),q(G.rand(-shake,shake)))}if(lid<1)G.scene?.draw?.(ctx);if(!G.scene?.ownFx)G.fx.draw(ctx);ctx.restore();if(waves.length&&!G.pixWaves(waves))bend(ctx);if(flash){ctx.globalAlpha=flash.a*(1-flash.l/flash.d);ctx.fillStyle=flash.c;ctx.fillRect(0,0,G.W,G.H);ctx.globalAlpha=1}drawLid(ctx);G.pixFrame(ctx);G.pixText(lid)}
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;try{step(dt);render()}catch(e){if(G.lastErr!==e.message){G.lastErr=e.message;console.error(e)}}requestAnimationFrame(loop)}
+function loop(ts){if(G.asleep)return;const dt=Math.min(.05,(ts-last)/1000||0);last=ts;try{step(dt);render()}catch(e){if(G.lastErr!==e.message){G.lastErr=e.message;console.error(e)}}requestAnimationFrame(loop)}
 G.debugStep=(sec=1)=>{for(let i=0;i<sec*30;i++)step(1/30);render()}; // tests: advance time when the tab is hidden
 // ---- save ----
-const KEY='promptling-quest-1';
+// BAK = the save as it was when the game last started. TAB = the browser tab that may write. Only one can, or two would overwrite each other
+const KEY='promptling-quest-1',BAK=KEY+'-bak',TAB=KEY+'-tab',tab=crypto.getRandomValues(new Uint32Array(2)).join('-'),valid=s=>!!s&&s.v===1&&(!s.started||Array.isArray(s.mons)&&s.mons.length>0);
 G.fresh=()=>({v:1,started:false,lvl:1,xp:0,tokens:150,credits:30,party:[],mons:[],seen:{},caught:{},items:{ctxS:2,patch:2},boosts:{xp:0,tokens:0,catch:0,train:0},laptop:1,mission:0,prog:0,zone:'town',pos:null,racks:[null,null,null],side:{},sideDone:{},track:null,lair:{},egg:null,flags:{},stats:{battles:0,wins:0,catches:0},muted:false,snd:{mus:80,sfx:80,voc:80,rum:1},gold:{},wear:null,closet:{},clock:0,tower:{best:0,run:null},uid:1});
-G.save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G.S))}catch(e){}};
-G.load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return Object.assign(G.fresh(),s)}catch(e){}return null};
-G.wipe=()=>{try{localStorage.removeItem(KEY)}catch(e){}G.S=G.fresh()};
+const write=t=>{try{localStorage.setItem(KEY,t);return true}catch(e){return false}},drop=k=>{try{localStorage.removeItem(k)}catch(e){}};
+// Returns false when nothing was stored. A full storage first gives up the backup, then the player is told
+G.save=()=>{if(G.asleep)return false;try{const o=localStorage.getItem(TAB);if(o&&o!==tab){sleep();return false}}catch(e){}const t=JSON.stringify(G.S);let ok=write(t);if(!ok){drop(BAK);ok=write(t)}unsaved(!ok);return ok};
+function unsaved(bad){const o=$('#nosave');if(!bad)return void o?.remove();if(o||!G.S.started)return;const d=document.createElement('div');d.id='nosave';d.className='panel';d.setAttribute('role','alert');d.innerHTML='<b>Your game is not being saved.</b><span>This browser has no room or does not allow it.</span><button class="btn hot">Copy save code</button>';d.querySelector('button').onclick=()=>G.copySave();document.body.append(d)}
+// Another tab has taken over. This one stops for good, so it cannot write an older game over the newer one
+function sleep(){if(G.asleep)return;G.asleep=true;G.setMute?.(true);G.net?.close?.();const d=document.createElement('div');d.className='modalwrap asleep';d.innerHTML='<div class="panel modal" role="alertdialog" aria-modal="true" aria-label="Open in another tab"><h2>Open in another tab</h2><p>You are playing Promptling Quest in another tab. Only one at a time can save.</p><div><button class="btn hot">Play here instead</button></div></div>';const b=d.querySelector('button');b.onclick=()=>location.reload();document.body.append(d);b.focus()}
+addEventListener('storage',e=>{if(e.key===TAB&&e.newValue&&e.newValue!==tab)sleep()});
+// leaving the page or the app must not cost the seconds since the last save
+const leaving=()=>{if(G.S?.started)G.save()};addEventListener('pagehide',leaving);document.addEventListener('visibilitychange',()=>{if(document.hidden)leaving()});
+const read=k=>{try{const t=localStorage.getItem(k),s=JSON.parse(t);return valid(s)?[s,t]:null}catch(e){return null}};
+G.load=()=>{let r=read(KEY);if(r){if(r[0].started)try{localStorage.setItem(BAK,r[1])}catch(e){}}else{r=read(BAK);G.restored=!!r}return r?Object.assign(G.fresh(),r[0]):null};
+G.wipe=()=>{drop(KEY);drop(BAK);G.S=G.fresh()};
 // ---- creatures ----
 G.makeMon=(sp,lvl=5,ver=0)=>{const m={uid:0,sp,lvl,xp:0,ver,train:{hp:0,atk:0,def:0,spd:0,ctx:0},ranks:{},hp:0};m.hp=G.stats(m).hp;return m};
 G.sp=m=>G.SPECIES[m.sp||m];
@@ -146,9 +156,9 @@ G.drawLaptop=(c,x,y,s,o={})=>{c.fillStyle='#d9ccff';c.strokeStyle=G.INK;c.lineWi
 G.monCanvas=(sp,size=96,o={})=>{const c=document.createElement('canvas'),n=Math.round(size/2);c.width=c.height=n;c.style.width=c.style.height=size+'px';const x=c.getContext('2d',{willReadFrequently:true});x.scale(n/size,n/size);G.drawMon(x,sp,size/2,size*.93,size*.8,{t:0,...o});return c};
 // ---- boot ----
 // js/boot.js draws the startup screen; the steps here are the last third of its bar
-G.boot=async()=>{const B=window.Boot;try{size();G.S=G.load()||G.fresh();window.claude?.hot?.snapshot?.(()=>{G.save();return{}});
+G.boot=async()=>{const B=window.Boot;try{size();try{localStorage.setItem(TAB,tab)}catch(e){}G.S=G.load()||G.fresh();window.claude?.hot?.snapshot?.(()=>{G.save();return{}});
  B.set(.68,'Fitting the fonts');await Promise.race([document.fonts?.ready,new Promise(r=>setTimeout(r,3000))]);
  const own=G.S.started?G.party().map(m=>m.sp):[],ids=[...new Set([...own,...G.STARTERS,'fable','opus'])].slice(0,5);await B.cast(ids.map(i=>[i,G.SPECIES[i].name]));
  B.set(.95,'Building the map');await B.frame();if(G.S.started)G.scenes.world.warm();
- await B.finish(()=>{requestAnimationFrame(loop);G.sceneName='title';G.scene=G.scenes.title;G.scene.enter({})});setInterval(()=>{if(G.S.started)G.save()},8000)}catch(e){console.error(e);B.fail()}};
+ await B.finish(()=>{requestAnimationFrame(loop);G.sceneName='title';G.scene=G.scenes.title;G.scene.enter({});if(G.restored)G.modal('<h2>Your save was damaged</h2><p>This is the copy from the last time you started the game. A little progress may be missing.</p>')});setInterval(()=>{if(G.S.started)G.save()},8000)}catch(e){console.error(e);B.fail()}};
 }
