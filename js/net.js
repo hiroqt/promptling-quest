@@ -1,4 +1,4 @@
-// Online play: one connection to the server, shared by the arena and the battle. Nothing loads until a player opens the arena.
+// Online play: one connection to the server, shared by the arena and the battle. Nothing loads until a player opens the arena. Live events ask on their own, see events.js.
 // The server decides who meets whom and how every turn ends. This file only passes messages and keeps the newest answers.
 {
 const KEY='promptling-quest-online',SLOW=12e3,NONE='No answer from the server. Check your connection and try again.';

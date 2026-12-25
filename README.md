@@ -49,6 +49,7 @@ Then go to <http://localhost:4173>.
 - **Trainer classes.** Engineer, Researcher or Artist, with 12 upgrades each.
 - **The last hit.** The hit that beats a boss, a trainer or an online rival gets a close-up in slow motion, a K.O. and a bow from the winner. Tap to skip it.
 - **Weather.** Rain, fog, wind and storms change every five minutes. Twelve models only come out in one kind of weather, and puddles mirror whoever walks past.
+- **Live events.** Now and then a storm covers every map, or golden models are three times as common until you have caught three. They start for everybody and end by themselves.
 - **Ride your lead model.** The first model in your party carries you, the way its body would. Ground models run, hop, stomp or slither and break boulders. Models with wings flap and glide over everything. Sea models swim. Six maps have a hidden corner with a guardian and a treasure chest.
 - **Your house.** Walk around, pet your models and decorate with 67 pieces. Badges stand on the shelf as trophies, and every boss leaves a piece of furniture.
 - **Daily prompts.** Three small goals a day from a list of 45, and a gift box for all three. Every seventh box brings a golden egg. Missed days cost nothing.
@@ -81,7 +82,9 @@ The game itself is static files. Online battles also need a small server, which 
 
 To try it on your computer, start the server as described in [server/README.md](server/README.md), then the game as above, and open it in two different browsers.
 
-To switch it on for a public copy, deploy the server and put its address in `js/net-config.js`. While that address is empty, the arena says online battles are off and everything else works as usual.
+To switch it on for a public copy, deploy the server and put its address in `js/net-config.js`. While that address is empty, the arena says online battles are off, there are no live events, and everything else works as usual.
+
+The game also asks this server every three minutes if a live event is on, from the title screen on. It sends no key, no name and nothing from the save, only a random number. Like any web request, it shows the server an internet address. Without an answer the game goes on as usual.
 
 ## Code
 
@@ -133,8 +136,9 @@ Plain JavaScript, CSS and canvas. The one library is the Convex client in `js/ve
 | `js/swaplist.js` | What may be traded online. The server reads it too |
 | `js/swap.js` | Trading post: friend table, board, presents and parcels |
 | `js/net.js`, `js/net-config.js` | Connection to the online server |
+| `js/events.js` | Live events: storm and golden rush |
 | `js/arena.js`, `css/arena.css` | Online arena: lobby, search, match found, friend rooms |
 | `js/standings.js` | Arena standings: podium and list |
-| `server/` | Online server: matchmaking, battle rules, standings and trading |
+| `server/` | Online server: matchmaking, battle rules, standings, trading and live events |
 | `android/` | Android app; see [android/README.md](android/README.md) |
 | `js/title.js` | Title screen |

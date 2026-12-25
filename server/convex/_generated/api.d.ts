@@ -10,6 +10,7 @@
 
 import type * as admin from "../admin.js";
 import type * as board from "../board.js";
+import type * as events from "../events.js";
 import type * as gifts from "../gifts.js";
 import type * as lib_common from "../lib/common.js";
 import type * as lib_deals from "../lib/deals.js";
@@ -37,6 +38,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   board: typeof board;
+  events: typeof events;
   gifts: typeof gifts;
   "lib/common": typeof lib_common;
   "lib/deals": typeof lib_deals;

@@ -2,6 +2,7 @@
 // from the Convex dashboard, with `npx convex run`, or on the page that `npm run admin` opens.
 import {v} from 'convex/values';
 import {internalMutation,internalQuery} from './_generated/server.js';
+import {running} from './events.js';
 import {dropTicket,SEEN} from './lib/common.js';
 import {endOffer} from './lib/deals.js';
 import {rowOf} from './lib/ranking.js';
@@ -16,7 +17,7 @@ const line=async(ctx,r)=>({id:r._id,kind:r.kind,at:r.at,n:r.n,a:{id:r.a,name:awa
 // now comes from the caller: Convex may answer a question it has seen before from memory, and "online" would then stand still
 export const counts=internalQuery({args:{now:v.number()},handler:async(ctx,{now})=>{const len=async(q,n=5000)=>(await q.take(n)).length,c=await ctx.db.query('chores').first(),days=await daysSince(ctx,today(now)-14);
  return{now,many:MANY,online:await len(ctx.db.query('presence').withIndex('by_last',q=>q.gt('last',now-SEEN))),searching:await len(ctx.db.query('tickets').withIndex('by_mode',q=>q.eq('mode','queue'))),fighting:await len(ctx.db.query('players').withIndex('by_match',q=>q.gt('matchId',null))),
-  offers:await len(ctx.db.query('offers').withIndex('by_state',q=>q.eq('state','open').gt('until',now)),500),census:c?.census??null,today:today(now),days}}});
+  offers:await len(ctx.db.query('offers').withIndex('by_state',q=>q.eq('state','open').gt('until',now)),500),census:c?.census??null,events:(await running(ctx,now)).map(e=>({id:e._id,kind:e.kind,end:e.end})),today:today(now),days}}});
 
 // ---- worth a look ----
 // Hints, not proof: two friends can look like one player with two browsers. Nothing happens to anybody by itself.
@@ -33,7 +34,7 @@ export function hints(l){const pair={},gold={},way={},bad={},get=(o,k,z)=>o[k]||
 export const watch=internalQuery({args:{now:v.number()},handler:async(ctx,{now})=>{const l=await ctx.db.query('log').withIndex('by_at',q=>q.gt('at',now-7*DAY)).order('desc').take(1500),named=async id=>({id,name:await nameOf(ctx,id)});
  const ps=(await ctx.db.query('pauses').withIndex('by_until',q=>q.gt('until',now)).take(200)).filter(p=>p.on===p.playerId);
  return{full:l.length===1500,hints:await Promise.all(hints(l).map(async h=>({...h,who:await named(h.who),other:h.other&&await named(h.other)}))),log:await Promise.all(l.slice(0,40).map(r=>line(ctx,r))),
-  pauses:await Promise.all(ps.map(async p=>({...await named(p.playerId),what:p.what,until:p.until,why:p.why}))),record:await Promise.all((await ctx.db.query('record').order('desc').take(30)).map(async r=>({at:r._creationTime,did:r.did,who:await nameOf(ctx,r.playerId),what:r.what,days:r.days,why:r.why})))}}});
+  pauses:await Promise.all(ps.map(async p=>({...await named(p.playerId),what:p.what,until:p.until,why:p.why}))),record:await Promise.all((await ctx.db.query('record').order('desc').take(30)).map(async r=>({at:r._creationTime,did:r.did,who:await nameOf(ctx,r.playerId),what:r.what,days:r.days,minutes:r.minutes??null,why:r.why})))}}});
 
 // One trainer, by ID or by public name. Names are not unique, so there may be several.
 export const look=internalQuery({args:{who:v.string(),now:v.number()},handler:async(ctx,{who,now})=>{const q0=who.trim(),id=ctx.db.normalizeId('players',q0),one=id&&await ctx.db.get(id),l=one?[one]:await ctx.db.query('players').withIndex('by_name',q=>q.eq('name',q0)).take(10);
@@ -57,3 +58,10 @@ export const pause=internalMutation({args:{playerId:v.id('players'),what,days:v.
  for(const x of on)await ctx.db.insert('pauses',{playerId:id,on:x,what:a.what,until,why});
  await ctx.db.insert('record',{did:'pause',playerId:id,what:a.what,days:a.days,why});return{until}}});
 export const resume=internalMutation({args:{playerId:v.id('players'),what,why:v.string()},handler:async(ctx,a)=>{const why=clean(a.why);if(!why)throw Error('Say why. It goes into the record.');if(!(await clear(ctx,a.playerId,a.what)).length)throw Error('This trainer is not paused.');await ctx.db.insert('record',{did:'resume',playerId:a.playerId,what:a.what,days:null,why});return null}});
+
+// ---- live events ----
+// Two kinds may run together, but only one of each. A game notices within three minutes, see js/events.js
+export const MINUTES=[15,30,60];
+export const start=internalMutation({args:{kind:v.union(v.literal('storm'),v.literal('gold')),minutes:v.number(),why:v.string()},handler:async(ctx,a)=>{const now=Date.now(),why=clean(a.why),end=now+a.minutes*60000;if(!why)throw Error('Say why. It goes into the record.');if(!MINUTES.includes(a.minutes))throw Error('An event takes 15, 30 or 60 minutes.');if((await running(ctx,now)).some(e=>e.kind===a.kind))throw Error('This event is already running.');
+ await ctx.db.insert('events',{kind:a.kind,start:now,end});await ctx.db.insert('record',{did:'start',playerId:null,what:a.kind,days:null,minutes:a.minutes,why});return{end}}});
+export const stop=internalMutation({args:{id:v.id('events'),why:v.string()},handler:async(ctx,a)=>{const now=Date.now(),why=clean(a.why),e=await ctx.db.get(a.id);if(!why)throw Error('Say why. It goes into the record.');if(!e||e.end<=now)throw Error('This event is already over.');await ctx.db.patch(e._id,{end:now});await ctx.db.insert('record',{did:'stop',playerId:null,what:e.kind,days:null,why});return null}});
