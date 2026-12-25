@@ -67,5 +67,7 @@ export default defineSchema({
  days:defineTable({day:v.number(),part:v.optional(v.number()),active:v.number(),fresh:v.number(),battles:v.number(),trades:v.number(),refused:v.number(),peak:v.number()}).index('by_day',['day','part']),
  // on = the guest, the number of one of their saves, or another guest who came with one of these saves
  pauses:defineTable({playerId:v.id('players'),on:v.string(),what:v.union(v.literal('ranked'),v.literal('trade')),until:v.number(),why:v.string()}).index('by_on',['on','what','until']).index('by_player',['playerId']).index('by_until',['until']),
- // What the admin did. Nothing changes or deletes these rows.
- record:defineTable({did:v.union(v.literal('pause'),v.literal('resume')),playerId:v.id('players'),what:v.string(),days:v.union(v.number(),v.null()),why:v.string()})});
+ // Live events. An event is on until end, and ending it early moves end to that moment
+ events:defineTable({kind:v.union(v.literal('storm'),v.literal('gold')),start:v.number(),end:v.number()}).index('by_end',['end']),
+ // What the admin did. Nothing changes or deletes these rows. start and stop are about an event, so they have no trainer
+ record:defineTable({did:v.union(...['pause','resume','start','stop'].map(s=>v.literal(s))),playerId:v.union(v.id('players'),v.null()),what:v.string(),days:v.union(v.number(),v.null()),minutes:v.optional(v.number()),why:v.string()})});

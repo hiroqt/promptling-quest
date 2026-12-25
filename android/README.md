@@ -1,6 +1,6 @@
 # Promptling Quest for Android
 
-The browser game as an Android app. The whole game is packed inside the APK, so it runs without a server. Only the Online Arena and the standings use the internet.
+The browser game as an Android app. The whole game is packed inside the APK, so it runs without a server. Only the Online Arena, the trading post, the standings and live events use the internet. For live events the app asks the server every three minutes while it is open.
 
 It always runs in landscape and fills the whole screen. `bridge.js` zooms the page so that every phone gets the same layout, and `app.css` holds the layout fixes for phones.
 

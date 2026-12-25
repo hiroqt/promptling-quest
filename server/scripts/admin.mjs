@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {load,matches} from './admin-password.mjs';
 
 const local=process.argv.includes('--local'),PORT=+process.env.PORT||4180,HOSTS=[`127.0.0.1:${PORT}`,`localhost:${PORT}`];
-const root=fileURLToPath(new URL('..',import.meta.url)),cli=root+'node_modules/convex/bin/main.js',CALLS=['counts','watch','look','pause','resume'];
+const root=fileURLToPath(new URL('..',import.meta.url)),cli=root+'node_modules/convex/bin/main.js',CALLS=['counts','watch','look','pause','resume','start','stop'],DOES=CALLS.slice(3);
 const run=(fn,args)=>new Promise((ok,no)=>execFile(process.execPath,[cli,'run',...(local?[]:['--prod']),'admin:'+fn,JSON.stringify(args)],{cwd:root,maxBuffer:2e7,timeout:30000,env:{...process.env,...(local?{CONVEX_AGENT_MODE:'anonymous'}:{})}},(e,out,err)=>{
  if(!e)try{return ok(JSON.parse(out.trim()||'null'))}catch{return no(Error('Convex sent an answer this page cannot read.'))}
  const s=(err||e.message).replace(/\x1b\[[0-9;]*m/g,'');no(Error(/could not find function/i.test(s)?'This server does not have the admin functions yet. Run "npx convex deploy" first.':/Uncaught Error: (.+)/.exec(s)?.[1]||s.trim().split('\n').slice(0,3).join(' ').slice(0,300)))}));
@@ -37,6 +37,6 @@ createServer(async(q,r)=>{const say=(n,type,body,more)=>{r.writeHead(n,{...HEAD,
   q.setEncoding('utf8');let s='';for await(const c of q){s+=c;if(s.length>5000)return json(413,{error:'Too long.'})}
   const a=JSON.parse(s||'{}');if(fn==='enter')return json(...await enter(a.password));if(fn==='lock'){sessions.delete(t);return json(200,{value:null})}
   if(!CALLS.includes(fn))return say(404,'text/plain','Not here');
-  json(200,{value:await run(fn,['pause','resume'].includes(fn)?a:{...a,now:Date.now()})});
+  json(200,{value:await run(fn,DOES.includes(fn)?a:{...a,now:Date.now()})});
  }catch(e){json(500,{error:e instanceof SyntaxError?'This is not a request of the page.':e.message})}
 }).listen(PORT,'127.0.0.1',()=>console.log(`Admin page of the ${local?'local':'LIVE'} server: http://127.0.0.1:${PORT}\nStop it with Ctrl+C.`));

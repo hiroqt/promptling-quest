@@ -24,6 +24,7 @@ npm test
 - `test/rules.test.js` covers the battle engine and plays 5,000 random battles.
 - `test/backend.test.js` covers the queue, rooms, moves, clocks and cleaning up.
 - `test/trade.test.js` covers the trading table, the board, presents, parcels and cleaning up.
+- `test/events.test.js` covers live events, on the server and in the real `js/events.js`.
 - `test/admin-page.test.js` covers the password of the admin page.
 - `test/admin.test.js` covers the log, the counts, pauses and what the admin may see.
 - `test/save.test.js` covers the save in the browser: the backup, a full storage and two tabs.
@@ -69,9 +70,19 @@ The password guards the page. The login of `npx convex login` is a key of its ow
 - **Log.** Battles, trades and refused trades, for 60 days. The same refusal of a trainer is one line a day with a count, and counts once in the numbers for that day. It never holds a key or the number of a save.
 - **Worth a look.** Many wins over the same trainer, many golden models given away, trades with nothing back, forged models. The limits are `LOOK` in `convex/admin.js`. They are hints, and nobody gets paused automatically.
 - **Pause.** Find match or trading, for 1 to 30 days, with a reason. A pause of trading takes the trainer's offers down, closes their table, and also counts for their saves. A new guest who comes with one of these saves is paused too, until that pause ends. Friend rooms always work.
-- **Record.** Every pause and its end, with the reason. No function changes or deletes it.
+- **Live events.** Start a storm or a golden rush for 15, 30 or 60 minutes, or end it early, with a reason. One of each kind can run at a time.
+- **Record.** Every pause and event, and its end, with the reason. No function changes or deletes it.
 
 An error undoes everything a Convex mutation wrote, so a refusal could not be logged. The game therefore sends `soft: true` with `trades:put`, `board:pin` and `board:take` and gets a refusal back as an answer. Older games do not send it: they get the error as before, and their refusals are not in the log.
+
+## Live events
+
+An event is one row with a kind, a start and an end. Every open game asks `events:now` every three minutes, without a key, so a start or an early end arrives within three minutes. Afterwards the game counts down by itself, also when the server cannot be reached.
+
+- **Storm.** Every map has a storm, with the models that go with it.
+- **Golden rush.** Golden models are three times as common, at most 1 in 10. After three caught in one event, that player has the usual odds again. The game counts this in the save, so a changed save can get around it. The odds in the wild always worked that way.
+
+What an event does is in `js/events.js`. Points and battles in the Arena, and trades, do not know about events. A golden model caught in a rush is a normal golden model, with the usual limits on giving it away.
 
 ## Put it online
 
@@ -98,6 +109,7 @@ For a copy on your own account:
 | `convex/gifts.js`, `convex/parcels.js` | A present a day, and things on their way to a player |
 | `convex/lib/deals.js` | What may be traded, who holds which model, daily limits |
 | `convex/lobby.js` | Player counts and cleaning up |
+| `convex/events.js` | Tells every game which live event is on |
 | `convex/admin.js`, `convex/lib/watch.js` | The admin side: counts, log, hints and pauses |
 | `scripts/admin.mjs`, `scripts/admin.html`, `scripts/admin-password.mjs` | The admin page and its password |
 | `convex/lib/match.js` | Pairing, starting and ending a match. All waiting times are at the top |
