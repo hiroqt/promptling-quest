@@ -17,7 +17,7 @@ export const want=v.object({g:v.string(),n:v.number(),lvl:v.number()});
 
 export default defineSchema({
  // key is the player's secret. No query may return it. matchId is the match that is being fought right now.
- players:defineTable({key:v.string(),name:v.string(),wins:v.number(),losses:v.number(),matchId:v.union(v.id('matches'),v.null())}).index('by_key',['key']),
+ players:defineTable({key:v.string(),name:v.string(),wins:v.number(),losses:v.number(),matchId:v.union(v.id('matches'),v.null())}).index('by_key',['key']).index('by_name',['name']).index('by_match',['matchId']),
  // Pings land here and nowhere else, so they do not re-run anybody's player, ticket or match subscription.
  presence:defineTable({playerId:v.id('players'),last:v.number()}).index('by_player',['playerId']).index('by_last',['last']),
  // One per player: waiting in the queue, or holding a friend room open.
@@ -58,4 +58,14 @@ export default defineSchema({
  quotas:defineTable({playerId:v.id('players'),day:v.number(),trades:v.number(),gifts:v.number(),got:v.number(),fresh:v.optional(v.number())}).index('by_player',['playerId']).index('by_day',['day']),
  lobby:defineTable({online:v.number(),searching:v.number()}),
  // bookkeeping of the background work. Apart from lobby, so it does not wake the lobby subscriptions.
- chores:defineTable({counted:v.number(),pending:v.number(),swept:v.number()})});
+ chores:defineTable({counted:v.number(),pending:v.number(),swept:v.number(),census:v.optional(v.object({players:v.number(),week:v.number(),month:v.number(),at:v.number()}))}),
+ // ---- admin ----
+ // What happened, kept for 60 days. refused has no b, and n says how often it happened that day. at is the first time.
+ log:defineTable({kind:v.union(v.literal('fight'),v.literal('trade'),v.literal('refused')),at:v.number(),a:v.id('players'),b:v.union(v.id('players'),v.null()),n:v.number(),info:v.any()}).index('by_at',['at']).index('by_a',['a','kind','at']).index('by_b',['b','at']),
+ // day = days since 1970, UTC. active = trainers who came online, fresh = new guests, peak = most online at once.
+ // A day has several rows, see watch.js. refused counts a trainer once for each reason
+ days:defineTable({day:v.number(),part:v.optional(v.number()),active:v.number(),fresh:v.number(),battles:v.number(),trades:v.number(),refused:v.number(),peak:v.number()}).index('by_day',['day','part']),
+ // on = the guest, the number of one of their saves, or another guest who came with one of these saves
+ pauses:defineTable({playerId:v.id('players'),on:v.string(),what:v.union(v.literal('ranked'),v.literal('trade')),until:v.number(),why:v.string()}).index('by_on',['on','what','until']).index('by_player',['playerId']).index('by_until',['until']),
+ // What the admin did. Nothing changes or deletes these rows.
+ record:defineTable({did:v.union(v.literal('pause'),v.literal('resume')),playerId:v.id('players'),what:v.string(),days:v.union(v.number(),v.null()),why:v.string()})});

@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as admin from "../admin.js";
 import type * as board from "../board.js";
 import type * as gifts from "../gifts.js";
 import type * as lib_common from "../lib/common.js";
@@ -17,6 +18,7 @@ import type * as lib_match from "../lib/match.js";
 import type * as lib_names from "../lib/names.js";
 import type * as lib_ranking from "../lib/ranking.js";
 import type * as lib_rules from "../lib/rules.js";
+import type * as lib_watch from "../lib/watch.js";
 import type * as lobby from "../lobby.js";
 import type * as matches from "../matches.js";
 import type * as parcels from "../parcels.js";
@@ -33,6 +35,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  admin: typeof admin;
   board: typeof board;
   gifts: typeof gifts;
   "lib/common": typeof lib_common;
@@ -42,6 +45,7 @@ declare const fullApi: ApiFromModules<{
   "lib/names": typeof lib_names;
   "lib/ranking": typeof lib_ranking;
   "lib/rules": typeof lib_rules;
+  "lib/watch": typeof lib_watch;
   lobby: typeof lobby;
   matches: typeof matches;
   parcels: typeof parcels;

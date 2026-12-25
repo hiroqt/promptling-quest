@@ -24,6 +24,8 @@ npm test
 - `test/rules.test.js` covers the battle engine and plays 5,000 random battles.
 - `test/backend.test.js` covers the queue, rooms, moves, clocks and cleaning up.
 - `test/trade.test.js` covers the trading table, the board, presents, parcels and cleaning up.
+- `test/admin-page.test.js` covers the password of the admin page.
+- `test/admin.test.js` covers the log, the counts, pauses and what the admin may see.
 - `test/save.test.js` covers the save in the browser: the backup, a full storage and two tabs.
 - `test/balance.test.js` fails when rarity decides fights again.
 
@@ -51,6 +53,26 @@ A trade never lives in a browser. Both sides describe what they give, and the se
 - **What may be traded** is in `js/swaplist.js`. Run `npm run data` after a change and deploy again.
 - **Lost connections.** The game sets things aside before it asks the server. If no answer comes, it asks `trades:settle` later what happened, and only then gives them back or lets them go. It also says which save it plays (`sid`), so when a save comes back as another guest, its open offers and waiting parcels move along. Presents stay with the guest.
 
+## Admin
+
+```bash
+npm run admin
+```
+
+This opens a page on <http://127.0.0.1:4180> for the live server. `npm run admin -- --local` shows the one from `npm run dev`. The page runs on your computer only and uses the login of `npx convex login`, so there is no admin address on the internet. The functions behind it are internal: a browser cannot call them.
+
+The page asks for a password. Set or change it with `npm run admin:password`, which does not show what you type. Only a salted scrypt hash is kept, in `~/.config/promptling-quest/admin-password.json`, which only your user can read. It is not in this folder, because the repository is public: never copy it here. After five wrong tries the page makes everybody wait, longer each time. A right one lasts two hours in that tab, or until **Lock**.
+
+The password guards the page. The login of `npx convex login` is a key of its own: whoever can use your user account on this computer can run the admin functions without the page. So lock the computer, and turn on two-factor login for the account you use at Convex.
+
+- **Counts.** Who is online, searching and fighting now, active trainers today and in 7 and 30 days, all trainers, and battles and trades for each day. Only the Arena and trading tables count. The server cannot see who plays the story offline.
+- **Log.** Battles, trades and refused trades, for 60 days. The same refusal of a trainer is one line a day with a count, and counts once in the numbers for that day. It never holds a key or the number of a save.
+- **Worth a look.** Many wins over the same trainer, many golden models given away, trades with nothing back, forged models. The limits are `LOOK` in `convex/admin.js`. They are hints, and nobody gets paused automatically.
+- **Pause.** Find match or trading, for 1 to 30 days, with a reason. A pause of trading takes the trainer's offers down, closes their table, and also counts for their saves. A new guest who comes with one of these saves is paused too, until that pause ends. Friend rooms always work.
+- **Record.** Every pause and its end, with the reason. No function changes or deletes it.
+
+An error undoes everything a Convex mutation wrote, so a refusal could not be logged. The game therefore sends `soft: true` with `trades:put`, `board:pin` and `board:take` and gets a refusal back as an answer. Older games do not send it: they get the error as before, and their refusals are not in the log.
+
 ## Put it online
 
 The server runs on the Convex project `promptling-quest`. Its public address is in `PROD` in `js/net-config.js`.
@@ -76,6 +98,8 @@ For a copy on your own account:
 | `convex/gifts.js`, `convex/parcels.js` | A present a day, and things on their way to a player |
 | `convex/lib/deals.js` | What may be traded, who holds which model, daily limits |
 | `convex/lobby.js` | Player counts and cleaning up |
+| `convex/admin.js`, `convex/lib/watch.js` | The admin side: counts, log, hints and pauses |
+| `scripts/admin.mjs`, `scripts/admin.html`, `scripts/admin-password.mjs` | The admin page and its password |
 | `convex/lib/match.js` | Pairing, starting and ending a match. All waiting times are at the top |
 | `convex/lib/rules.js` | The battle engine, without any database |
 | `convex/lib/gamedata.js` | Generated from the game by `npm run data` |
