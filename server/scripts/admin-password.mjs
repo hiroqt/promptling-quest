@@ -19,8 +19,10 @@ export async function load(){let s;try{s=await readFile(FILE,'utf8')}catch(e){if
 export const matches=async(password,k)=>typeof password==='string'&&password.length<=MAX&&timingSafeEqual(await derive(password,k.salt,k),k.hash);
 
 // asks without showing what is typed. Never an argument of the command: those end up in the history and the process list
-function ask(text){return new Promise((ok,no)=>{const i=process.stdin;let s='';process.stdout.write(text);i.setRawMode(true);i.resume();i.setEncoding('utf8');
- const end=()=>{i.setRawMode(false);i.pause();i.off('data',on);process.stdout.write('\n')},on=d=>{for(const c of d){if(c==='\r'||c==='\n'){end();return ok(s)}if(c==='\x03'){end();return no(Error('Nothing changed.'))}if(c==='\x7f'||c==='\b')s=s.slice(0,-1);else if(c>=' ')s+=c}};i.on('data',on)})}
+function ask(text){return new Promise((ok,no)=>{const i=process.stdin;let s='';i.setRawMode(true);i.resume();i.setEncoding('utf8');
+ const end=()=>{i.setRawMode(false);i.pause();i.off('data',on);process.stdout.write('\n')},on=d=>{for(const c of d){if(c==='\r'||c==='\n'){end();return ok(s)}if(c==='\x03'){end();return no(Error('Nothing changed.'))}if(c==='\x7f'||c==='\b')s=s.slice(0,-1);else if(c>=' ')s+=c}};i.on('data',on);
+ // only now: what is typed before the terminal stops showing it would be seen
+ process.stdout.write(text)})}
 if(process.argv[1]===fileURLToPath(import.meta.url))try{let a;
  if(process.stdin.isTTY){a=await ask('New admin password: ');if(await ask('Once more: ')!==a)throw Error('The two are not the same. Nothing changed.')}
  else{a='';for await(const c of process.stdin)a+=c;a=a.replace(/\r?\n$/,'')}
