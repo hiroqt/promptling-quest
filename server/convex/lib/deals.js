@@ -2,8 +2,10 @@
 import {GOODS,RARE} from './gamedata.js';
 import {fail} from './common.js';
 import {known} from './rules.js';
+import {DAY,mayDeal,today} from './watch.js';
+export {DAY,today};
 
-export const DAY=86400000,TRADES=5,OFFERS=3,OFFER_MS=3*DAY,GIFT_MS=3*DAY,GOT=5,PUT=6,KEEP=60*DAY,FRESH=3,RIPE=DAY,RIPE2=7*DAY,LEFT=14*DAY,IDLE=1200000,CODE_MS=600000;
+export const TRADES=5,OFFERS=3,OFFER_MS=3*DAY,GIFT_MS=3*DAY,GOT=5,PUT=6,KEEP=60*DAY,FRESH=3,RIPE=DAY,RIPE2=7*DAY,LEFT=14*DAY,IDLE=1200000,CODE_MS=600000;
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
 const bad=()=>fail('bad_thing','One of these things cannot be traded.');
 
@@ -35,7 +37,7 @@ const rowFor=async(ctx,sid,t)=>{const sp=t.g.slice(4);if(t.m.no){const r=await c
 // a model with a number stays what it was
 const same=(r,m)=>{if(r.gold!==undefined&&r.gold!==m.gold||r.gene!==undefined&&r.gene!==m.gene)bad()};
 // The guest p wants to give this list out of the save sid. Nothing is changed yet. Returns how many models are new to the server
-export async function mustHold(ctx,p,sid,list,now,you=true){const s=await saveOf(ctx,p,sid,now);let n=0;for(const t of list)if(t.m){if(s.owner!==p._id)fail('other_save','This save trades as another trainer. Copy a new save code on that device and load it here.');const r=await rowFor(ctx,sid,t);if(!r)n++;else if(r.holder!==sid)fail('traded',LOST);else same(r,t.m)}
+export async function mustHold(ctx,p,sid,list,now,you=true){await mayDeal(ctx,[p._id,sid],now,you);const s=await saveOf(ctx,p,sid,now);let n=0;for(const t of list)if(t.m){if(s.owner!==p._id)fail('other_save','This save trades as another trainer. Copy a new save code on that device and load it here.');const r=await rowFor(ctx,sid,t);if(!r)n++;else if(r.holder!==sid)fail('traded',LOST);else same(r,t.m)}
  if(!n)return 0;if(now<s.from){const h=Math.ceil((s.from-now)/3600000);fail('young',you?`This save is new here. It can give away models in ${h>48?Math.ceil(h/24)+' days':h===1?'an hour':h+' hours'}. Everything else can be traded now.`:'The other trainer cannot give away models yet.')}
  if(((await quota(ctx,p._id,now)).fresh??0)+n>FRESH)fail('fresh',you?`You can give away ${FRESH} models a day that were never traded before.`:'The other trainer gave away enough models today. Try again tomorrow.');return n}
 // Takes the models of a list out of a save. Returns the list with the numbers filled in
@@ -43,10 +45,9 @@ export async function takeModels(ctx,p,sid,list,now,you=true){const n=await must
 export const giveModel=(ctx,t,sid)=>t?.m?.no?ctx.db.patch(t.m.no,{holder:sid}):null;
 
 // ---- five trades a day, one present a day ----
-export const today=now=>Math.floor(now/DAY);
 export async function quota(ctx,id,now){const d=today(now),q=await ctx.db.query('quotas').withIndex('by_player',q=>q.eq('playerId',id)).unique();if(!q)return ctx.db.get(await ctx.db.insert('quotas',{playerId:id,day:d,trades:0,gifts:0,got:0,fresh:0}));if(q.day!==d){const z={day:d,trades:0,gifts:0,got:0,fresh:0};await ctx.db.patch(q._id,z);return{...q,...z}}return q}
 export async function quotaView(ctx,id,now){const q=await ctx.db.query('quotas').withIndex('by_player',q=>q.eq('playerId',id)).unique();return q&&q.day===today(now)?{trades:TRADES-q.trades,gifts:1-q.gifts}:{trades:TRADES,gifts:1}}
-export async function countTrade(ctx,id,now,you=true){const q=await quota(ctx,id,now);if(q.trades>=TRADES)fail('enough',you?'You made five trades today. Come back tomorrow.':'The other trainer made five trades today. Try again tomorrow.');await ctx.db.patch(q._id,{trades:q.trades+1})}
+export async function countTrade(ctx,id,now,you=true){await mayDeal(ctx,[id],now,you);const q=await quota(ctx,id,now);if(q.trades>=TRADES)fail('enough',you?'You made five trades today. Come back tomorrow.':'The other trainer made five trades today. Try again tomorrow.');await ctx.db.patch(q._id,{trades:q.trades+1})}
 
 // ---- people you met ----
 export async function met(ctx,a,b,how,now){for(const[me,other]of[[a,b],[b,a]]){const c=await ctx.db.query('contacts').withIndex('by_pair',q=>q.eq('me',me).eq('other',other)).unique();if(c)await ctx.db.patch(c._id,{how,at:now});else await ctx.db.insert('contacts',{me,other,how,at:now})}}

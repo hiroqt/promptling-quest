@@ -1,16 +1,18 @@
 // Two friends at one table. Both put things down, both press Ready, both look once more and agree. Any change starts that again.
 import {v} from 'convex/values';
 import {mutation,query} from './_generated/server.js';
+import {api} from './_generated/api.js';
 import {ALIVE,fail,findPlayer,getPlayer,lastSeen,sweepSometimes,touch} from './lib/common.js';
 import {checkSid,cleanThings,CODE_MS,countTrade,IDLE,endOffer,follow,met,mustHold,quota,quotaView,saveOf,send,shown,takeModels,TRADES} from './lib/deals.js';
 import {SAYS} from './lib/gamedata.js';
+import {mayDeal,noteTrade,soft,tie} from './lib/watch.js';
 import {thing} from './schema.js';
 const key=v.string(),id=v.id('tables'),ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',NONE=[false,false];
 
 const live=(t,now)=>t.state==='open'&&now-t.last<IDLE&&(t.guest||now-t.since<CODE_MS);
 const openTables=async(ctx,p)=>[...await ctx.db.query('tables').withIndex('by_host',q=>q.eq('host',p).eq('state','open')).collect(),...await ctx.db.query('tables').withIndex('by_guest',q=>q.eq('guest',p).eq('state','open')).collect()];
 const leaveAll=async(ctx,p,but)=>{for(const t of await openTables(ctx,p))if(t._id!==but)await ctx.db.patch(t._id,{state:'off'})};
-const mayTrade=async(ctx,p,now)=>{if((await quota(ctx,p._id,now)).trades>=TRADES)fail('enough','You made five trades today. Come back tomorrow.')};
+const mayTrade=async(ctx,p,now)=>{await mayDeal(ctx,[p._id],now);if((await quota(ctx,p._id,now)).trades>=TRADES)fail('enough','You made five trades today. Come back tomorrow.')};
 // the table, and on which side of it the player sits
 async function seat(ctx,a,now){const p=await getPlayer(ctx,a.key),t=await ctx.db.get(a.id),s=t?t.who.indexOf(p._id):-1;if(s<0)fail('no_table','This table is closed.');if(!live(t,now))fail('closed',t.state==='done'?'This trade is already done.':'The other trainer left the table.');return{p,t,s}}
 const set=(l,s,x)=>l.map((y,i)=>i===s?x:y);
@@ -26,7 +28,7 @@ export const join=mutation({args:{key,code:v.string()},handler:async(ctx,a)=>{co
 export const view=query({args:{key,id},handler:async(ctx,a)=>{const p=await findPlayer(ctx,a.key),t=p&&await ctx.db.get(a.id),you=t?t.who.indexOf(p._id):-1;if(you<0)return null;
  return{id:t._id,code:t.code,you,names:t.names,here:!!t.guest,put:t.put.map((l,s)=>s===you?l:shown(l)),v:t.v,ready:t.ready,ok:t.ok,say:t.say,state:t.state,since:t.since}}});
 
-export const put=mutation({args:{key,id,sid:v.string(),things:v.array(thing)},handler:async(ctx,a)=>{const now=Date.now(),{p,t,s}=await seat(ctx,a,now),l=cleanThings(a.things),sid=checkSid(a.sid);await mustHold(ctx,p,sid,l,now);await ctx.db.patch(t._id,{sid:set(t.sid,s,sid),put:set(t.put,s,l),v:t.v+1,ready:NONE,ok:NONE,last:now});return{v:t.v+1}}});
+export const put=mutation({args:{key,id,sid:v.string(),things:v.array(thing),soft:v.optional(v.boolean())},handler:soft(api.trades.put,'put',async(ctx,a)=>{const now=Date.now(),{p,t,s}=await seat(ctx,a,now),l=cleanThings(a.things),sid=checkSid(a.sid);await mustHold(ctx,p,sid,l,now);await ctx.db.patch(t._id,{sid:set(t.sid,s,sid),put:set(t.put,s,l),v:t.v+1,ready:NONE,ok:NONE,last:now});return{v:t.v+1}})});
 
 export const ready=mutation({args:{key,id,v:v.number(),on:v.boolean()},handler:async(ctx,a)=>{const now=Date.now(),{t,s}=await seat(ctx,a,now);if(!t.guest)fail('alone','Nobody sits across from you yet.');if(a.v!==t.v)fail('changed','Something on the table changed. Look again.');if(!t.put.some(l=>l.length))fail('empty','Put something on the table first.');await ctx.db.patch(t._id,{ready:set(t.ready,s,a.on),ok:NONE,last:now});return null}});
 
@@ -34,8 +36,8 @@ export const ready=mutation({args:{key,id,v:v.number(),on:v.boolean()},handler:a
 export const agree=mutation({args:{key,id,v:v.number()},handler:async(ctx,a)=>{const now=Date.now(),{t,s}=await seat(ctx,a,now);if(a.v!==t.v||!t.ready.every(Boolean))fail('changed','Something on the table changed. Look again.');const ok=set(t.ok,s,true);
  if(!ok.every(Boolean)){await ctx.db.patch(t._id,{ok,last:now});return{done:false}}
  for(const i of[0,1])await countTrade(ctx,t.who[i],now,i===s);
- for(const i of[0,1]){const l=t.put[i].length?await takeModels(ctx,await ctx.db.get(t.who[i]),t.sid[i],t.put[i],now,i===s):[];if(l.length)await send(ctx,t.who[1-i],t.names[i],'trade',l)}
- await met(ctx,t.who[0],t.who[1],'trade',now);await ctx.db.patch(t._id,{ok,state:'done',last:now});return{done:true}}});
+ const gave=[];for(const i of[0,1]){const l=t.put[i].length?await takeModels(ctx,await ctx.db.get(t.who[i]),t.sid[i],t.put[i],now,i===s):[];gave.push(l);if(l.length)await send(ctx,t.who[1-i],t.names[i],'trade',l)}
+ await met(ctx,t.who[0],t.who[1],'trade',now);await noteTrade(ctx,t.who[0],t.who[1],'table',gave,now);await ctx.db.patch(t._id,{ok,state:'done',last:now});return{done:true}}});
 
 export const say=mutation({args:{key,id,n:v.number()},handler:async(ctx,a)=>{const now=Date.now(),{t,s}=await seat(ctx,a,now);if(!Number.isInteger(a.n)||a.n<0||a.n>=SAYS)fail('bad_say','You cannot say that here.');await ctx.db.patch(t._id,{say:set(t.say,s,{n:a.n,at:now}),last:now});return null}});
 
@@ -44,7 +46,7 @@ export const leave=mutation({args:{key},handler:async(ctx,a)=>{const p=await fin
 export const left=query({args:{key},handler:async(ctx,a)=>{const p=await findPlayer(ctx,a.key);return quotaView(ctx,p?._id??null,Date.now())}});
 
 // The game tells which save it plays, as soon as trading opens in the story, so the wait is mostly over when somebody first trades.
-export const begin=mutation({args:{key,sid:v.string()},handler:async(ctx,a)=>{const sid=checkSid(a.sid);await saveOf(ctx,await getPlayer(ctx,a.key),sid,Date.now());return null}});
+export const begin=mutation({args:{key,sid:v.string()},handler:async(ctx,a)=>{const now=Date.now(),sid=checkSid(a.sid),p=await getPlayer(ctx,a.key);await saveOf(ctx,p,sid,now);await tie(ctx,p,sid,now);return null}});
 
 // What became of things the browser set aside: 'done' = they are gone, 'open' = still on the board, 'back' = the player keeps them.
 // Asking about a table closes it, and asking about an unknown offer blocks its number, so a late message cannot bring either back.

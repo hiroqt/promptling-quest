@@ -3,6 +3,7 @@ import {ConvexError} from 'convex/values';
 import {internal} from '../_generated/api.js';
 import {TEAM_MAX,allowed,known} from './rules.js';
 import {makeName} from './names.js';
+import {bump,today} from './watch.js';
 
 export const SEEN=30000,ALIVE=15000,DROP=60000,ROOM_MS=600000; // seen = counts as online, alive = may be matched, drop = the search is forgotten
 export const fail=(code,message)=>{throw new ConvexError({code,message})};
@@ -10,7 +11,7 @@ export const fail=(code,message)=>{throw new ConvexError({code,message})};
 // ---- players ----
 export function checkKey(key){if(!/^[\x21-\x7e]{32,80}$/.test(key))fail('bad_key','This browser has no valid player key.');return key}
 export const findPlayer=(ctx,key)=>ctx.db.query('players').withIndex('by_key',q=>q.eq('key',checkKey(key))).unique();
-export async function getPlayer(ctx,key){const p=await findPlayer(ctx,key);if(p)return p;return ctx.db.get(await ctx.db.insert('players',{key,name:makeName(),wins:0,losses:0,matchId:null}))}
+export async function getPlayer(ctx,key){const p=await findPlayer(ctx,key);if(p)return p;await bump(ctx,Date.now(),'fresh');return ctx.db.get(await ctx.db.insert('players',{key,name:makeName(),wins:0,losses:0,matchId:null}))}
 // the match this player is fighting, or null. Clears a pointer to a match that no longer exists
 export async function activeMatch(ctx,p){if(!p.matchId)return null;const m=await ctx.db.get(p.matchId);if(m&&m.state.phase!=='over')return m;await ctx.db.patch(p._id,{matchId:null});return null}
 export async function mustBeFree(ctx,p){if(await activeMatch(ctx,p))fail('in_match','You are already in a battle.')}
@@ -27,7 +28,7 @@ export function cleanWear(w){if(w===null||w===undefined)return null;const bad=()
 export const seenAt=(ctx,id)=>ctx.db.query('presence').withIndex('by_player',q=>q.eq('playerId',id)).unique();
 export const lastSeen=async(ctx,id)=>(await seenAt(ctx,id))?.last??0;
 // returns how long the player had been silent
-export async function touch(ctx,id,now){const s=await seenAt(ctx,id);if(s)await ctx.db.patch(s._id,{last:now});else await ctx.db.insert('presence',{playerId:id,last:now});return s?now-s.last:Infinity}
+export async function touch(ctx,id,now){const s=await seenAt(ctx,id);if(s)await ctx.db.patch(s._id,{last:now});else await ctx.db.insert('presence',{playerId:id,last:now});if(!s||today(s.last)!==today(now))await bump(ctx,now,'active');return s?now-s.last:Infinity}
 
 // ---- tickets ----
 export const ticketOf=(ctx,id)=>ctx.db.query('tickets').withIndex('by_player',q=>q.eq('playerId',id)).unique();

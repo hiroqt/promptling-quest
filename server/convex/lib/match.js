@@ -4,6 +4,7 @@ import {avgRank,create,playMs,resolve,stop,TEAM_MAX} from './rules.js';
 import {ALIVE,DROP,dropTicket,lastSeen,recount} from './common.js';
 import {rank} from './ranking.js';
 import {met} from './deals.js';
+import {noteFight} from './watch.js';
 
 export const INTRO=12000,CHOOSE=20000,REPLACE=15000,GRACE=1000,AWAY=12000,LEFT=30000,KEEP=1800000;
 // a move that was sent in time may arrive a little late, so the server waits a moment longer than the clock shows
@@ -23,7 +24,7 @@ async function commit(ctx,m,{state,ev},now,slow=m.slow){const over=state.phase==
  await ctx.db.patch(m._id,{state,pend:[null,null],turn:n+1,log:[...m.log,{n,ev}].slice(-4),slow,deadline,timer:over?null:await arm(ctx,m._id,n+1,deadline)});
  if(!over)return;
  for(const s of[0,1]){const p=await ctx.db.get(m.players[s]);if(p)await ctx.db.patch(p._id,{matchId:p.matchId===m._id?null:p.matchId,wins:p.wins+(state.winner===s?1:0),losses:p.losses+(state.winner===1-s?1:0)})}
- if(m.ranked&&state.winner!==null)await ctx.db.patch(m._id,{score:await rank(ctx,m,state,state.winner,now)});
+ const score=m.ranked&&state.winner!==null?await rank(ctx,m,state,state.winner,now):null;if(score)await ctx.db.patch(m._id,{score});await noteFight(ctx,m,state,score,now);
  await ctx.scheduler.runAfter(KEEP,internal.matches.remove,{matchId:m._id})}
 export const advance=(ctx,m,moves,now,slow)=>commit(ctx,m,resolve(m.state,moves),now,slow);
 export const finish=(ctx,m,w,why,now,slow)=>commit(ctx,m,stop(m.state,w,why),now,slow);
