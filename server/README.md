@@ -24,6 +24,7 @@ npm test
 - `test/rules.test.js` covers the battle engine and plays 5,000 random battles.
 - `test/backend.test.js` covers the queue, rooms, moves, clocks and cleaning up.
 - `test/trade.test.js` covers the trading table, the board, presents, parcels and cleaning up.
+- `test/save.test.js` covers the save in the browser: the backup, a full storage and two tabs.
 - `test/balance.test.js` fails when rarity decides fights again.
 
 After changing models or skills in `js/data.js` or `js/models.js`, run `npm run balance` (a few minutes) and deploy again. `npm run data` alone copies the numbers without a new balance.
@@ -36,6 +37,8 @@ Offline, a model one effort rank higher nearly always wins. Online every species
 
 Everyone starts with 1,000 points. The winner of a battle takes points from the loser: 16 between equals, more for beating somebody higher. Only battles from Find match count. Friend rooms and draws do not. The rules are in `convex/lib/ranking.js`.
 
+Three rules keep points from being farmed. Only three battles a day between the same two trainers count. Giving up in the first three turns costs the loser points but brings the winner none. A loser with fewer than four ranked battles is worth only a part of their points.
+
 `npm run smoke` plays a Find match battle, so run it only against a local server. On the live one it would put two test trainers on the board.
 
 ## Trading
@@ -43,9 +46,10 @@ Everyone starts with 1,000 points. The winner of a battle takes points from the 
 A trade never lives in a browser. Both sides describe what they give, and the server moves everything in one step. What a player gets waits as a parcel until their game has put it in the save.
 
 - **One number, one holder.** Every model that is traded gets a number, and the server knows which save holds it. A copied or restored save cannot trade the same model again. Parts, finds and items are only counted, so a changed save can still invent those. The limits below keep that small.
+- **New models are slow to give away.** The server cannot see how a model was caught, so a changed save can still invent one. To keep that small, a save trades as one guest, a new guest waits a day before giving models away, their next saves wait a week, and three models a day may be new to the server. A model with a number keeps its gold and its gene.
 - **Limits.** Five trades a day per player, three offers on the board for three days, one present a day. They are at the top of `convex/lib/deals.js`.
 - **What may be traded** is in `js/swaplist.js`. Run `npm run data` after a change and deploy again.
-- **Lost connections.** The game sets things aside before it asks the server. If no answer comes, it asks `trades:settle` later what happened, and only then gives them back or lets them go.
+- **Lost connections.** The game sets things aside before it asks the server. If no answer comes, it asks `trades:settle` later what happened, and only then gives them back or lets them go. It also says which save it plays (`sid`), so when a save comes back as another guest, its open offers and waiting parcels move along. Presents stay with the guest.
 
 ## Put it online
 

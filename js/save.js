@@ -5,12 +5,12 @@ const sum=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCo
 const toText=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const toBytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const pipe=async(bytes,T)=>{const r=new Blob([bytes]).stream().pipeThrough(new T('deflate-raw')).getReader(),out=[];let n=0;for(;;){const{done,value}=await r.read();if(done)break;if((n+=value.length)>MAX)throw Error('too big');out.push(value)}return new Uint8Array(await new Blob(out).arrayBuffer())};
-// PQ1 is compressed, PQ0 is plain (older browsers)
-G.saveCode=async()=>{const raw=enc.encode(JSON.stringify(G.S));let v='PQ0',b=raw;if(window.CompressionStream)try{b=await pipe(raw,CompressionStream);v='PQ1'}catch(e){}const t=toText(b);return`${v}.${t}.${sum(t)}`};
+// PQ1 is compressed, PQ0 is plain (older browsers). online = who this player is on the server, so points, offers and parcels move along
+G.saveCode=async()=>{const raw=enc.encode(JSON.stringify({...G.S,online:G.net?.identity()}));let v='PQ0',b=raw;if(window.CompressionStream)try{b=await pipe(raw,CompressionStream);v='PQ1'}catch(e){}const t=toText(b);return`${v}.${t}.${sum(t)}`};
 G.readCode=async code=>{const m=String(code).replace(/\s+/g,'').match(/^PQ([01])\.([\w-]+)\.(\w+)$/);if(!m)throw Error('This is not a save code. A code starts with PQ1 and is one long line.');if(m[2].length>MAX||sum(m[2])!==m[3])throw Error('Part of the code is missing. Copy all of it and try again.');
  if(m[1]==='1'&&!window.DecompressionStream)throw Error('This browser is too old to read the code. Update it and try again.');
  let s;try{const b=toBytes(m[2]);s=JSON.parse(dec.decode(m[1]==='1'?await pipe(b,DecompressionStream):b))}catch(e){throw Error('This code is damaged. Copy it again from the other device.')}
- const q=clean(s);if(!q)throw Error('This code has no game in it. Start a game first, then copy the code.');return q};
+ const q=clean(s);if(!q)throw Error('This code has no game in it. Start a game first, then copy the code.');if(/^[0-9a-f]{64}$/.test(s.online))q.online=s.online;return q};
 // ---- rebuild a save from untrusted data ----
 const num=(v,a,b,d=a)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,Math.round(v))):d},obj=o=>o&&typeof o==='object'?o:{},has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const tally=(o,ok,hi=1e6)=>{const r={};for(const k of Object.keys(obj(o)))if(ok(k)){const v=num(o[k],0,hi);if(v)r[k]=v}return r};
@@ -28,13 +28,13 @@ const clean=s=>{s=obj(s);if(s.v!==1||!s.started)return null;const f=G.fresh(),id
  if(f.egg&&f.egg.par.length<2)f.egg.par=[f.egg.sp,f.egg.sp];f.tower.best=num(obj(s.tower).best,0,9999);for(const k of['mus','sfx','voc'])f.snd[k]=num(obj(s.snd)[k],0,100,80);f.snd.rum=obj(s.snd).rum===0?0:1;f.closet=tally(s.closet,k=>has(G.WEAR,k),1);f.wear=s.wear?G.cleanWear(s.wear,id=>G.wearFree(id)||!!f.closet[id]):null;if(f.egg&&obj(s.egg).gold)f.egg.gold=1;G.cleanPlus(f,s,ids,{num,tally,obj,isSp,isZone});return f};
 // ---- the two buttons ----
 G.copySave=async()=>{const code=await G.saveCode();let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){}
- if(ok)return G.toast('Save code copied. Paste it somewhere safe','good');
+ if(ok)return G.toast('Save code copied. Keep it to yourself, it is also your Arena name','good');
  // no clipboard access: show the code, already selected
- const p=G.modal('<h2>Your save code</h2><p>Copy all of it and keep it somewhere safe.</p><textarea class="code" readonly aria-label="Save code"></textarea>',[['Done',1,'hot']]),t=document.querySelector('.modal .code');t.value=code;t.focus();t.select();await p};
+ const p=G.modal('<h2>Your save code</h2><p>Copy all of it and keep it somewhere safe. Do not share it: whoever has it can play as you online.</p><textarea class="code" readonly aria-label="Save code"></textarea>',[['Done',1,'hot']]),t=document.querySelector('.modal .code');t.value=code;t.focus();t.select();await p};
 G.loadSave=async()=>{let keep='',err='';for(;;){
  const p=G.modal(`<h2>Load a save code</h2><p>Paste a code from another device or from your notes.</p><textarea class="code" aria-label="Save code" placeholder="PQ1..." autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><p class="cerr" role="alert"></p>`,[['Check code',1,'hot'],['Cancel',0]]),t=document.querySelector('.modal .code');t.value=keep;document.querySelector('.modal .cerr').textContent=err;t.focus();
  if(!await p)return false;keep=t.value;let s;try{s=await G.readCode(keep)}catch(e){err=e.message;G.sfx('wrong');continue}
- const n=Object.keys(s.caught).length,lead=G.sp(s.mons.find(m=>m.uid===s.party[0])).name;
- const yes=await G.modal(`<h2>Load this game?</h2><p>Trainer level ${s.lvl}, ${s.mons.length} model${s.mons.length>1?'s':''}, ${n} of ${Object.keys(G.SPECIES).length} species. ${lead} leads the party in ${G.ZONES[s.zone].name}.</p>${G.S.started?'<p>It replaces the game on this device. Copy your current save code first if you want to keep it.</p>':''}`,[[G.S.started?'Replace my game':'Load game',1,'hot'],['Cancel',0]]);if(!yes)return false;
- s.muted=G.S.muted;s.snd=G.S.snd;G.S=s;G.pendingRewards=[];G.save();G.sfx('mission');G.toast('Save loaded','good');G.go('world',{zone:s.zone});return true}};
+ const n=Object.keys(s.caught).length,lead=G.sp(s.mons.find(m=>m.uid===s.party[0])).name,who=s.online,moves=who&&who!==G.net?.identity();delete s.online;
+ const yes=await G.modal(`<h2>Load this game?</h2><p>Trainer level ${s.lvl}, ${s.mons.length} model${s.mons.length>1?'s':''}, ${n} of ${Object.keys(G.SPECIES).length} species. ${lead} leads the party in ${G.ZONES[s.zone].name}.</p>${G.S.started?'<p>It replaces the game on this device. Copy your current save code first if you want to keep it.</p>':''}${moves?'<p>The Arena name, points and parcels of that game come along and replace the ones on this device.</p>':''}`,[[G.S.started?'Replace my game':'Load game',1,'hot'],['Cancel',0]]);if(!yes)return false;
+ s.muted=G.S.muted;s.snd=G.S.snd;G.S=s;G.pendingRewards=[];if(moves)G.net.adopt(who);G.post?.reset();G.save();G.sfx('mission');G.toast('Save loaded','good');G.go('world',{zone:s.zone});return true}};
 }

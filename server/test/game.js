@@ -4,9 +4,9 @@ import models from '../../js/models.js?raw';
 import core from '../../js/core.js?raw';
 import battle from '../../js/battle.js?raw';
 
-export function loadGame(math){const any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:k===Symbol.iterator?undefined:any(),apply:()=>any(),construct:()=>any(),set:()=>true});
+export function loadGame(math,store={getItem:()=>null,setItem(){},removeItem(){}},listen=()=>{}){const any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:k===Symbol.iterator?undefined:any(),apply:()=>any(),construct:()=>any(),set:()=>true});
  const win={},names=['window','document','matchMedia','addEventListener','requestAnimationFrame','localStorage','performance','innerWidth','innerHeight','location','navigator','Image','Path2D'],M=Object.create(Math,{random:{value:()=>math()}});for(const k of Object.getOwnPropertyNames(Math))if(k!=='random')Object.defineProperty(M,k,{value:Math[k]});
- const vals=[win,any(),()=>({matches:false,addEventListener(){}}),()=>{},()=>0,{getItem:()=>null,setItem(){},removeItem(){}},{now:()=>0},960,540,any(),any(),any(),any()];
+ const vals=[win,any(),()=>({matches:false,addEventListener(){}}),listen,()=>0,store,{now:()=>0},960,540,any(),any(),any(),any()];
  // window.G has to be visible as a plain G, the way a browser does it
  const src=[data,models].join('\n;')+'\n;'+core;const G=new Function(...names,'Math','console',`var G;Object.defineProperty(window,'G',{set(v){G=v},get(){return G}});\n${src}\n;return G`)(...vals,M,{error(){},log(){},warn(){}});
  G.badge=()=>false;return G}

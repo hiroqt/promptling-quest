@@ -8,6 +8,9 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 #ui>*,#over>*{pointer-events:auto}
 h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
 p{margin:0}
+/* above everything: the game cannot be saved, or it runs in another tab */
+#nosave{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;width:max-content;max-width:calc(100vw - 16px);padding:8px 12px}
+.modalwrap.asleep{position:fixed;z-index:100}
 /* sticker panel + buttons: shared by every screen */
 .panel{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);padding:14px}
 .btn{font:800 16px/1.1 var(--body);color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:14px;min-height:44px;padding:9px 16px;box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .08s,box-shadow .08s,background .15s;touch-action:manipulation}

@@ -6,6 +6,7 @@ const N=G.net={ready:!!G.NET_URL,state:'off',me:null,lobby:null,match:null};
 // the secret that makes this browser the same guest next time. It never goes to other players
 let key=null;
 const secret=()=>{if(key)return key;try{key=localStorage.getItem(KEY)}catch(e){}if(!/^[0-9a-f]{64}$/.test(key||'')){key=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem(KEY,key)}catch(e){}}return key};
+N.identity=()=>secret();
 const ears=new Set(),tell=k=>{for(const f of[...ears])try{f(k)}catch(e){console.error('net',e)}},put=(k,v)=>{N[k]=v;tell(k)};
 N.on=f=>{ears.add(f);return()=>ears.delete(f)};
 
@@ -42,6 +43,9 @@ N.connect=()=>opening||=(async()=>{if(!N.ready)throw Error('Online battles are n
   const t=Date.now();while(!N.me&&Date.now()-t<SLOW&&cl===c)await new Promise(r=>setTimeout(r,40));if(!N.me||cl!==c)throw Error(NONE);
   put('state','online');soon(3e3)}catch(e){drop();put('state','off');throw e}})().finally(()=>opening=null);
 N.close=()=>{if(!cl)return;const c=cl;if(N.me?.ticket){const k=secret();cl=null;clearTimeout(beat);Promise.race([c.mutation('queue:leave',{key:k}),new Promise(r=>setTimeout(r,2e3))]).catch(()=>{}).finally(()=>{c.close().catch(()=>{})});subs.forEach(f=>f());subs=[];seen?.();seen=seenId=null;N.me=N.lobby=N.match=null;best=1e9}else drop();put('state','off')};
+
+// a save code from another device brings its guest along
+N.adopt=k=>{if(!/^[0-9a-f]{64}$/.test(k)||k===secret())return;N.close();key=k;try{localStorage.setItem(KEY,k)}catch(e){}};
 
 // ---- finding someone ----
 N.find=()=>ticket('queue:join');

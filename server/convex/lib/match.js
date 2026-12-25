@@ -23,7 +23,7 @@ async function commit(ctx,m,{state,ev},now,slow=m.slow){const over=state.phase==
  await ctx.db.patch(m._id,{state,pend:[null,null],turn:n+1,log:[...m.log,{n,ev}].slice(-4),slow,deadline,timer:over?null:await arm(ctx,m._id,n+1,deadline)});
  if(!over)return;
  for(const s of[0,1]){const p=await ctx.db.get(m.players[s]);if(p)await ctx.db.patch(p._id,{matchId:p.matchId===m._id?null:p.matchId,wins:p.wins+(state.winner===s?1:0),losses:p.losses+(state.winner===1-s?1:0)})}
- if(m.ranked&&state.winner!==null)await rank(ctx,m,state.winner);
+ if(m.ranked&&state.winner!==null)await ctx.db.patch(m._id,{score:await rank(ctx,m,state,state.winner,now)});
  await ctx.scheduler.runAfter(KEEP,internal.matches.remove,{matchId:m._id})}
 export const advance=(ctx,m,moves,now,slow)=>commit(ctx,m,resolve(m.state,moves),now,slow);
 export const finish=(ctx,m,w,why,now,slow)=>commit(ctx,m,stop(m.state,w,why),now,slow);

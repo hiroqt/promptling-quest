@@ -2,7 +2,7 @@
 import {v} from 'convex/values';
 import {mutation,query} from './_generated/server.js';
 import {ALIVE,fail,findPlayer,getPlayer,lastSeen,sweepSometimes,touch} from './lib/common.js';
-import {checkSid,cleanThings,CODE_MS,countTrade,IDLE,endOffer,met,mustHold,quota,quotaView,send,shown,takeModels,TRADES} from './lib/deals.js';
+import {checkSid,cleanThings,CODE_MS,countTrade,IDLE,endOffer,follow,met,mustHold,quota,quotaView,saveOf,send,shown,takeModels,TRADES} from './lib/deals.js';
 import {SAYS} from './lib/gamedata.js';
 import {thing} from './schema.js';
 const key=v.string(),id=v.id('tables'),ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',NONE=[false,false];
@@ -26,7 +26,7 @@ export const join=mutation({args:{key,code:v.string()},handler:async(ctx,a)=>{co
 export const view=query({args:{key,id},handler:async(ctx,a)=>{const p=await findPlayer(ctx,a.key),t=p&&await ctx.db.get(a.id),you=t?t.who.indexOf(p._id):-1;if(you<0)return null;
  return{id:t._id,code:t.code,you,names:t.names,here:!!t.guest,put:t.put.map((l,s)=>s===you?l:shown(l)),v:t.v,ready:t.ready,ok:t.ok,say:t.say,state:t.state,since:t.since}}});
 
-export const put=mutation({args:{key,id,sid:v.string(),things:v.array(thing)},handler:async(ctx,a)=>{const now=Date.now(),{t,s}=await seat(ctx,a,now),l=cleanThings(a.things),sid=checkSid(a.sid);await mustHold(ctx,sid,l);await ctx.db.patch(t._id,{sid:set(t.sid,s,sid),put:set(t.put,s,l),v:t.v+1,ready:NONE,ok:NONE,last:now});return{v:t.v+1}}});
+export const put=mutation({args:{key,id,sid:v.string(),things:v.array(thing)},handler:async(ctx,a)=>{const now=Date.now(),{p,t,s}=await seat(ctx,a,now),l=cleanThings(a.things),sid=checkSid(a.sid);await mustHold(ctx,p,sid,l,now);await ctx.db.patch(t._id,{sid:set(t.sid,s,sid),put:set(t.put,s,l),v:t.v+1,ready:NONE,ok:NONE,last:now});return{v:t.v+1}}});
 
 export const ready=mutation({args:{key,id,v:v.number(),on:v.boolean()},handler:async(ctx,a)=>{const now=Date.now(),{t,s}=await seat(ctx,a,now);if(!t.guest)fail('alone','Nobody sits across from you yet.');if(a.v!==t.v)fail('changed','Something on the table changed. Look again.');if(!t.put.some(l=>l.length))fail('empty','Put something on the table first.');await ctx.db.patch(t._id,{ready:set(t.ready,s,a.on),ok:NONE,last:now});return null}});
 
@@ -34,7 +34,7 @@ export const ready=mutation({args:{key,id,v:v.number(),on:v.boolean()},handler:a
 export const agree=mutation({args:{key,id,v:v.number()},handler:async(ctx,a)=>{const now=Date.now(),{t,s}=await seat(ctx,a,now);if(a.v!==t.v||!t.ready.every(Boolean))fail('changed','Something on the table changed. Look again.');const ok=set(t.ok,s,true);
  if(!ok.every(Boolean)){await ctx.db.patch(t._id,{ok,last:now});return{done:false}}
  for(const i of[0,1])await countTrade(ctx,t.who[i],now,i===s);
- for(const i of[0,1]){const l=await takeModels(ctx,t.sid[i],t.put[i]);if(l.length)await send(ctx,t.who[1-i],t.names[i],'trade',l)}
+ for(const i of[0,1]){const l=t.put[i].length?await takeModels(ctx,await ctx.db.get(t.who[i]),t.sid[i],t.put[i],now,i===s):[];if(l.length)await send(ctx,t.who[1-i],t.names[i],'trade',l)}
  await met(ctx,t.who[0],t.who[1],'trade',now);await ctx.db.patch(t._id,{ok,state:'done',last:now});return{done:true}}});
 
 export const say=mutation({args:{key,id,n:v.number()},handler:async(ctx,a)=>{const now=Date.now(),{t,s}=await seat(ctx,a,now);if(!Number.isInteger(a.n)||a.n<0||a.n>=SAYS)fail('bad_say','You cannot say that here.');await ctx.db.patch(t._id,{say:set(t.say,s,{n:a.n,at:now}),last:now});return null}});
@@ -43,11 +43,20 @@ export const leave=mutation({args:{key},handler:async(ctx,a)=>{const p=await fin
 
 export const left=query({args:{key},handler:async(ctx,a)=>{const p=await findPlayer(ctx,a.key);return quotaView(ctx,p?._id??null,Date.now())}});
 
+// The game tells which save it plays, as soon as trading opens in the story, so the wait is mostly over when somebody first trades.
+export const begin=mutation({args:{key,sid:v.string()},handler:async(ctx,a)=>{const sid=checkSid(a.sid);await saveOf(ctx,await getPlayer(ctx,a.key),sid,Date.now());return null}});
+
 // What became of things the browser set aside: 'done' = they are gone, 'open' = still on the board, 'back' = the player keeps them.
 // Asking about a table closes it, and asking about an unknown offer blocks its number, so a late message cannot bring either back.
-export const settle=mutation({args:{key,ids:v.array(v.object({t:v.union(v.literal('table'),v.literal('offer'),v.literal('take')),id:v.string()}))},handler:async(ctx,a)=>{const now=Date.now(),p=await getPlayer(ctx,a.key),out=[];
+// sid = the save that asks. When it made the deal as another guest, on another device, the deal and what it brought move to this one.
+export const settle=mutation({args:{key,sid:v.optional(v.string()),ids:v.array(v.object({t:v.union(v.literal('table'),v.literal('offer'),v.literal('take')),id:v.string()}))},handler:async(ctx,a)=>{const now=Date.now(),p=await getPlayer(ctx,a.key),sid=a.sid===undefined?null:checkSid(a.sid),out=[],mine=s=>!!sid&&s===sid;
  for(const q of a.ids.slice(0,20)){
-  if(q.t==='table'){const n=ctx.db.normalizeId('tables',q.id),t=n&&await ctx.db.get(n);if(t?.who.includes(p._id)){if(t.state==='open')await ctx.db.patch(n,{state:'off'});out.push(t.state==='done'?'done':'back')}else out.push('back')}
-  else if(q.t==='take'){const n=ctx.db.normalizeId('offers',q.id),o=n&&await ctx.db.get(n);out.push(o?.by===p._id?'done':'back')}
-  else{const o=/^[0-9a-f]{16}$/.test(q.id)?await ctx.db.query('offers').withIndex('by_ref',z=>z.eq('ref',q.id)).unique():null;if(o&&o.owner!==p._id)out.push('back');else if(!o){if(/^[0-9a-f]{16}$/.test(q.id))await ctx.db.insert('offers',{ref:q.id,owner:p._id,name:p.name,sid:'',give:null,want:null,state:'down',by:null,since:now,until:now});out.push('back')}else if(o.state==='open'&&o.until<=now){await endOffer(ctx,o,'old');out.push('back')}else out.push(o.state==='done'?'done':o.state==='open'?'open':'back')}}
+  if(q.t==='table'){const n=ctx.db.normalizeId('tables',q.id),t=n&&await ctx.db.get(n),s=t&&!t.who.includes(p._id)?t.sid.findIndex(mine):-1;
+   if(!t||!t.who.includes(p._id)&&s<0){out.push('back');continue}if(s>=0&&t.state==='done')await follow(ctx,t.who[s],p._id);if(t.state==='open')await ctx.db.patch(n,{state:'off'});out.push(t.state==='done'?'done':'back')}
+  else if(q.t==='take'){const n=ctx.db.normalizeId('offers',q.id),o=n&&await ctx.db.get(n),moved=o?.by&&o.by!==p._id&&mine(o.bySid);if(moved)await follow(ctx,o.by,p._id);out.push(moved||o?.by===p._id?'done':'back')}
+  else{if(!/^[0-9a-f]{16}$/.test(q.id)){out.push('back');continue}const o=await ctx.db.query('offers').withIndex('by_ref',z=>z.eq('ref',q.id)).unique();
+   if(!o){await ctx.db.insert('offers',{ref:q.id,owner:p._id,name:p.name,sid:'',give:null,want:null,state:'down',by:null,since:now,until:now});out.push('back');continue}
+   if(o.owner!==p._id&&mine(o.sid)){if(o.state==='done')await follow(ctx,o.owner,p._id);await ctx.db.patch(o._id,{owner:p._id,name:p.name})}
+   // an offer that still hangs is never handed back, whoever asks: somebody could take it a moment later
+   if(o.state==='open'&&o.until<=now){await endOffer(ctx,o,'old');out.push('back')}else out.push(o.state==='done'?'done':o.state==='open'?'open':'back')}}
  return out}});
