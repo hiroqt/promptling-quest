@@ -7,7 +7,10 @@
   const fitPage = () => {
     const meta = document.querySelector('meta[name=viewport]');
     // The keyboard changes the height but never the width, and must not change the zoom.
-    if (!meta || !outerWidth || outerWidth === fitted) return;
+    if (!meta) return;
+    // On some starts the page runs before the WebView has a size, and no resize event follows. Try again until it has one.
+    if (!outerWidth) return void setTimeout(fitPage, 16);
+    if (outerWidth === fitted) return;
     fitted = outerWidth;
     const zoom = Math.min(1, outerHeight / MIN_HEIGHT);
     meta.content = `width=${Math.round(outerWidth / zoom)},initial-scale=${zoom},minimum-scale=${zoom},maximum-scale=${zoom}`;
