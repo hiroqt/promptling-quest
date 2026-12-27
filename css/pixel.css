@@ -34,8 +34,4 @@ body{font-size-adjust:.64;letter-spacing:.02em}h1,h2,h3,.bhud header b,.wmis b,.
 .bhud.low{animation:palarm .8s steps(1) infinite}@keyframes palarm{0%,50%{border-color:#ff2f5d;background:#ffe0ea}25%,75%{border-color:var(--ink);background:#fff}}
 .btype.hurry{animation:palarm .5s steps(1) infinite}
 .bub{clip-path:var(--notch)}
-/* title */
-.ttl h1{font-family:'Pixelify Sans';font-weight:700!important;font-size-adjust:none!important;-webkit-text-stroke-width:12px;letter-spacing:-.01em;font-size:clamp(50px,10vw,116px);line-height:.86;filter:drop-shadow(0 8px 0 var(--ink))}
-.ttl h1 *{font-size-adjust:none!important}
-.ttl p{font-weight:600}
-@media(max-width:700px){:root{--u:2px}.bhud .ln{grid-template-columns:64px 1fr auto;gap:4px}.bhud .chip{padding:2px 5px}.ttl h1{-webkit-text-stroke-width:8px;filter:drop-shadow(0 5px 0 var(--ink))}.btn{padding-bottom:11px}.bsk .btn{padding-left:20px}}
+@media(max-width:700px){:root{--u:2px}.bhud .ln{grid-template-columns:64px 1fr auto;gap:4px}.bhud .chip{padding:2px 5px}.btn{padding-bottom:11px}.bsk .btn{padding-left:20px}}

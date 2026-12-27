@@ -141,4 +141,4 @@ Plain JavaScript, CSS and canvas. The one library is the Convex client in `js/ve
 | `js/standings.js` | Arena standings: podium and list |
 | `server/` | Online server: matchmaking, battle rules, standings, trading and live events |
 | `android/` | Android app; see [android/README.md](android/README.md) |
-| `js/title.js` | Title screen |
+| `js/title.js`, `css/title.css` | Title screen |

@@ -1,5 +1,6 @@
 // Startup screen. Loads before everything else and has its own tiny pixel canvas and font, so it can paint at once.
 // The bar follows real work: each script, the fonts, the first sprites, then the map you saved on.
+// Bits of code fly into the laptop while it works, and a tap throws in some more.
 window.Boot=(()=>{
 const el=document.getElementById('boot'),cv=el.querySelector('canvas'),c=cv.getContext('2d'),INK='#1f1147',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // label and share of the bar for each script, in load order
@@ -13,20 +14,28 @@ font('NOPQRSTUVWXYZ','7f0408107f3e4141413e7f090909063e4151215e7f0919294646494949
 font('abcdefghijklm','20545454787f484444383844444420384444487f3854545418087e0901020c5252523e7f0804047800447d40002040443d007f1028440000417f40007c04180478');
 font('nopqrstuvwxyz','7c0804047838444444387c14141408081414187c7c080404084854545420043f4440203c4040207c1c2040201c3c4030403c44281028440c5050503c4464544c44');
 font('0123456789%>','3e5149453e00427f400042615149462141454b311814127f1027454545393c4a49493001710905033649494936064949291e23130864620041221408');
-F.p=[0xfc,0x24,0x24,0x24,0x18];F.g=[0x18,0xa4,0xa4,0xa4,0x7c];F.y=[0x1c,0xa0,0xa0,0xa0,0x7c]; // real descenders
+F['.']=[0,0x60,0x60,0,0];F[',']=[0,0x50,0x30,0,0];F.p=[0xfc,0x24,0x24,0x24,0x18];F.g=[0x18,0xa4,0xa4,0xa4,0x7c];F.y=[0x1c,0xa0,0xa0,0xa0,0x7c]; // real descenders
+// one tip per start, a new one if it takes longer
+const TIPS=['Low effort models are the easiest to catch.','Clean typing counts more than fast typing.','Some models only come out at night.','Golden models have new colors and a star.','The Home button takes you back to town.','Your first model can carry you. Try Ride.','Beat a boss and it joins your team.','Weaken a wild model before you type.','Stored models earn rewards on the Job Board.','Some models only come out in a storm.'];
+let tipN=Date.now()%TIPS.length,tipAt=performance.now()/1000;
+const wrap=(s,n)=>s.split(' ').reduce((l,w)=>{const q=l.at(-1);if(q&&q.length+w.length<n)l[l.length-1]=q+' '+w;else l.push(w);return l},[]);
 const text=(s,x,y,k,col,bold=0)=>{c.fillStyle=col;for(const ch of s){const g=F[ch];if(g)for(let i=0;i<5;i++)for(let j=0;j<8;j++)if(g[i]>>j&1)c.fillRect(x+i*k,y+j*k,k+bold,k);x+=6*k}};
 const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 // box with cut corners
 const box=(x,y,w,h,r,col)=>{rect(x+r,y,w-2*r,h,col);rect(x,y+r,w,h-2*r,col)};
 const size=()=>{const vw=innerWidth||960,vh=innerHeight||540;ps=Math.max(2,Math.round(Math.min(vw/480,vh/540)*2.3));W=cv.width=Math.ceil(vw/ps);H=cv.height=Math.ceil(vh/ps);cv.style.width=W*ps+'px';cv.style.height=H*ps+'px';
  bg=document.createElement('canvas');bg.width=W;bg.height=H;bc=bg.getContext('2d');ang=new Float32Array(W*H);const L=place();for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++)ang[i]=Math.atan2(y-L.y-L.h/2,x-W/2)/6.2832+1;burst.t=-1};
-const place=()=>{const w=Math.min(W-28,Math.max(136,Math.round(H*.62)),190)&~1,h=Math.max(76,Math.round(w*.58)),up=Math.min(58,Math.max(30,H*.2)),y=Math.max(up-6,Math.round((H-h-30-up)/2+up));return{x:Math.round((W-w)/2),y,w,h}};
+// the laptop, and the tip card below it when there is room. On upright screens the last two models stand on the card
+let rows=[0,0]; // width it was counted for, most lines any tip needs: the card keeps its height when the tip changes
+const place=()=>{const w=Math.min(W-28,Math.max(136,Math.round(H*.62)),190)&~1,h=Math.max(76,Math.round(w*.58)),up=Math.min(58,Math.max(30,H*.2)),tall=H>W*1.25,tw=Math.min(W-20,tall?186:300),wide=Math.floor((tw-16)/6);if(rows[0]!==wide)rows=[wide,Math.max(...TIPS.map(q=>wrap(q,wide).length))];const lines=wrap(TIPS[tipN],wide),th=rows[1]*10+(tall?18:13),free=H-h-33-up-th,tip=free>=8?{w:Math.max(...lines.map(l=>l.length))*6+17,h:th,lines}:null,on=!!tip&&tall&&free>=70,
+  y=tip?Math.round(up+(on?(free-62)*.42:Math.max(-6,(free-14)*.5))):Math.max(up-6,Math.round((H-h-30-up)/2+up));
+  if(tip){const b=y+h+33;tip.x=Math.round((W-tip.w)/2);tip.y=Math.round(on?Math.min(H-th-12,b+58+(H-b-58-th)*.35):b+(H-b-th)*.5)}return{x:Math.round((W-w)/2),y,w,h,tip,on}};
 // slowly turning rays, the same yellow as the title
 const burst=t=>{const k=still?0:Math.floor(t*12);if(burst.t!==k){burst.t=k;const im=bc.createImageData(W,H),d=new Uint32Array(im.data.buffer),r=k*.0011;for(let i=0;i<d.length;i++)d[i]=((ang[i]+r)*16)%1<.5?0xff38d3ff:0xff1ac2ff;bc.putImageData(im,0,0)}c.drawImage(bg,0,0)};
 const SPOT=[[0,1],[-.33,.86],[.33,.86],[-.78,0],[.78,0]];
 const back=k=>1+2.7*(k-1)**3+1.7*(k-1)**2;
-function models(t,L){if(!window.G?.drawMon)return;const s=Math.min(78,L.w*.42),order=[3,4,1,2,0];
- for(const i of order){const m=cast[i];if(!m)continue;let[sx,up]=SPOT[i],lift=0;if(!up&&W<L.w*1.9){sx=sx<0?-.17:.17;up=.86;lift=s*.5} // narrow screens: a second row, not the sides
+function models(t,L,front){if(!window.G?.drawMon)return;const s=Math.min(78,L.w*.42),order=[3,4,1,2,0];
+ for(const i of order){const m=cast[i];if(!m||!!front!==(L.on&&i>2))continue;let[sx,up]=SPOT[i],lift=0;if(front){const k=still?1:Math.min(1,(t-m.t)/.34),x=W/2+(i===3?-1:1)*Math.min(L.tip.w*.34,W*.32),hop=still||k<1?0:Math.abs(Math.sin(t*3.2+i))*4;G.drawMon(c,m.sp,x,L.tip.y+4-hop,s*.86*Math.max(.05,back(k)),{t:still?0:t+i,sticker:true,flip:i===3});continue}if(!up&&W<L.w*1.9){sx=sx<0?-.17:.17;up=.86;lift=s*.5} // narrow screens: a second row, not the sides
   let x=W/2+sx*L.w,y=up?L.y+s*(.62-.18*up)-lift:L.y+L.h+20;
   const k=still?1:Math.min(1,(t-m.t)/.34),hop=still||k<1?0:Math.abs(Math.sin(t*3.2+i*1.3))*3;y+=(1-back(Math.max(0,k)))*(up?s*.8:26);
   if(!up){c.fillStyle='#4a30b8';c.beginPath();c.ellipse(Math.round(x),Math.round(y+2),s*.36*k,s*.09*k,0,0,7);c.fill()}
@@ -49,12 +58,18 @@ function screen(t,L){const{x,y,w,h}=L,cx=Math.round(W/2),big=w>=150?2:1,lh=big*1
  yy+=12;const n=Math.floor((bw+1)/6);
  for(let i=0;i<n;i++){const k=(i+1)/n<=p+.001,edge=!k&&i/n<p;rect(lx+i*6,yy,5,8,k?'#ffd338':edge?(Math.floor(t*8)%2?'#ff4b7d':'#7a4dff'):'#4a30b8');if(k){rect(lx+i*6,yy,5,2,'#ffffff');rect(lx+i*6,yy+6,5,2,'#ffb700')}}
 }
-function draw(t){const L=place();
+// bits on their way into the laptop: from the edges, or from where you tapped. They end behind the lid
+let bits=[],nextBit=0;
+const toss=(x,y,t)=>bits.push({x,y,t,d:.7+Math.random()*.5,c:['#ff4b7d','#1fb6dc','#7a4dff','#4fd37f','#ffffff'][bits.length*7%5|0],g:'01>%'[Math.random()*6|0],b:(Math.random()-.5)*60});
+function flow(t,L){if(still||failed)return;if(phase==='load'&&p<.99&&t>nextBit){nextBit=t+.13-.07*p;const e=Math.random()*3|0;toss(e?(e>1?W+6:-6):Math.random()*W,e?Math.random()*L.y:-8,t)}
+ bits=bits.filter(b=>t-b.t<b.d);const cx=W/2,cy=L.y+16;for(const b of bits){const k=(t-b.t)/b.d,e=k*k,x=Math.round(b.x+(cx-b.x)*e+Math.sin(k*3.14)*b.b*.4),y=Math.round(b.y+(cy-b.y)*e-Math.sin(k*3.14)*18);if(b.g){for(const[i,j]of[[-1,0],[1,0],[0,-1],[0,1]])text(b.g,x+i,y+j,1,INK);text(b.g,x,y,1,b.c)}else{const z=k<.6?5:4;rect(x-1,y-1,z+2,z+2,INK);rect(x,y,z,z,b.c)}}}
+function card(t,L){const q=L.tip;if(!q)return;box(q.x-3,q.y-1,q.w+6,q.h+6,2,INK);box(q.x-1,q.y+1,q.w+2,q.h,2,'#ffb700');box(q.x-1,q.y+1,q.w+2,q.h-2,2,'#fff6c4');q.lines.forEach((l,i)=>text(l,Math.round(W/2-(l.length*6-1)/2),q.y+(L.on?12:7)+i*10+(rows[1]-q.lines.length)*5,1,INK))}
+function draw(t){if(t-tipAt>4.2&&p<.9){tipAt=t;tipN=(tipN+1)%TIPS.length}const L=place();
  if(phase==='fade'){const f=Math.min(1,(t-t0)/.34),B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],z=5;for(let y=0;y*z<H;y++)for(let x=0;x*z<W;x++)if((B[(y&3)<<2|x&3]+.5)/16<f)c.clearRect(x*z,y*z,z,z);return}
  c.setTransform(1,0,0,1,0,0);burst(t);const desk=L.y+L.h+4;
  let z=1;if(phase==='zoom'){const k=Math.min(1,(t-t0)/.42);z=1+k**3*(Math.max(W/L.w,H/L.h)*2.2-1);const cx=W/2,cy=L.y+L.h-14;c.setTransform(z,0,0,z,cx-cx*z,cy-cy*z+(H/2-cy)*k**3)}
  rect(-W,desk,W*3,H*2,'#7a4dff');rect(-W,desk,W*3,3,INK);for(let i=0;desk+12+i*i*3+i*9<H;i++)rect(-W,desk+12+i*i*3+i*9,W*3,2,'#6f5df5');
- models(t,L);laptop(t,L);
+ flow(t,L);models(t,L);laptop(t,L);card(t,L);if(L.on)models(t,L,true);
  if(z>1){c.setTransform(1,0,0,1,0,0);const k=Math.min(1,(t-t0)/.42);c.globalAlpha=k>.72?1:0;rect(0,0,W,H,INK);c.globalAlpha=1}}
 function loop(){if(!live)return;const n=performance.now(),dt=Math.min(.1,(n-last)/1000);last=n;p+=Math.min(goal-p,Math.max((goal-p)*dt*(fast?20:9),dt*.12));typed+=dt*46;
  el.setAttribute('aria-valuenow',Math.round(p*100));try{draw(n/1000)}catch(e){console.error(e);if(phase!=='load')stop()}requestAnimationFrame(loop)}
@@ -62,7 +77,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,fast?ms*.25:ms)),say=s=>{if(s&&s!==la
 const id=e=>e.target.tagName==='SCRIPT'&&(e.target.src.match(/([\w-]+)\.js(?:$|[?#])/)||[])[1];
 const onload=e=>{const s=STEPS[id(e)];if(!s)return;done+=s[1];const nx=STEPS[names[names.indexOf(id(e))+1]];api.set(done/TOTAL*.66,nx?.[0])},onerr=e=>{if(STEPS[id(e)])api.fail()};
 document.addEventListener('load',onload,true);document.addEventListener('error',onerr,true);addEventListener('resize',size);
-const hurry=()=>{if(failed)return;fast=true;window.G?.audioUnlock?.()};el.addEventListener('pointerdown',hurry);addEventListener('keydown',hurry,{once:true});
+const hurry=e=>{if(failed)return;fast=true;window.G?.audioUnlock?.();if(e.clientX!==undefined)for(let i=0;i<9;i++)toss(e.clientX/ps+(Math.random()-.5)*26,e.clientY/ps+(Math.random()-.5)*26,performance.now()/1000)};el.addEventListener('pointerdown',hurry);addEventListener('keydown',hurry,{once:true});
 const never=new Promise(()=>{}); // a failed load stays on this screen
 const api={
  set(v,s){if(failed)return;goal=Math.max(goal,Math.min(1,v));say(s)},
