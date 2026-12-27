@@ -17,11 +17,11 @@ const lay=()=>{const now=performance.now();if(D&&now-layAt<400&&D.W===G.W&&D.H==
  else{R=max(a.right,b.right)/z+14;top=12;gy=H*.86;const say=L.querySelector('.tsay').getBoundingClientRect(),low=(gy-say.bottom/z-6)/1.36,beside=(W-say.right/z-14)*.4,q=(low>=beside?b.right:say.right)/z+14,free=W-q;s=max(70,min(H*.39,free*.4,low>=beside?low:1e9));hx=q+max(s*.5,free*.26);vx=min(W-s*.62,hx+max(s*1.2,free*.44))}
  const sea=gy-s*.72,hill=gy-s*.3;
  D={W,H,z,tall,s,gy,hx,vx,R,top,sea,hill,low:b.bottom/z};
- const t=L.querySelector('.tterm'),w=t.offsetWidth/z,h=t.offsetHeight/z,r=L.querySelector('.tsay').getBoundingClientRect();let y=gy-s*1.34;
- if(!tall&&r.right/z+w+18>W&&y>r.top/z&&y-h<r.bottom/z)y=r.top/z-8; // no room beside the tagline: go above it
+ const t=L.querySelector('.tterm'),w=t.offsetWidth/z,h=t.offsetHeight/z,r=L.querySelector('.tsay').getBoundingClientRect(),u=t.offsetParent.getBoundingClientRect(),x1=u.right/z;let y=gy-s*1.34;
+ if(!tall&&r.right/z+w+18>x1&&y>r.top/z&&y-h<r.bottom/z)y=r.top/z-8; // no room beside the tagline: go above it
  const y0=y-h;
- let edge=0;if(!tall)for(const e of L.querySelectorAll('.ttl h1,.tsay')){const r=e.getBoundingClientRect();if(r.bottom/z>y0-6&&r.top/z<y+6)edge=max(edge,r.right/z+10)} // the prompt window stays right of any words beside it
- t.style.left=min(W-w/2-8,max(w/2+8,edge+w/2,(hx+vx)/2))*z+'px';t.style.top=y*z+'px';D.termY=y0;return D};
+ let edge=0;if(!tall)for(const e of L.querySelectorAll('.ttl h1,.tsay')){const r=e.getBoundingClientRect();if(r.bottom/z>y0-6&&r.top/z<y+6)edge=max(edge,r.right/z+10)} // the prompt window stays right of any words beside it. In the app the layer (u) is narrower than the screen: it stays clear of the camera
+ t.style.left=min(x1-w/2-8,max(w/2+8,edge+w/2,(hx+vx)/2))*z-u.left+'px';t.style.top=y*z+'px';D.termY=y0;return D};
 // the ones already caught: in a row behind the trainer, or in the gaps beside everyone on upright screens
 const slot=(i,d)=>{if(d.tall){const s=min(62,d.s*.4);return{x:d.W*[.5,.92,.07][i],y:d.hill+s*[.42,.2,.2][i],s,n:3}}const y=min(d.H*.95,d.gy+22),s=min(84,(y-d.low-10)/1.3);return s<36?null:{x:d.hx-d.s*.62-s*.5-i*s*.98,y,s,n:max(0,floor((d.hx-d.s*.62-s*.5)/(s*.98)))}};
 const spot=(m,d)=>{const e=G.ease.inout(min(1,m.k));
