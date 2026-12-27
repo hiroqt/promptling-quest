@@ -6,9 +6,6 @@
 .bpan, .modalwrap { margin: 0 calc(-1 * var(--safe-r, 0px)) 0 calc(-1 * var(--safe-l, 0px)); }
 .bpan { padding-left: max(12px, 50vw - 560px, var(--safe-l, 0px) + 12px); padding-right: max(12px, 50vw - 560px, var(--safe-r, 0px) + 12px); }
 
-/* Title: a little smaller, so the characters have room beside it */
-body .ttl h1 { font-size: 92px; }
-
 /* The page is zoomed out to fit, so the slim HUD of touch.css is made a little larger again */
 @media (max-height: 599px) { body.touch { --h: 1.14; } }
 
