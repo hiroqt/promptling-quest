@@ -66,6 +66,8 @@ The page asks for a password. Set or change it with `npm run admin:password`, wh
 
 The password guards the page. The login of `npx convex login` is a key of its own: whoever can use your user account on this computer can run the admin functions without the page. So lock the computer, and turn on two-factor login for the account you use at Convex.
 
+The header is yellow for the live server and striped for the local one, and every dialog says which server it changes. Click a name anywhere, or search in the header, to open that trainer at the side. After an update of `scripts/admin.mjs`, stop the page and start it again.
+
 - **Counts.** Who is online, searching and fighting now, active trainers today and in 7 and 30 days, all trainers, and battles and trades for each day. Only the Arena and trading tables count. The server cannot see who plays the story offline.
 - **Log.** Battles, trades and refused trades, for 60 days. The same refusal of a trainer is one line a day with a count, and counts once in the numbers for that day. It never holds a key or the number of a save.
 - **Worth a look.** Many wins over the same trainer, many golden models given away, trades with nothing back, forged models. The limits are `LOOK` in `convex/admin.js`. They are hints, and nobody gets paused automatically.
